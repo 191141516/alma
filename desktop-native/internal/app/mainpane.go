@@ -328,9 +328,9 @@ func (a *App) chatList(c *ui.Context, p *theme.Palette, ts *threadState, msgs []
 		last := i <= tail && tail <= end
 		var row ui.Element
 		if dockChat {
-			row = ui.Column(c).Padding(0, 10, 6.5, 10)
+			row = ui.Column(c).Padding(0, 10, chatBlock, 10)
 		} else {
-			row = ui.Column(c).Padding(a.qwQcRowPad(0, 39, 6.5, 19.5)) // qw_qc_compact.go
+			row = ui.Column(c).Padding(a.qwQcRowPad(0, 39, chatBlock, 19.5)) // qw_qc_compact.go
 		}
 		// pane_chrome.go: hold row width while any horizontal sidebar/panel moves.
 		if holdRowW > 0 {
@@ -499,7 +499,7 @@ func (a *App) toolBlock(c *ui.Context, p *theme.Palette, pt *api.Part) {
 		"output-error":     "Error",
 		"output-denied":    "Denied",
 	}[pt.State]
-	ui.Column(c).Margin(0, 0, 9.75, 0).Radius(radiusXl).Border(1, p.CodeBlockEdge).Background(p.Card).Clip().Children(func() {
+	ui.Column(c).Radius(radiusXl).Border(1, p.CodeBlockEdge).Background(p.Card).Clip().Children(func() {
 		h := ui.ButtonBase(c).Height(29.3).PaddingX(9.75).Gap(6.5).AlignItems(ui.Center).Label(pt.Tool())
 		if h.Hovered() {
 			h.Background(rowHover(p))
@@ -525,7 +525,7 @@ func (a *App) toolBlock(c *ui.Context, p *theme.Palette, pt *api.Part) {
 			ui.Icon(c, ic).Size(11.4, 11.4).TextColor(p.MutedForeground)
 		})
 		if open {
-			ui.Column(c).BorderWidth(1, 0, 0, 0).BorderColor(p.CodeBlockEdge).Children(func() {
+			ui.Column(c).BorderWidth(1, 0, 0, 0).BorderColor(p.CodeBlockEdge).Padding(chatBlock).Gap(chatStep).Children(func() {
 				a.toolBlockBody(c, p, pt)
 			})
 		}
@@ -543,12 +543,12 @@ func (a *App) toolBlockBody(c *ui.Context, p *theme.Palette, pt *api.Part) {
 	case name == "Bash":
 		in := msgInput(pt)
 		if cmd := msgStr(in["command"]); cmd != "" {
-			ui.Column(c).Padding(13, 13, 6.5, 13).Gap(6.5).Children(func() {
+			msgToolSection(c).Children(func() {
 				a.msgSectionTitle(c, p, "toolBlock.command", "Command")
 				a.msgCodeBox(c, p, "cmd:"+pt.ToolCallID, cmd, "bash")
 			})
 		}
-		ui.Column(c).Padding(0, 13, 13, 13).Children(func() { a.msgBashBare(c, p, pt) })
+		a.msgBashBare(c, p, pt)
 	case name == "Edit" || name == "Write":
 		if a.w6EditBlock(c, p, pt, name) { // w6_diff.go
 			a.msgResult(c, p, pt)
@@ -558,7 +558,7 @@ func (a *App) toolBlockBody(c *ui.Context, p *theme.Palette, pt *api.Part) {
 		if name == "Write" {
 			key, fb = "toolBlock.content", "Content"
 		}
-		ui.Column(c).Padding(13).Gap(6.5).Children(func() {
+		msgToolSection(c).Children(func() {
 			a.msgSectionTitle(c, p, key, fb)
 			if fp := msgStr(msgInput(pt)["file_path"]); fp != "" {
 				ui.Text(c, fp).Font(theme.FontMono).FontSize(textXs).LineHeight(lhXs).TextColor(p.MutedForeground).MaxLines(1).Ellipsis("…")
@@ -568,7 +568,7 @@ func (a *App) toolBlockBody(c *ui.Context, p *theme.Palette, pt *api.Part) {
 		a.msgResult(c, p, pt)
 	default:
 		if diffs := toolACPDiffs(pt.Output); len(diffs) > 0 {
-			ui.Column(c).Padding(13).Gap(6.5).Children(func() {
+			msgToolSection(c).Children(func() {
 				a.msgSectionTitle(c, p, "toolBlock.fileChanges", "File Changes")
 				for i, d := range diffs {
 					ui.Column(c.Key(fmt.Sprint("acpdiff", i))).Gap(3.25).Children(func() {

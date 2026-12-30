@@ -27,15 +27,15 @@ var msgIcDownload = lucide(`<path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 
 // The reply's type and rhythm, in ems of its 14px (Font Size zooms the
 // window). Every line is a whole number of pixels, so that on a screen of
 // one pixel a point the lines of a paragraph stand evenly: text on 23px,
-// code on 20. Blocks are 11px apart; a heading is 20px below what comes
-// before it and 8px above its text; a rule stands 22px clear.
+// code on 20. Blocks are 12px apart (chatBlock), a rule too; a heading is
+// 20px below what comes before it and 8px above its text.
 const (
 	msgProseSize       = 14
 	msgProseLine       = 23. / msgProseSize
-	msgProseBlockGap   = 11. / msgProseSize
+	msgProseBlockGap   = float32(chatBlock) / msgProseSize
 	msgProseHeadTop    = 20. / msgProseSize
 	msgProseHeadBottom = 8. / msgProseSize
-	msgProseRuleGap    = 22. / msgProseSize
+	msgProseRuleGap    = msgProseBlockGap
 	msgProseListIndent = 20. / msgProseSize
 	msgProseItemGap    = 4. / msgProseSize
 	msgProseCodeSize   = 13 // a code block's code, at msgProseCodeLine

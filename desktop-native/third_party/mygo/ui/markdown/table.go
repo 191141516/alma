@@ -137,7 +137,16 @@ func (st *viewState) table(c *ui.Context, i int, base spanStyle) ui.Element {
 					}
 				}
 				if fill {
-					rowEl.Padding(padY, 0)
+					top, bottom := padY, padY
+					if th.TableFlush && th.TableNoFrame {
+						if n == 0 {
+							top = 0
+						}
+						if row.Next >= d.Block(i).Next {
+							bottom = 0
+						}
+					}
+					rowEl.Padding(top, 0, bottom, 0)
 				}
 				header := row.Header
 				rowEl.Children(func() {

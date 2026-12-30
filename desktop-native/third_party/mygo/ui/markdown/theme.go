@@ -134,7 +134,9 @@ type Theme struct {
 	TableHeaderSize                  float32
 	// TableFlush leaves out the room at the table's own sides, so that its
 	// first column starts, and its last ends, where the text around it
-	// does. (alma patch)
+	// does. A filling table without a frame leaves it out over its first
+	// row and under its last too: it stands as far from the blocks around
+	// it as they do from each other. (alma patch)
 	TableFlush bool
 
 	// Mark is the background of text marked with <mark>.

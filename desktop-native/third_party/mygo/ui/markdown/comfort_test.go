@@ -71,6 +71,10 @@ func TestTableFlush(t *testing.T) {
 		if !ok1 || !ok2 {
 			t.Fatalf("no cells in %q", tt.Texts())
 		}
+		// The table is one BlockSpacing under the text, cells' room and all.
+		if gap, want := one.Y-(text.Y+text.H), th.BlockSpacing*th.FontSize; flush != (gap < want+1.5) {
+			t.Errorf("flush %v: the header is %.1f under the text, %.1f between blocks", flush, gap, want)
+		}
 		start, end := one.X-text.X, 400-(two.X+two.W)
 		if flush && (start > 1.5 || end > 1.5) || !flush && (start < 4 || end < 4) {
 			t.Errorf("flush %v: %.1f before the first column, %.1f after the last", flush, start, end)
