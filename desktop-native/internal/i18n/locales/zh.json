@@ -1280,7 +1280,10 @@
             "joinDiscord": "加入 Discord",
             "help": "帮助",
             "checkNow": "立即检查",
-            "feedbackTitle": "反馈"
+            "feedbackTitle": "反馈",
+            "mobileApp": "手机 App",
+            "openTestFlight": "打开 TestFlight",
+            "downloadAPK": "下载 APK"
         },
         "memory": {
             "title": "记忆",

@@ -1377,7 +1377,10 @@
             "joinDiscord": "Discord に参加",
             "help": "ヘルプ",
             "checkNow": "今すぐ確認",
-            "feedbackTitle": "フィードバック"
+            "feedbackTitle": "フィードバック",
+            "mobileApp": "モバイルアプリ",
+            "openTestFlight": "TestFlight を開く",
+            "downloadAPK": "APK をダウンロード"
         },
         "memory": {
             "title": "メモリー",

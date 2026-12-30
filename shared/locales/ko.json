@@ -1282,7 +1282,10 @@
             "joinDiscord": "Discord 참여",
             "help": "도움말",
             "checkNow": "지금 확인",
-            "feedbackTitle": "피드백"
+            "feedbackTitle": "피드백",
+            "mobileApp": "모바일 앱",
+            "openTestFlight": "TestFlight 열기",
+            "downloadAPK": "APK 다운로드"
         },
         "memory": {
             "title": "메모리",

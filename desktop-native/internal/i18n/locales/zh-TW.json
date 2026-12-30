@@ -1274,7 +1274,10 @@
             "joinDiscord": "加入 Discord",
             "help": "說明",
             "checkNow": "立即檢查",
-            "feedbackTitle": "意見回饋"
+            "feedbackTitle": "意見回饋",
+            "mobileApp": "手機 App",
+            "openTestFlight": "開啟 TestFlight",
+            "downloadAPK": "下載 APK"
         },
         "memory": {
             "title": "記憶",
