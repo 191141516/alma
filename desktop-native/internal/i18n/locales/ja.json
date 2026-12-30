@@ -7439,7 +7439,8 @@
             "commandPh": "例: go test ./... または pnpm test",
             "metric": "目標指標（任意）",
             "targetVal": "目標値",
-            "frozen": "変更禁止パス"
+            "frozen": "変更禁止パス",
+            "sectionTitle": "検証とオートパイロット"
         },
         "autopilot": {
             "enable": "オートパイロット（検証通過まで反復）",
@@ -7488,7 +7489,23 @@
                 "completed": "完了",
                 "stopped": "停止",
                 "needs_you": "確認が必要"
-            }
+            },
+            "baseline": "ベースライン",
+            "crash": "失敗",
+            "rejected": "却下",
+            "rework": "手直し",
+            "cost": "コスト",
+            "reviewPass": "合格",
+            "reviewFail": "要修正",
+            "noUndoneYet": "取り消された試行はありません。",
+            "track": {
+                "editing": "編集中",
+                "verifying": "検証中",
+                "reviewing": "レビュー中",
+                "provisioning": "準備中",
+                "idle": "待機"
+            },
+            "keptOfTotal": "採用 / 総試行"
         }
     },
     "liveTranslate": {

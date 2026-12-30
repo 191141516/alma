@@ -265,7 +265,7 @@ func (a *App) bdHeader(c *ui.Context, p *theme.Palette) {
 				sb := ui.ButtonBase(c.Key("bd-seg:"+id)).Height(20).Padding(0, 8).Radius(5).Gap(4).AlignItems(ui.Center).Label(label)
 				fg := p.MutedForeground
 				if on {
-					sb.Background(p.Background).Shadow(0, 1, 2, 0, ui.RGBA(0, 0, 0, .06))
+					sb.Background(p.Card).Shadow(0, 1, 2, 0, ui.RGBA(0, 0, 0, .06))
 					fg = p.Foreground
 				} else if sb.Hovered() {
 					fg = p.Foreground
@@ -563,25 +563,25 @@ func (a *App) bdCardTile(c *ui.Context, p *theme.Palette, cd *bdCard) {
 			if cd.Chat.Progress.Target != "" {
 				pl += " · " + cd.Chat.Progress.Target
 			}
-			ui.Text(c, pl).FontSize(10.5).LineHeight(1.3).TextColor(p.MutedForeground).MaxLines(1).Ellipsis("…")
+			ui.Text(c, pl).Font(theme.FontMono).FontSize(10.5).LineHeight(1.3).TextColor(p.MutedForeground).MaxLines(1).Ellipsis("…")
 		}
 		// Compact Autopilot Run pill when this card has a run.
 		if rs := cd.RunSummary; rs != nil {
-			rb := ui.ButtonBase(c.Key("bd-card-run:"+cd.ID)).AlignSelf(ui.Start).Height(18).Padding(0, 6.5).Radius(9).Gap(4).AlignItems(ui.Center).
-				Background(p.Foreground.Alpha(.05)).Label("Run")
+			rb := ui.ButtonBase(c.Key("bd-card-run:"+cd.ID)).AlignSelf(ui.Start).Height(20).Padding(0, 7).Radius(6).Gap(5).AlignItems(ui.Center).
+				Background(p.Secondary).Border(1, p.Border.Alpha(.65)).Label("Run")
 			rb.Children(func() {
 				dotCol := p.MutedForeground
-				if rs.Status == "running" {
+				if rs.Status == "running" || rs.Status == "completed" {
 					dotCol = bdKeptColor(p)
 				} else if rs.Status == "needs_you" {
 					dotCol = hdsOrange500
 				}
-				ui.Box(c).Size(5, 5).Radius(2.5).Background(dotCol).Shrink(0)
+				ui.Box(c).Size(5.5, 5.5).Radius(2.75).Background(dotCol).Shrink(0)
 				txt := fmt.Sprintf("%d/%d %s", rs.KeptCount, rs.TotalAttempts, i18n.T("board.runs.kept", "kept"))
 				if rs.MetricName != "" && rs.BestMetric != nil {
 					txt += " · " + bdFormatMetricVal(*rs.BestMetric, rs.MetricUnit)
 				}
-				ui.Text(c, txt).FontSize(10).LineHeight(1).TextColor(p.MutedForeground).FontFeatures("tnum").NoWrap()
+				ui.Text(c, txt).FontSize(10.5).LineHeight(1).TextColor(p.SecondaryFg).FontFeatures("tnum").NoWrap()
 			})
 			if rb.Clicked() {
 				a.bdOpenCardRuns(st, cd.ID)

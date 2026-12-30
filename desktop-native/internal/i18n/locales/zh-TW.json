@@ -7400,7 +7400,8 @@
             "commandPh": "例如 go test ./... 或 pnpm test",
             "metric": "目標指標（選填）",
             "targetVal": "目標值",
-            "frozen": "凍結路徑（禁止修改）"
+            "frozen": "凍結路徑（禁止修改）",
+            "sectionTitle": "驗證與自動駕駛"
         },
         "autopilot": {
             "enable": "自動駕駛（迭代直至驗證通過）",
@@ -7449,7 +7450,23 @@
                 "completed": "已完成",
                 "stopped": "已停止",
                 "needs_you": "等你處理"
-            }
+            },
+            "baseline": "基線",
+            "crash": "失敗",
+            "rejected": "未通過",
+            "rework": "返工",
+            "cost": "花費",
+            "reviewPass": "通過",
+            "reviewFail": "需修改",
+            "noUndoneYet": "暫無已撤銷的嘗試。",
+            "track": {
+                "editing": "編碼中",
+                "verifying": "驗證中",
+                "reviewing": "審查中",
+                "provisioning": "準備中",
+                "idle": "空閒"
+            },
+            "keptOfTotal": "保留 / 總嘗試"
         }
     },
     "liveTranslate": {

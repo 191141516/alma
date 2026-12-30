@@ -7566,7 +7566,8 @@
             "commandPh": "например, go test ./... или pnpm test",
             "metric": "Целевая метрика (необязательно)",
             "targetVal": "Цель",
-            "frozen": "Замороженные пути"
+            "frozen": "Замороженные пути",
+            "sectionTitle": "Проверка и автопилот"
         },
         "autopilot": {
             "enable": "Автопилот (итерации до прохождения проверки)",
@@ -7615,7 +7616,23 @@
                 "completed": "Завершено",
                 "stopped": "Остановлено",
                 "needs_you": "Нужен ответ"
-            }
+            },
+            "baseline": "Базовый",
+            "crash": "Ошибка",
+            "rejected": "Отклонено",
+            "rework": "Доработка",
+            "cost": "Затраты",
+            "reviewPass": "Принято",
+            "reviewFail": "Доработать",
+            "noUndoneYet": "Нет отменённых попыток.",
+            "track": {
+                "editing": "Правка",
+                "verifying": "Проверка",
+                "reviewing": "Ревью",
+                "provisioning": "Подготовка",
+                "idle": "Ожидание"
+            },
+            "keptOfTotal": "Принято / Всего"
         }
     },
     "liveTranslate": {

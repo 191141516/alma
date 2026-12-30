@@ -7486,7 +7486,8 @@
             "commandPh": "e.g. go test ./... or pnpm test",
             "metric": "Target metric (optional)",
             "targetVal": "Target",
-            "frozen": "Frozen paths (immutable)"
+            "frozen": "Frozen paths (immutable)",
+            "sectionTitle": "Verification & Autopilot"
         },
         "autopilot": {
             "enable": "Autopilot (iterate until verified)",
@@ -7535,7 +7536,23 @@
                 "completed": "Completed",
                 "stopped": "Stopped",
                 "needs_you": "Needs you"
-            }
+            },
+            "baseline": "Baseline",
+            "crash": "Failed",
+            "rejected": "Rejected",
+            "rework": "Rework",
+            "cost": "Cost",
+            "reviewPass": "Pass",
+            "reviewFail": "Rework",
+            "noUndoneYet": "No reverted attempts.",
+            "track": {
+                "editing": "Editing",
+                "verifying": "Verifying",
+                "reviewing": "Reviewing",
+                "provisioning": "Preparing",
+                "idle": "Idle"
+            },
+            "keptOfTotal": "Kept / Total"
         }
     },
     "liveTranslate": {

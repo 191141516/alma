@@ -7462,7 +7462,8 @@
             "commandPh": "例如 go test ./... 或 pnpm test",
             "metric": "目标指标（可选）",
             "targetVal": "目标值",
-            "frozen": "冻结路径（禁止修改）"
+            "frozen": "冻结路径（禁止修改）",
+            "sectionTitle": "验证与自动驾驶"
         },
         "autopilot": {
             "enable": "自动驾驶（循环迭代直至验证通过）",
@@ -7511,7 +7512,23 @@
                 "completed": "已完成",
                 "stopped": "已停止",
                 "needs_you": "等你处理"
-            }
+            },
+            "baseline": "基线",
+            "crash": "失败",
+            "rejected": "未通过",
+            "rework": "返工",
+            "cost": "花费",
+            "reviewPass": "通过",
+            "reviewFail": "需修改",
+            "noUndoneYet": "暂无已撤销的尝试。",
+            "track": {
+                "editing": "编码中",
+                "verifying": "验证中",
+                "reviewing": "审查中",
+                "provisioning": "准备中",
+                "idle": "空闲"
+            },
+            "keptOfTotal": "保留 / 总尝试"
         }
     },
     "liveTranslate": {

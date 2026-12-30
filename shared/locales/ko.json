@@ -7486,7 +7486,8 @@
             "commandPh": "예: go test ./... 또는 pnpm test",
             "metric": "목표 지표 (선택)",
             "targetVal": "목표",
-            "frozen": "수정 금지 경로"
+            "frozen": "수정 금지 경로",
+            "sectionTitle": "검증 및 오토파일럿"
         },
         "autopilot": {
             "enable": "오토파일럿 (검증 통과까지 반복)",
@@ -7535,7 +7536,23 @@
                 "completed": "완료",
                 "stopped": "중지됨",
                 "needs_you": "확인 필요"
-            }
+            },
+            "baseline": "기준선",
+            "crash": "실패",
+            "rejected": "거부됨",
+            "rework": "재작업",
+            "cost": "비용",
+            "reviewPass": "통과",
+            "reviewFail": "수정 필요",
+            "noUndoneYet": "되돌린 시도가 없습니다.",
+            "track": {
+                "editing": "편집 중",
+                "verifying": "검증 중",
+                "reviewing": "검토 중",
+                "provisioning": "준비 중",
+                "idle": "유휴"
+            },
+            "keptOfTotal": "유지 / 전체"
         }
     },
     "liveTranslate": {

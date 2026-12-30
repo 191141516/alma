@@ -7468,7 +7468,8 @@
       "commandPh": "ör. go test ./... veya pnpm test",
       "metric": "Hedef metrik (isteğe bağlı)",
       "targetVal": "Hedef",
-      "frozen": "Dondurulmuş yollar"
+      "frozen": "Dondurulmuş yollar",
+      "sectionTitle": "Doğrulama ve Otopilot"
     },
     "autopilot": {
       "enable": "Otopilot (doğrulanana kadar yinele)",
@@ -7517,7 +7518,23 @@
         "completed": "Tamamlandı",
         "stopped": "Durduruldu",
         "needs_you": "Seni bekliyor"
-      }
+      },
+      "baseline": "Taban",
+      "crash": "Hata",
+      "rejected": "Reddedildi",
+      "rework": "Düzenleme",
+      "cost": "Maliyet",
+      "reviewPass": "Geçti",
+      "reviewFail": "Düzenle",
+      "noUndoneYet": "Geri alınan deneme yok.",
+      "track": {
+        "editing": "Düzenleniyor",
+        "verifying": "Doğrulanıyor",
+        "reviewing": "İnceleniyor",
+        "provisioning": "Hazırlanıyor",
+        "idle": "Boşta"
+      },
+      "keptOfTotal": "Tutulan / Toplam"
     }
   },
   "liveTranslate": {
