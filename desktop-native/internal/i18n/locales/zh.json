@@ -1851,6 +1851,8 @@
             },
             "incognitoByDefault": "新对话默认无痕",
             "openLinksInApp": "在内置浏览器打开链接",
+            "copyOnSelect": "划选即复制",
+            "clickCodeToCopy": "单击行内代码即复制",
             "browserAutoPip": "AI 操作浏览器时弹出悬浮小窗",
             "browserAutoPipDesc": "仅在浏览器面板不在眼前时",
             "browserPipAboveApps": "画中画浮在其他应用之上",
@@ -3664,6 +3666,8 @@
         },
         "chatShort": {
             "openLinks": "Cmd/Ctrl+点击仍用系统浏览器打开",
+            "copyOnSelect": "在对话和终端里划选文字，松开鼠标就复制",
+            "clickCodeToCopy": "Cmd/Ctrl+点击则打开对应的文件或链接",
             "singleDollar": "像 $x = y$ 这样的行内公式",
             "infographic": "鼓励 AI 生成可视化图示",
             "companion": "对话里的情绪、疲劳、自拍和性格成长",

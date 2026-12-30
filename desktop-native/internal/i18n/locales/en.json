@@ -1853,6 +1853,8 @@
             },
             "incognitoByDefault": "Start new chats in incognito",
             "openLinksInApp": "Open links in the built-in browser",
+            "copyOnSelect": "Copy text as you select it",
+            "clickCodeToCopy": "Click inline code to copy it",
             "browserAutoPip": "Show a floating browser while the AI uses it",
             "browserAutoPipDesc": "Only while the browser panel is out of view",
             "browserPipAboveApps": "Keep picture-in-picture above other apps",
@@ -3666,6 +3668,8 @@
         },
         "chatShort": {
             "openLinks": "Cmd/Ctrl+click still opens the system browser",
+            "copyOnSelect": "In chats and terminals, letting go of the mouse copies the selection",
+            "clickCodeToCopy": "Cmd/Ctrl+click opens the file or link instead",
             "singleDollar": "Inline math like $x = y$",
             "infographic": "Encourage the AI to draw visualizations",
             "companion": "Emotions, fatigue, selfies and personality growth in chats",

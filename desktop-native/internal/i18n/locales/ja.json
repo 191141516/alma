@@ -1830,6 +1830,8 @@
             },
             "incognitoByDefault": "新しいチャットをシークレットで始める",
             "openLinksInApp": "内蔵ブラウザでリンクを開く",
+            "copyOnSelect": "選択したテキストを自動でコピー",
+            "clickCodeToCopy": "インラインコードをクリックでコピー",
             "browserAutoPip": "AI の操作中にブラウザを小窓で表示",
             "browserAutoPipDesc": "ブラウザパネルが見えていないときだけ",
             "browserPipAboveApps": "ピクチャーインピクチャーを他のアプリより前面に表示",
@@ -3644,6 +3646,8 @@
         },
         "chatShort": {
             "openLinks": "Cmd/Ctrl+クリックはシステムのブラウザで開きます",
+            "copyOnSelect": "チャットとターミナルで、マウスを離すと選択範囲をコピーします",
+            "clickCodeToCopy": "Cmd/Ctrl+クリックでファイルやリンクを開きます",
             "singleDollar": "$x = y$ のようなインライン数式",
             "infographic": "AI に図解の作成を促します",
             "companion": "会話での感情・疲労・自撮り・性格の成長",

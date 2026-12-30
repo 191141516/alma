@@ -309,6 +309,7 @@ func qwQcRootRadius() float32 {
 func (a *App) qwQcView(c *ui.Context) {
 	p := canvasPalette(a.palette(c)) // the conversation pane's white, as in the main window
 	a.uiSApply(c)
+	c.CopyOnSelect(a.copiesOnSelect())
 	a.qwQcKeys(c)
 	q := a.qwQcSelf()
 	click := q != nil && q.click

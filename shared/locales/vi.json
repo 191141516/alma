@@ -1842,6 +1842,8 @@
             },
             "incognitoByDefault": "Bắt đầu cuộc trò chuyện mới ở chế độ ẩn danh",
             "openLinksInApp": "Mở liên kết trong trình duyệt tích hợp",
+            "copyOnSelect": "Sao chép văn bản khi chọn",
+            "clickCodeToCopy": "Nhấp vào mã trong dòng để sao chép",
             "browserAutoPip": "Hiện trình duyệt nổi khi AI đang dùng",
             "browserAutoPipDesc": "Chỉ khi bảng trình duyệt khuất tầm nhìn",
             "browserPipAboveApps": "Giữ cửa sổ nổi trên các ứng dụng khác",
@@ -3651,6 +3653,8 @@
         },
         "chatShort": {
             "openLinks": "Cmd/Ctrl+click vẫn mở trình duyệt hệ thống",
+            "copyOnSelect": "Trong trò chuyện và terminal, thả chuột là sao chép phần đã chọn",
+            "clickCodeToCopy": "Cmd/Ctrl+click sẽ mở tệp hoặc liên kết",
             "singleDollar": "Toán nội dòng như $x = y$",
             "infographic": "Khuyến khích AI vẽ trực quan",
             "companion": "Cảm xúc, mệt mỏi, ảnh selfie và phát triển tính cách trong trò chuyện",

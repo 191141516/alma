@@ -1845,6 +1845,8 @@
             },
             "incognitoByDefault": "新對話預設無痕",
             "openLinksInApp": "在內建瀏覽器開啟連結",
+            "copyOnSelect": "選取即複製",
+            "clickCodeToCopy": "按一下行內程式碼即複製",
             "browserAutoPip": "AI 操作瀏覽器時彈出懸浮小窗",
             "browserAutoPipDesc": "僅在瀏覽器面板不在眼前時",
             "browserPipAboveApps": "畫中畫浮在其他應用程式之上",
@@ -3658,6 +3660,8 @@
         },
         "chatShort": {
             "openLinks": "Cmd/Ctrl+點選仍用系統瀏覽器開啟",
+            "copyOnSelect": "在對話與終端機中選取文字，放開滑鼠就會複製",
+            "clickCodeToCopy": "Cmd/Ctrl+點選則開啟對應的檔案或連結",
             "singleDollar": "像 $x = y$ 這樣的行內公式",
             "infographic": "鼓勵 AI 生成視覺化圖表",
             "companion": "對話裡的情緒、疲勞、自拍和性格成長",

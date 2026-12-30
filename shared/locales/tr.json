@@ -1843,6 +1843,8 @@
       },
       "incognitoByDefault": "Yeni sohbetleri gizli modda başlat",
       "openLinksInApp": "Bağlantıları yerleşik tarayıcıda aç",
+      "copyOnSelect": "Metni seçince kopyala",
+      "clickCodeToCopy": "Satır içi kodu tıklayınca kopyala",
       "browserAutoPip": "Yapay zekâ kullanırken yüzen tarayıcı göster",
       "browserAutoPipDesc": "Yalnızca tarayıcı paneli görünmüyorken",
       "browserPipAboveApps": "Resim içinde resmi diğer uygulamaların üstünde tut",
@@ -3652,6 +3654,8 @@
     },
     "chatShort": {
       "openLinks": "Cmd/Ctrl+tık hala sistem tarayıcısını açar",
+      "copyOnSelect": "Sohbetlerde ve terminallerde fareyi bırakınca seçim kopyalanır",
+      "clickCodeToCopy": "Cmd/Ctrl+tık ise dosyayı veya bağlantıyı açar",
       "singleDollar": "Satır içi matematik gibi $x = y$",
       "infographic": "AI'nın görselleştirmeler çizmesini teşvik edin",
       "companion": "Sohbetlerde duygular, yorgunluk, selfi ve kişilik gelişimi",

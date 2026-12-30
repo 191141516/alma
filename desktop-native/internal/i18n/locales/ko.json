@@ -1853,6 +1853,8 @@
             },
             "incognitoByDefault": "새 채팅을 시크릿 모드로 시작",
             "openLinksInApp": "내장 브라우저에서 링크 열기",
+            "copyOnSelect": "텍스트를 선택하면 바로 복사",
+            "clickCodeToCopy": "인라인 코드를 클릭해 복사",
             "browserAutoPip": "AI가 브라우저를 쓸 때 플로팅 창 표시",
             "browserAutoPipDesc": "브라우저 패널이 보이지 않을 때만",
             "browserPipAboveApps": "PIP를 다른 앱 위에 유지",
@@ -3664,6 +3666,8 @@
         },
         "chatShort": {
             "openLinks": "Cmd/Ctrl+클릭하면 그대로 시스템 브라우저에서 열려요",
+            "copyOnSelect": "채팅과 터미널에서 마우스를 놓으면 선택한 내용이 복사돼요",
+            "clickCodeToCopy": "Cmd/Ctrl+클릭하면 파일이나 링크를 열어요",
             "singleDollar": "$x = y$ 같은 인라인 수식",
             "infographic": "AI가 시각 자료를 그리도록 유도해요",
             "companion": "채팅에 나타나는 감정, 피로, 셀카, 성격의 성장",

@@ -1526,7 +1526,7 @@ func (a *App) cvTeamMessages(c *ui.Context, p *theme.Palette, st *cvTeamState) {
 		m2TeamRemSpacing(&st.mdTheme) // m2: the prose spacings are rems (m2_team_md.go)
 		st.md.Theme = &st.mdTheme
 		st.md.CodeBlock, st.md.Code, st.md.OnLink, st.md.LoadImage = a.md.CodeBlock, a.md.Code, a.md.OnLink, a.md.LoadImage
-		st.md.OnLinkClick = a.md.OnLinkClick
+		st.md.OnLinkClick, st.md.CodeClick = a.md.OnLinkClick, a.md.CodeClick
 		st.md.Math, st.md.InlineMath = a.md.Math, a.md.InlineMath
 		st.mdReady, st.mdDark = true, p.Dark
 	}
