@@ -6631,6 +6631,8 @@
             "hintWorkspace": "воркспейс",
             "moreAgents": "Установить другие агенты…",
             "defaultTip": "Новый чат {{agent}} (правый клик — меню)",
+            "defaultTipIn": "Новый чат {{agent}} в {{name}} (правый клик — меню)",
+            "in": "Новое в {{name}}",
             "defaultBadge": "По умолч."
         },
         "sort": {

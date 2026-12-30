@@ -6523,6 +6523,8 @@
             "hintWorkspace": "工作區",
             "moreAgents": "安裝更多代理程式…",
             "defaultTip": "新增 {{agent}} 工作階段（右鍵選其他）",
+            "defaultTipIn": "在 {{name}} 新增 {{agent}} 工作階段（右鍵選其他）",
+            "in": "在 {{name}} 新增",
             "defaultBadge": "預設"
         },
         "sort": {

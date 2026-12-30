@@ -123,10 +123,10 @@ type hdsState struct {
 	migrateClosed map[string]bool
 	// accW is the width of the rows' trailing column this frame — the
 	// widest time, spinner or dot among them, per section where the list
-	// has sections — so the marks before it (a PR badge, a loop's chip)
-	// stand in one column instead of following each row's "2m", "8h" or
-	// dot. A "Needs input" row is wider and runs past it. A muted bell is
-	// not one of them: it follows the title.
+	// has sections — so a title keeps its width while its row is hovered.
+	// Only a row whose end holds nothing else takes it: a mark before the
+	// column (a loop's next run, a draft's pencil) stood apart from a short
+	// time or a spinner by all the width left over.
 	accW     float32
 	reg      *herdr.Registry
 	notifier *herdr.Notifier
@@ -199,6 +199,8 @@ type hdsState struct {
 	// lastIn is the pane last open in each project (host, space), for
 	// hdsPickProject.
 	lastIn map[string]string
+	// lastWs is the workspace last open on each host, for hdsNewTabWs.
+	lastWs map[string]string
 	// wsDrag is a card being dragged to a new place (hds_wsstyle.go);
 	// wsDropped, when the last one was let go: its click is not a pick.
 	wsDrag    *hdsWsDrag

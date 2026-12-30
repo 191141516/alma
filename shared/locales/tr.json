@@ -6561,6 +6561,8 @@
       "hintWorkspace": "çalışma alanı",
       "moreAgents": "Daha fazla ajan yükleyin…",
       "defaultTip": "Yeni {{agent}} sohbeti (menü için sağ tıklayın)",
+      "defaultTipIn": "{{name}} içinde yeni {{agent}} sohbeti (menü için sağ tıklayın)",
+      "in": "{{name}} içinde yeni",
       "defaultBadge": "Varsayılan"
     },
     "sort": {

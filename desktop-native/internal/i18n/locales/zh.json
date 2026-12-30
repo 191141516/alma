@@ -6561,6 +6561,8 @@
             "hintWorkspace": "工作区",
             "moreAgents": "安装更多智能体…",
             "defaultTip": "新建 {{agent}} 会话（右键选其他）",
+            "defaultTipIn": "在 {{name}} 新建 {{agent}} 会话（右键选其他）",
+            "in": "在 {{name}} 新建",
             "defaultBadge": "默认"
         },
         "sort": {

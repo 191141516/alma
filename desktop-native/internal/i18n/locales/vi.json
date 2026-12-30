@@ -6559,6 +6559,8 @@
             "hintWorkspace": "không gian làm việc",
             "moreAgents": "Cài thêm tác nhân…",
             "defaultTip": "Cuộc trò chuyện {{agent}} mới (bấm chuột phải để mở menu)",
+            "defaultTipIn": "Cuộc trò chuyện {{agent}} mới trong {{name}} (bấm chuột phải để mở menu)",
+            "in": "Tạo mới trong {{name}}",
             "defaultBadge": "Mặc định"
         },
         "sort": {

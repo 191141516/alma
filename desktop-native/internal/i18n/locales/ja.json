@@ -6538,6 +6538,8 @@
             "hintWorkspace": "ワークスペース",
             "moreAgents": "エージェントを追加…",
             "defaultTip": "新しい {{agent}} チャット（右クリックでメニュー）",
+            "defaultTipIn": "{{name}} に新しい {{agent}} チャット（右クリックでメニュー）",
+            "in": "{{name}} に新規作成",
             "defaultBadge": "既定"
         },
         "sort": {

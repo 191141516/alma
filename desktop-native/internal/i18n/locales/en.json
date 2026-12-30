@@ -6576,6 +6576,8 @@
             "hintWorkspace": "workspace",
             "moreAgents": "Install more agents…",
             "defaultTip": "New {{agent}} chat (right-click for menu)",
+            "defaultTipIn": "New {{agent}} chat in {{name}} (right-click for menu)",
+            "in": "New in {{name}}",
             "defaultBadge": "Default"
         },
         "sort": {
