@@ -2158,6 +2158,9 @@ private struct AgentChatView: View {
         let original = model.items.first { $0.id == messageID }?.text ?? ""
         let working = pane.agentStatus == .working
         resending = true
+        // As the composer sends: shown at once, the old turn gone. It is
+        // back when the conversation didn't go (AgentRedo.swift).
+        let shown = model.redo(messageID, as: edited ?? AgentQueuedStack.display(original))
         followToEnd()
         Task {
             defer { resending = false }
@@ -2170,6 +2173,7 @@ private struct AgentChatView: View {
                     try await HerdrRewind.rewind(agents.backend, pane: pane.id, message: messageID, mode: .conversation)
                 }
             } catch {
+                model.unsend(shown)
                 Haptics.notify(.error)
                 if let edited {
                     giveBack(edited, because: error.localizedDescription)
@@ -2178,12 +2182,12 @@ private struct AgentChatView: View {
                 }
                 return
             }
+            let text = edited ?? AgentQueuedStack.display(done.text.isEmpty ? original : done.text)
+            model.wentBack(shown, text)
             // The chat goes on in a cut session; the stream says so.
             model.nudge()
-            let text = edited ?? AgentQueuedStack.display(done.text.isEmpty ? original : done.text)
             guard !text.isEmpty else { return }
-            // As the composer sends: shown at once, taken back only when it surely never went.
-            let shown = model.send(text)
+            // Taken back only when it surely never went.
             let outcome: HerdrSendOutcome
             do {
                 outcome = .of(try await HerdrResend.retrying(while: HerdrResend.notReady) { try await agents.prompt(pane, text) })
@@ -2673,7 +2677,9 @@ private struct AgentChatView: View {
         .devRippleTimer { ripple = SendRipple(id: ripple.id &+ 1, origin: CGPoint(x: composerFrame.midX, y: composerFrame.minY)) }
         .onChange(of: model.chatSending.map(\.id)) { old, new in
             turnOpeners.formIntersection(new)
-            if !turnWorking { turnOpeners.formUnion(Set(new).subtracting(old)) }
+            // One sent again opens a turn too: the one at work is gone.
+            let opens = turnWorking ? model.redoing.map { [$0] } ?? [] : new
+            turnOpeners.formUnion(Set(opens).subtracting(old))
         }
         .task(id: settledStepSig) {
             try? await Task.sleep(for: .milliseconds(60))
