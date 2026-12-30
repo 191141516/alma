@@ -1,5 +1,7 @@
 {
     "tray": {
+        "digestTitle": "Activity Digest",
+        "digestMessage": "Recent activity",
         "showApp": "Show Alma",
         "quickChat": "Quick Chat",
         "activityRecorder": "Activity Recorder",
@@ -200,6 +202,10 @@
         "noModelsEnabled": "Please enable at least one model before testing the connection"
     },
     "chat": {
+        "outputLarge": "⚠ Large output: {{size}}",
+        "outputShowAll": "Show full output (may be slow)",
+        "diffPreviewOff": "lines — diff preview disabled in Settings",
+        "quickEmpty": "Start a conversation...",
         "noModel": "No model is available",
         "openSettings": "Open Settings",
         "goalStrip": {
@@ -3923,6 +3929,7 @@
         }
     },
     "common": {
+        "open": "Open",
         "showSecret": "Show",
         "hideSecret": "Hide",
         "ok": "OK",
@@ -4310,6 +4317,11 @@
         "exitFullscreen": "Exit Full Screen"
     },
     "errors": {
+        "loadChats": "Couldn't load chats: {{error}}",
+        "createChat": "Couldn't create chat: {{error}}",
+        "startChat": "Couldn't start the chat: {{error}}",
+        "imageFailed": "Failed to load image",
+        "mediaFailed": "Failed to load: {{url}}",
         "failedToCreateThread": "Failed to create thread",
         "failedToLoadModels": "Failed to load models",
         "failedToOpenSettings": "Failed to open settings",
@@ -4588,6 +4600,7 @@
         }
     },
     "fileExplorer": {
+        "loadFailed": "Couldn't load workspace files.",
         "dropTooMany": "Too many files to upload at once (at most {{count}})",
         "dropTooBig": "{{name}} is over 100 MB",
         "contextMenu": {
@@ -5274,6 +5287,7 @@
         "followingThread": "Following the thread"
     },
     "infographic": {
+        "hint": "Scroll to zoom • Drag to pan • Press Esc to close",
         "zoomIn": "Zoom in",
         "zoomOut": "Zoom out",
         "resetZoom": "Reset zoom",
@@ -5318,6 +5332,11 @@
         "title": "Tool Runs"
     },
     "goalLoop": {
+        "conditionPlaceholder": "npm test exits 0 and lint is clean",
+        "conditionHint": "Checked after every turn by a separate model. Name evidence it can see in the conversation.",
+        "schedulePlaceholder": "5m check whether the deploy finished",
+        "scheduleHint": "Lead with an interval — 5m, 2h, 1d. Stops after 7 days.",
+        "start": "Start",
         "repeatSchedule": "Repeat on a schedule",
         "untilCondition": "Work until a condition holds",
         "keepWorking": "Keep this thread working",
@@ -5357,6 +5376,13 @@
         "noProject": "Open a chat in a project first"
     },
     "artifactsUi": {
+        "slides": "Slides",
+        "failedLoadPresentation": "Failed to load presentation: {{error}}",
+        "preparingPresentation": "Preparing presentation…",
+        "pageOf": "Page {{page}} / {{total}}",
+        "freeformSelect": "Freeform select",
+        "slideEditHint": "Click the canvas to select an element, or drag any area to ask Alma for a precise change.",
+        "rebuildView": "Rebuild browser view",
         "outline": "Outline",
         "dockFill": "Fill the window",
         "dockRestore": "Restore",
@@ -6073,6 +6099,8 @@
         "failed": "{{label}} voice download failed"
     },
     "team": {
+        "channelArchivedNote": "This channel is archived — nobody can post here.",
+        "channelReopen": "Reopen",
         "common": {
             "join": "Join",
             "startHosting": "Start hosting",
@@ -7349,6 +7377,7 @@
         "noWorkspace": "This chat has no workspace to search"
     },
     "browser": {
+        "forgetPage": "Remove from history",
         "inspect": "Inspect",
         "loadFailed": "Can't open this page",
         "loadFailedUnknown": "The page didn't load.",

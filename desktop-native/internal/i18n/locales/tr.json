@@ -1,5 +1,7 @@
 {
   "tray": {
+    "digestTitle": "Etkinlik özeti",
+    "digestMessage": "Son etkinlik",
     "showApp": "Alma'ı göster",
     "quickChat": "Hızlı sohbet",
     "activityRecorder": "Etkinlik Kaydedici",
@@ -200,6 +202,10 @@
     "noModelsEnabled": "Bağlantı testi öncesinde en az bir modeli etkinleştirin"
   },
   "chat": {
+    "outputLarge": "⚠ Büyük çıktı: {{size}}",
+    "outputShowAll": "Tüm çıktıyı göster (yavaş olabilir)",
+    "diffPreviewOff": "satır — fark önizlemesi Ayarlar’da kapalı",
+    "quickEmpty": "Bir konuşma başlatın…",
     "goalStrip": {
       "goalActive": "Hedef devam ediyor",
       "goalPaused": "Hedef durduruldu",
@@ -3906,6 +3912,7 @@
     }
   },
   "common": {
+    "open": "Aç",
     "showSecret": "Göster",
     "hideSecret": "Gizle",
     "ok": "Tamam",
@@ -4276,6 +4283,11 @@
     "exitFullscreen": "Tam Ekrandan Çık"
   },
   "errors": {
+    "loadChats": "Sohbetler yüklenemedi: {{error}}",
+    "createChat": "Sohbet oluşturulamadı: {{error}}",
+    "startChat": "Sohbet başlatılamadı: {{error}}",
+    "imageFailed": "Görsel yüklenemedi",
+    "mediaFailed": "Yüklenemedi: {{url}}",
     "failedToCreateThread": "Konu oluşturulamadı",
     "failedToLoadModels": "Modeller yüklenemedi",
     "failedToOpenSettings": "Ayarlar açılamadı",
@@ -4554,6 +4566,7 @@
     }
   },
   "fileExplorer": {
+    "loadFailed": "Proje dosyaları yüklenemedi.",
     "dropTooMany": "Bir seferde çok fazla dosya yükleniyor (en fazla {{count}} dosya)",
     "dropTooBig": "{{name}} 100 MB'ın üstünde",
     "contextMenu": {
@@ -5239,6 +5252,7 @@
     "followingThread": "Konu takip ediliyor"
   },
   "infographic": {
+    "hint": "Yakınlaştırmak için kaydırın • Taşımak için sürükleyin • Kapatmak için Esc",
     "zoomIn": "Yakınlaştır",
     "zoomOut": "Uzaklaştır",
     "resetZoom": "Zoom'u sıfırla",
@@ -5283,6 +5297,11 @@
     "title": "Araç Çalıştırmaları"
   },
   "goalLoop": {
+    "conditionPlaceholder": "npm test başarılı ve lint temiz",
+    "conditionHint": "Her turdan sonra ayrı bir model denetler. Konuşmada görebileceği bir kanıt yazın.",
+    "schedulePlaceholder": "5m dağıtımın bitip bitmediğini denetle",
+    "scheduleHint": "Bir aralıkla başlayın: 5m, 2h, 1d (dakika, saat, gün). 7 gün sonra durur.",
+    "start": "Başlat",
     "repeatSchedule": "Zamanlanmış tekrarlama",
     "untilCondition": "Bir koşul sağlandığı sürece çalış",
     "keepWorking": "Bu konuyu çalışmaya devam ettir",
@@ -5322,6 +5341,13 @@
     "noProject": "Önce bir proje içinde sohbet açın"
   },
   "artifactsUi": {
+    "slides": "Slaytlar",
+    "failedLoadPresentation": "Sunu yüklenemedi: {{error}}",
+    "preparingPresentation": "Sunu hazırlanıyor…",
+    "pageOf": "Sayfa {{page}} / {{total}}",
+    "freeformSelect": "Serbest seçim",
+    "slideEditHint": "Bir öğe seçmek için tuvale tıklayın ya da Alma’dan kesin bir değişiklik istemek için bir alan sürükleyin.",
+    "rebuildView": "Tarayıcı görünümünü yeniden oluştur",
     "outline": "Özet",
     "dockFill": "Pencereyi doldur",
     "dockRestore": "Geri yükle",
@@ -6030,6 +6056,8 @@
     "failed": "{{label}} sesi indirilemedi"
   },
   "team": {
+    "channelArchivedNote": "Bu kanal arşivlendi; buraya kimse yazamaz.",
+    "channelReopen": "Yeniden aç",
     "common": {
       "join": "Katıl",
       "startHosting": "Barındırmaya başla",
@@ -7301,6 +7329,7 @@
     "noWorkspace": "Bu sohbet aranacak bir çalışma alanına sahip değil."
   },
   "browser": {
+    "forgetPage": "Geçmişten kaldır",
     "inspect": "İncele",
     "loadFailed": "Bu sayfa açılamıyor",
     "loadFailedUnknown": "Sayfa yüklenemedi.",

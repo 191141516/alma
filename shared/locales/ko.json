@@ -1,5 +1,7 @@
 {
     "tray": {
+        "digestTitle": "활동 요약",
+        "digestMessage": "최근 활동",
         "showApp": "Alma 표시",
         "quickChat": "퀵챗",
         "activityRecorder": "Activity Recorder",
@@ -200,6 +202,10 @@
         "noModelsEnabled": "연결을 테스트하기 전에 모델을 하나 이상 활성화하세요"
     },
     "chat": {
+        "outputLarge": "⚠ 출력이 큽니다: {{size}}",
+        "outputShowAll": "전체 출력 보기(느릴 수 있음)",
+        "diffPreviewOff": "줄 — 설정에서 diff 미리보기 꺼짐",
+        "quickEmpty": "대화를 시작하세요…",
         "noModel": "사용할 수 있는 모델이 없어요",
         "openSettings": "설정 열기",
         "goalStrip": {
@@ -3921,6 +3927,7 @@
         }
     },
     "common": {
+        "open": "열기",
         "showSecret": "표시",
         "hideSecret": "숨기기",
         "ok": "확인",
@@ -4308,6 +4315,11 @@
         "exitFullscreen": "전체 화면 종료"
     },
     "errors": {
+        "loadChats": "채팅을 불러오지 못했습니다: {{error}}",
+        "createChat": "채팅을 만들지 못했습니다: {{error}}",
+        "startChat": "채팅을 시작하지 못했습니다: {{error}}",
+        "imageFailed": "이미지를 불러오지 못했습니다",
+        "mediaFailed": "불러오지 못했습니다: {{url}}",
         "failedToCreateThread": "채팅을 만들지 못했어요",
         "failedToLoadModels": "모델을 불러오지 못했어요",
         "failedToOpenSettings": "설정을 열지 못했어요",
@@ -4586,6 +4598,7 @@
         }
     },
     "fileExplorer": {
+        "loadFailed": "프로젝트 파일을 불러오지 못했습니다.",
         "dropTooMany": "한 번에 업로드하기에는 파일이 너무 많아요 (최대 {{count}}개)",
         "dropTooBig": "100MB가 넘는 파일이에요: {{name}}",
         "contextMenu": {
@@ -5272,6 +5285,7 @@
         "followingThread": "채팅을 따라가는 중"
     },
     "infographic": {
+        "hint": "스크롤하여 확대/축소 • 끌어서 이동 • Esc로 닫기",
         "zoomIn": "확대",
         "zoomOut": "축소",
         "resetZoom": "확대/축소 초기화",
@@ -5316,6 +5330,11 @@
         "title": "툴 실행"
     },
     "goalLoop": {
+        "conditionPlaceholder": "npm test가 통과하고 lint 오류가 없음",
+        "conditionHint": "턴이 끝날 때마다 별도의 모델이 확인합니다. 대화에서 볼 수 있는 근거를 적어 주세요.",
+        "schedulePlaceholder": "5m 배포가 끝났는지 확인",
+        "scheduleHint": "간격을 먼저 쓰세요: 5m, 2h, 1d(분, 시간, 일). 7일 뒤에 멈춥니다.",
+        "start": "시작",
         "repeatSchedule": "일정에 따라 반복",
         "untilCondition": "조건을 만족할 때까지 작업",
         "keepWorking": "이 채팅에서 계속 작업",
@@ -5355,6 +5374,13 @@
         "noProject": "먼저 프로젝트에서 채팅을 여세요"
     },
     "artifactsUi": {
+        "slides": "슬라이드",
+        "failedLoadPresentation": "프레젠테이션을 불러오지 못했습니다: {{error}}",
+        "preparingPresentation": "프레젠테이션 준비 중…",
+        "pageOf": "{{page}} / {{total}} 페이지",
+        "freeformSelect": "자유 선택",
+        "slideEditHint": "캔버스를 클릭해 요소를 선택하거나 영역을 끌어 Alma에게 정확한 수정을 요청하세요.",
+        "rebuildView": "브라우저 보기 다시 만들기",
         "outline": "개요",
         "dockFill": "창에 꽉 채우기",
         "dockRestore": "복원",
@@ -6071,6 +6097,8 @@
         "failed": "{{label}} 음성을 다운로드하지 못했어요"
     },
     "team": {
+        "channelArchivedNote": "보관된 채널이라 메시지를 보낼 수 없습니다.",
+        "channelReopen": "다시 열기",
         "common": {
             "join": "참여",
             "startHosting": "호스팅 시작",
@@ -7347,6 +7375,7 @@
         "noWorkspace": "이 채팅에는 검색할 워크스페이스가 없어요"
     },
     "browser": {
+        "forgetPage": "기록에서 삭제",
         "inspect": "검사",
         "loadFailed": "이 페이지를 열 수 없어요",
         "loadFailedUnknown": "페이지를 불러오지 못했어요.",

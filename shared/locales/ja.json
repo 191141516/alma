@@ -1,5 +1,7 @@
 {
     "tray": {
+        "digestTitle": "アクティビティの要約",
+        "digestMessage": "最近のアクティビティ",
         "showApp": "Alma を表示",
         "quickChat": "クイックチャット",
         "activityRecorder": "アクティビティレコーダー",
@@ -200,6 +202,10 @@
         "noModelsEnabled": "接続テストを行う前に、少なくとも1つのモデルを有効にしてください"
     },
     "chat": {
+        "outputLarge": "⚠ 出力が大きめです：{{size}}",
+        "outputShowAll": "すべての出力を表示（遅くなることがあります）",
+        "diffPreviewOff": "行（差分プレビューは設定でオフ）",
+        "quickEmpty": "会話を始めましょう…",
         "noModel": "利用できるモデルがありません",
         "openSettings": "設定を開く",
         "goalStrip": {
@@ -3905,6 +3911,7 @@
         }
     },
     "common": {
+        "open": "開く",
         "showSecret": "表示",
         "hideSecret": "隠す",
         "ok": "OK",
@@ -4292,6 +4299,11 @@
         "exitFullscreen": "フルスクリーンを解除"
     },
     "errors": {
+        "loadChats": "チャットを読み込めませんでした：{{error}}",
+        "createChat": "チャットを作成できませんでした：{{error}}",
+        "startChat": "チャットを開始できませんでした：{{error}}",
+        "imageFailed": "画像を読み込めませんでした",
+        "mediaFailed": "読み込めませんでした：{{url}}",
         "failedToCreateThread": "会話の作成に失敗しました",
         "failedToLoadModels": "モデルの読み込みに失敗しました",
         "failedToOpenSettings": "設定を開くのに失敗しました",
@@ -4570,6 +4582,7 @@
         }
     },
     "fileExplorer": {
+        "loadFailed": "プロジェクトのファイルを読み込めませんでした。",
         "dropTooMany": "一度にアップロードできるファイルが多すぎます（最大 {{count}} 個）",
         "dropTooBig": "{{name}} は 100 MB を超えています",
         "contextMenu": {
@@ -5214,6 +5227,7 @@
         "followingThread": "スレッドを追跡中"
     },
     "infographic": {
+        "hint": "スクロールで拡大縮小 • ドラッグで移動 • Esc で閉じる",
         "zoomIn": "拡大",
         "zoomOut": "縮小",
         "resetZoom": "ズームをリセット",
@@ -5258,6 +5272,11 @@
         "title": "ツール実行"
     },
     "goalLoop": {
+        "conditionPlaceholder": "npm test が成功し、lint エラーがない",
+        "conditionHint": "ターンが終わるたびに別のモデルが確認します。会話の中で確認できる根拠を書いてください。",
+        "schedulePlaceholder": "5m デプロイが終わったか確認する",
+        "scheduleHint": "先頭に間隔を書きます：5m、2h、1d（分・時間・日）。7 日後に止まります。",
+        "start": "開始",
         "repeatSchedule": "スケジュールで繰り返す",
         "untilCondition": "条件を満たすまで実行",
         "keepWorking": "このスレッドを動かし続ける",
@@ -5297,6 +5316,13 @@
         "noProject": "先にプロジェクト内のチャットを開いてください"
     },
     "artifactsUi": {
+        "slides": "スライド",
+        "failedLoadPresentation": "プレゼンテーションを読み込めませんでした：{{error}}",
+        "preparingPresentation": "プレゼンテーションを準備中…",
+        "pageOf": "{{page}} / {{total}} ページ",
+        "freeformSelect": "自由選択",
+        "slideEditHint": "キャンバスをクリックして要素を選ぶか、範囲をドラッグして Alma に細かい変更を頼めます。",
+        "rebuildView": "ブラウザ表示を作り直す",
         "outline": "目次",
         "dockFill": "ウィンドウいっぱいに表示",
         "dockRestore": "元に戻す",
@@ -6041,6 +6067,8 @@
         "inactive": "非アクティブ"
     },
     "team": {
+        "channelArchivedNote": "このチャンネルはアーカイブ済みのため、投稿できません。",
+        "channelReopen": "再開する",
         "common": {
             "join": "参加",
             "startHosting": "ホストを開始",
@@ -7302,6 +7330,7 @@
         "noWorkspace": "このチャットには検索できるワークスペースがありません"
     },
     "browser": {
+        "forgetPage": "履歴から削除",
         "inspect": "検証",
         "loadFailed": "このページを開けません",
         "loadFailedUnknown": "ページを読み込めませんでした。",

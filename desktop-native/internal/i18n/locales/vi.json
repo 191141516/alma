@@ -1,5 +1,7 @@
 {
     "tray": {
+        "digestTitle": "Tóm tắt hoạt động",
+        "digestMessage": "Hoạt động gần đây",
         "showApp": "Hiện Alma",
         "quickChat": "Trò chuyện nhanh",
         "activityRecorder": "Ghi hoạt động",
@@ -200,6 +202,10 @@
         "noModelsEnabled": "Vui lòng bật ít nhất một mô hình trước khi kiểm tra kết nối"
     },
     "chat": {
+        "outputLarge": "⚠ Đầu ra lớn: {{size}}",
+        "outputShowAll": "Hiện toàn bộ đầu ra (có thể chậm)",
+        "diffPreviewOff": "dòng — đã tắt xem trước thay đổi trong Cài đặt",
+        "quickEmpty": "Bắt đầu trò chuyện…",
         "goalStrip": {
             "goalActive": "Mục tiêu đang thực hiện",
             "goalPaused": "Mục tiêu đã tạm dừng",
@@ -3905,6 +3911,7 @@
         }
     },
     "common": {
+        "open": "Mở",
         "showSecret": "Hiện",
         "hideSecret": "Ẩn",
         "ok": "OK",
@@ -4275,6 +4282,11 @@
         "exitFullscreen": "Thoát toàn màn hình"
     },
     "errors": {
+        "loadChats": "Không tải được các cuộc trò chuyện: {{error}}",
+        "createChat": "Không tạo được cuộc trò chuyện: {{error}}",
+        "startChat": "Không bắt đầu được cuộc trò chuyện: {{error}}",
+        "imageFailed": "Không tải được hình ảnh",
+        "mediaFailed": "Không tải được: {{url}}",
         "failedToCreateThread": "Không thể tạo cuộc trò chuyện",
         "failedToLoadModels": "Không thể tải mô hình",
         "failedToOpenSettings": "Không thể mở cài đặt",
@@ -4553,6 +4565,7 @@
         }
     },
     "fileExplorer": {
+        "loadFailed": "Không tải được các tệp của dự án.",
         "dropTooMany": "Quá nhiều tệp để tải lên cùng lúc (tối đa {{count}})",
         "dropTooBig": "{{name}} vượt quá 100 MB",
         "contextMenu": {
@@ -5238,6 +5251,7 @@
         "followingThread": "Đang theo dõi cuộc trò chuyện"
     },
     "infographic": {
+        "hint": "Cuộn để thu phóng • Kéo để di chuyển • Nhấn Esc để đóng",
         "zoomIn": "Phóng to",
         "zoomOut": "Thu nhỏ",
         "resetZoom": "Đặt lại thu phóng",
@@ -5282,6 +5296,11 @@
         "title": "Lượt chạy công cụ"
     },
     "goalLoop": {
+        "conditionPlaceholder": "npm test chạy đạt và lint không báo lỗi",
+        "conditionHint": "Một mô hình riêng kiểm tra sau mỗi lượt. Hãy nêu bằng chứng thấy được trong cuộc trò chuyện.",
+        "schedulePlaceholder": "5m kiểm tra xem đã triển khai xong chưa",
+        "scheduleHint": "Bắt đầu bằng khoảng thời gian: 5m, 2h, 1d (phút, giờ, ngày). Dừng sau 7 ngày.",
+        "start": "Bắt đầu",
         "repeatSchedule": "Lặp theo lịch",
         "untilCondition": "Làm đến khi thoả điều kiện",
         "keepWorking": "Giữ luồng này làm việc",
@@ -5321,6 +5340,13 @@
         "noProject": "Hãy mở một cuộc trò chuyện trong dự án trước"
     },
     "artifactsUi": {
+        "slides": "Trang chiếu",
+        "failedLoadPresentation": "Không tải được bản trình chiếu: {{error}}",
+        "preparingPresentation": "Đang chuẩn bị bản trình chiếu…",
+        "pageOf": "Trang {{page}} / {{total}}",
+        "freeformSelect": "Chọn tự do",
+        "slideEditHint": "Bấm vào khung vẽ để chọn phần tử, hoặc kéo một vùng để nhờ Alma sửa chính xác.",
+        "rebuildView": "Dựng lại khung trình duyệt",
         "outline": "Dàn ý",
         "dockFill": "Phủ kín cửa sổ",
         "dockRestore": "Khôi phục",
@@ -6029,6 +6055,8 @@
         "failed": "Tải xuống giọng {{label}} thất bại"
     },
     "team": {
+        "channelArchivedNote": "Kênh này đã được lưu trữ, không ai có thể đăng bài.",
+        "channelReopen": "Mở lại",
         "common": {
             "join": "Tham gia",
             "startHosting": "Bắt đầu làm máy chủ",
@@ -7269,6 +7297,7 @@
         "noWorkspace": "Cuộc trò chuyện này không có không gian làm việc để tìm"
     },
     "browser": {
+        "forgetPage": "Xoá khỏi lịch sử",
         "inspect": "Kiểm tra",
         "loadFailed": "Không thể mở trang này",
         "loadFailedUnknown": "Trang không tải được.",

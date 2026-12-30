@@ -1,6 +1,9 @@
 package ui
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 // dragText drags from the left of a to the middle of b.
 func dragText(t *testing.T, tt *Tester, a, b string) {
@@ -27,7 +30,7 @@ func TestCopyOnSelect(t *testing.T) {
 				Text(c, "one paragraph")
 				Text(c, "two paragraph")
 			})
-			TextInput(c, &text)
+			TextInput(c, &text).Label("the input")
 		})
 	}, 400, 200)
 	tt.Frame()
@@ -52,6 +55,7 @@ func TestCopyOnSelect(t *testing.T) {
 	}
 	// A click selects nothing, and copies nothing.
 	tt.SetClipboard("before")
+	tt.Advance(time.Second) // no double click with the drag
 	r, _ := tt.Find("one paragraph")
 	tt.ClickAt(r.X+4, r.Y+r.H/2)
 	tt.Frame()
@@ -67,7 +71,7 @@ func TestCopyOnSelect(t *testing.T) {
 	}
 	// A selection in a text input is not copied.
 	tt.SetClipboard("before")
-	dragText(t, tt, "field", "field")
+	dragText(t, tt, "the input", "the input")
 	if got := tt.Clipboard(); got != "before" {
 		t.Fatalf("a text input's selection was copied: %q", got)
 	}

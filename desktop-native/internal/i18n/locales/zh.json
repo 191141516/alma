@@ -1,5 +1,7 @@
 {
     "tray": {
+        "digestTitle": "活动摘要",
+        "digestMessage": "最近活动",
         "showApp": "显示 Alma",
         "quickChat": "快速对话",
         "activityRecorder": "活动记录器",
@@ -200,6 +202,10 @@
         "noModelsEnabled": "请先启用至少一个模型再测试连接"
     },
     "chat": {
+        "outputLarge": "⚠ 输出较大：{{size}}",
+        "outputShowAll": "显示完整输出（可能较慢）",
+        "diffPreviewOff": "行，已在设置中关闭差异预览",
+        "quickEmpty": "开始对话…",
         "noModel": "没有可用的模型",
         "openSettings": "打开设置",
         "goalStrip": {
@@ -3921,6 +3927,7 @@
         }
     },
     "common": {
+        "open": "打开",
         "showSecret": "显示",
         "hideSecret": "隐藏",
         "ok": "确定",
@@ -4308,6 +4315,11 @@
         "exitFullscreen": "退出全屏"
     },
     "errors": {
+        "loadChats": "无法加载对话：{{error}}",
+        "createChat": "无法创建对话：{{error}}",
+        "startChat": "无法开始对话：{{error}}",
+        "imageFailed": "图片加载失败",
+        "mediaFailed": "加载失败：{{url}}",
         "failedToCreateThread": "创建对话失败",
         "failedToLoadModels": "加载模型失败",
         "failedToOpenSettings": "打开设置失败",
@@ -4586,6 +4598,7 @@
         }
     },
     "fileExplorer": {
+        "loadFailed": "无法加载项目文件。",
         "dropTooMany": "一次上传的文件太多（最多 {{count}} 个）",
         "dropTooBig": "{{name}} 超过 100 MB",
         "contextMenu": {
@@ -5265,6 +5278,7 @@
         "followingThread": "正在跟随对话"
     },
     "infographic": {
+        "hint": "滚动缩放 • 拖动平移 • 按 Esc 关闭",
         "zoomIn": "放大",
         "zoomOut": "缩小",
         "resetZoom": "重置缩放",
@@ -5309,6 +5323,11 @@
         "title": "工具运行"
     },
     "goalLoop": {
+        "conditionPlaceholder": "npm test 全部通过，且 lint 没有报错",
+        "conditionHint": "每轮结束后由另一个模型检查。请写明在对话里能看到的依据。",
+        "schedulePlaceholder": "5m 检查部署是否完成",
+        "scheduleHint": "开头写间隔：5m、2h、1d（分钟、小时、天）。7 天后自动停止。",
+        "start": "开始",
         "repeatSchedule": "按计划重复",
         "untilCondition": "持续工作直到满足条件",
         "keepWorking": "让此会话持续工作",
@@ -5348,6 +5367,13 @@
         "noProject": "请先打开一个项目里的对话"
     },
     "artifactsUi": {
+        "slides": "幻灯片",
+        "failedLoadPresentation": "无法加载演示文稿：{{error}}",
+        "preparingPresentation": "正在准备演示文稿…",
+        "pageOf": "第 {{page}} / {{total}} 页",
+        "freeformSelect": "自由框选",
+        "slideEditHint": "点击画布选中元素，或拖选任意区域，让 Alma 精确修改。",
+        "rebuildView": "重建浏览器视图",
         "outline": "目录",
         "dockFill": "铺满窗口",
         "dockRestore": "还原",
@@ -6064,6 +6090,8 @@
         "failed": "{{label}}语音下载失败"
     },
     "team": {
+        "channelArchivedNote": "这个频道已归档，不能再发消息。",
+        "channelReopen": "重新打开",
         "common": {
             "join": "加入",
             "startHosting": "开始托管",
@@ -7325,6 +7353,7 @@
         "noWorkspace": "这个对话没有可搜索的工作区"
     },
     "browser": {
+        "forgetPage": "从历史记录中移除",
         "inspect": "检查",
         "loadFailed": "无法打开此页面",
         "loadFailedUnknown": "页面没有加载出来。",
