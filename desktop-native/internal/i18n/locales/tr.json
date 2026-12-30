@@ -7486,7 +7486,8 @@
       "modeCustom": "Custom",
       "autoDesc": "AI automatically chooses and dry-runs the right check for each task",
       "probeBtn": "Preview & test",
-      "autoBadge": "AI Auto"
+      "autoBadge": "AI Auto",
+      "goalPh": "Optional: describe in plain language what counts as passing"
     },
     "autopilot": {
       "enable": "Otopilot (doğrulanana kadar yinele)",
@@ -7847,7 +7848,7 @@
     },
     "obj": {
       "remove": "Kaldır",
-      "add": "Bir komut ekle, ör. go test ./..."
+      "add": "Describe what counts as done, e.g. all unit tests pass and build succeeds"
     },
     "signoff": "İnceleyici onaylar",
     "filter": {

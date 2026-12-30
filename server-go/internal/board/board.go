@@ -361,7 +361,9 @@ func parseVerify(v any) (*autopilot.VerifySpec, error) {
 		return nil, bad("invalid verify: " + err.Error())
 	}
 	spec.Command = trim(spec.Command)
-	hasExtra := (spec.ReviewGate != nil && spec.ReviewGate.Enabled) ||
+	spec.Goal = trim(spec.Goal)
+	hasExtra := spec.Goal != "" ||
+		(spec.ReviewGate != nil && spec.ReviewGate.Enabled) ||
 		len(spec.FrozenPaths) > 0 ||
 		(spec.Metric != nil && trim(spec.Metric.Name) != "") ||
 		spec.SimplicityBias ||
@@ -465,6 +467,9 @@ func effectiveVerify(c *Card, b *Board) *autopilot.VerifySpec {
 	// Card only overrode policy details (e.g. reviewGate / frozenPaths); inherit board's command.
 	merged := *cv
 	merged.Command = bv.Command
+	if merged.Goal == "" {
+		merged.Goal = bv.Goal
+	}
 	if merged.Cwd == "" {
 		merged.Cwd = bv.Cwd
 	}

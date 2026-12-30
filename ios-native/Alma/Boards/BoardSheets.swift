@@ -800,6 +800,7 @@ struct BoardSettingsSheet: View {
     // Board Autopilot & deterministic verification
     @State private var worktrees = false
     @State private var worktreeBase = ""
+    @State private var verifyGoal = ""
     @State private var verifyCmd = ""
     @State private var autopilotOn = false
     @State private var metricName = ""
@@ -861,6 +862,7 @@ struct BoardSettingsSheet: View {
                                     Text("\(tracksCount)").monospacedDigit().foregroundStyle(.secondary)
                                 }
                             }
+                            TextField("Acceptance goal (optional)", text: $verifyGoal, prompt: Text("Describe in plain language what counts as passing"))
                             TextField("Custom verify command", text: $verifyCmd, prompt: Text("Auto — chosen & tested by AI"))
                                 .font(.body.monospaced())
                                 .textInputAutocapitalization(.never)
@@ -951,6 +953,7 @@ struct BoardSettingsSheet: View {
                 syncProject = board.projectSync.map { BoardProject($0) }
                 worktrees = board.worktrees
                 worktreeBase = board.worktreeBase ?? ""
+                verifyGoal = board.verify?.goal ?? ""
                 verifyCmd = board.verify?.command ?? ""
                 metricName = board.verify?.metric?.name ?? ""
                 if let t = board.verify?.metric?.target { metricTarget = String(t) }
@@ -997,11 +1000,12 @@ struct BoardSettingsSheet: View {
         ]
         let wtBase = worktreeBase.trimmingCharacters(in: .whitespacesAndNewlines)
         if !wtBase.isEmpty || board != nil { f["worktreeBase"] = .string(wtBase) }
+        let vGoal = verifyGoal.trimmingCharacters(in: .whitespacesAndNewlines)
         let vCmd = verifyCmd.trimmingCharacters(in: .whitespacesAndNewlines)
         let mName = metricName.trimmingCharacters(in: .whitespacesAndNewlines)
         let metric = mName.isEmpty ? nil : BoardMetricSpec(name: mName, target: Double(metricTarget.trimmingCharacters(in: .whitespacesAndNewlines)))
-        if !vCmd.isEmpty || reviewGate || metric != nil {
-            f["verify"] = BoardVerifySpec(command: vCmd, metric: metric, reviewGateEnabled: reviewGate).json
+        if !vGoal.isEmpty || !vCmd.isEmpty || reviewGate || metric != nil {
+            f["verify"] = BoardVerifySpec(goal: vGoal, command: vCmd, metric: metric, reviewGateEnabled: reviewGate).json
         } else if board?.verify != nil {
             f["verify"] = .null
         }

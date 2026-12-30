@@ -97,6 +97,7 @@ type bdReviewSpec struct {
 }
 
 type bdVerifySpec struct {
+	Goal           string        `json:"goal,omitempty"`
 	Command        string        `json:"command"`
 	Cwd            string        `json:"cwd,omitempty"`
 	TimeoutSec     int           `json:"timeoutSec,omitempty"`
@@ -363,6 +364,7 @@ type bdForm struct {
 	worktreeBase             string // optional base ref (e.g. origin/main)
 	worktreeMode             string // card worktree mode: ""|"new"|"reuse"|"none"
 	verifyMode               string // ""|"auto" (AI chooses + dry-runs) | "custom"
+	verifyGoal               string // optional natural-language verification criteria
 	verifyCmd                string // optional custom verification command
 	verifyProbeBusy          bool
 	verifyProbeCmd           string

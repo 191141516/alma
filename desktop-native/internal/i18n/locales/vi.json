@@ -7454,7 +7454,8 @@
             "modeCustom": "Custom",
             "autoDesc": "AI automatically chooses and dry-runs the right check for each task",
             "probeBtn": "Preview & test",
-            "autoBadge": "AI Auto"
+            "autoBadge": "AI Auto",
+            "goalPh": "Optional: describe in plain language what counts as passing"
         },
         "autopilot": {
             "enable": "Tự lái (lặp tới khi đạt kiểm chứng)",
@@ -7809,7 +7810,7 @@
         },
         "obj": {
             "remove": "Xoá",
-            "add": "Thêm lệnh, ví dụ: go test ./..."
+            "add": "Describe what counts as done, e.g. all unit tests pass and build succeeds"
         },
         "signoff": "Người đánh giá ký duyệt",
         "filter": {

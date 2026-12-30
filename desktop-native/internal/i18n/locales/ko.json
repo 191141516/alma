@@ -7504,7 +7504,8 @@
             "modeCustom": "Custom",
             "autoDesc": "AI automatically chooses and dry-runs the right check for each task",
             "probeBtn": "Preview & test",
-            "autoBadge": "AI Auto"
+            "autoBadge": "AI Auto",
+            "goalPh": "Optional: describe in plain language what counts as passing"
         },
         "autopilot": {
             "enable": "오토파일럿 (검증 통과까지 반복)",
@@ -7869,7 +7870,7 @@
         },
         "obj": {
             "remove": "제거",
-            "add": "명령 추가, 예: go test ./..."
+            "add": "Describe what counts as done, e.g. all unit tests pass and build succeeds"
         },
         "signoff": "리뷰어가 승인",
         "filter": {

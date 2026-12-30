@@ -278,11 +278,16 @@ func (s *Service) startAutopilotCardLocked(c *Card, b *Board, to target, verifyO
 	if v == nil || strings.TrimSpace(v.Command) == "" {
 		// Automatically resolve and dry-run verify command via LLM + repo signals (zero manual input!).
 		cardTitle, cardBody := c.Title, c.Body
+		userGoal := ""
+		if v != nil {
+			userGoal = v.Goal
+		}
 		userPrefs := v
 		ask := s.llmAskFunc()
 		s.unlock()
 		resolved := autopilot.ResolveVerify(context.Background(), autopilot.ResolveVerifyInput{
 			Dir:       repoDir,
+			Goal:      userGoal,
 			CardTitle: cardTitle,
 			CardBody:  cardBody,
 			Ask:       ask,
@@ -291,8 +296,15 @@ func (s *Service) startAutopilotCardLocked(c *Card, b *Board, to target, verifyO
 		s.lock()
 		merged := resolved.Verify
 		if userPrefs != nil {
+			if userPrefs.Goal != "" && merged.Goal == "" {
+				merged.Goal = userPrefs.Goal
+			}
 			if userPrefs.ReviewGate != nil && userPrefs.ReviewGate.Enabled {
-				merged.ReviewGate = userPrefs.ReviewGate
+				rg := *userPrefs.ReviewGate
+				if rg.Criteria == "" && merged.Goal != "" {
+					rg.Criteria = merged.Goal
+				}
+				merged.ReviewGate = &rg
 			}
 			if len(userPrefs.FrozenPaths) > 0 {
 				merged.FrozenPaths = userPrefs.FrozenPaths
@@ -466,6 +478,7 @@ func (s *Service) ResolveVerifyAPI(ctx context.Context, in *jsonx.Object) (*json
 	dir := trim(str(in, "dir"))
 	boardID := trim(str(in, "boardId"))
 	cardID := trim(str(in, "cardId"))
+	goal := trim(str(in, "goal"))
 	title := trim(str(in, "title"))
 	body := trim(str(in, "body"))
 	dryRun := true
@@ -512,6 +525,7 @@ func (s *Service) ResolveVerifyAPI(ctx context.Context, in *jsonx.Object) (*json
 
 	res := autopilot.ResolveVerify(ctx, autopilot.ResolveVerifyInput{
 		Dir:       resolved,
+		Goal:      goal,
 		CardTitle: title,
 		CardBody:  body,
 		Ask:       s.llmAskFunc(),

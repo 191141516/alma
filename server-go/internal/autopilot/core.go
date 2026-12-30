@@ -35,6 +35,7 @@ const (
 
 // VerifySpec defines the immutable host-enforced verification contract.
 type VerifySpec struct {
+	Goal           string      `json:"goal,omitempty"` // optional natural-language verification criteria
 	Command        string      `json:"command"`
 	Cwd            string      `json:"cwd,omitempty"`
 	TimeoutSec     int         `json:"timeoutSec,omitempty"`
