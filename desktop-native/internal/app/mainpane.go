@@ -28,7 +28,9 @@ func (a *App) main(c *ui.Context, p *theme.Palette) {
 	// wide image), so in a narrow window it pushed the dock past the
 	// window's right edge instead of giving up room to it.
 	pane := ui.Column(c).Grow(1).MinWidth(0).Clip().FillHeight()
-	if p == paletteLightCanvas || vbMica {
+	if qq2006On() {
+		pane.Background(ui.Transparent) // show w3Root's classic QQ metallic desktop mat behind independent chat windows
+	} else if p == paletteLightCanvas || vbMica {
 		pane.Background(vbMainFill(p)) // light paper canvas, opaque over Mica, or smoked glass on macOS Dark
 	}
 	a.tcBgPaint(pane, p)                                    // tc_bg.go: the theme's background image
@@ -49,6 +51,22 @@ func (a *App) main(c *ui.Context, p *theme.Palette) {
 		}
 		if a.current == "" {
 			if a.cvPage(c, p) {
+				return
+			}
+			if qq2006On() {
+				a.qq2006ChatWindow(c, p, qq2006WinOpts{
+					key:     "home",
+					seed:    "home",
+					title:   "Alma",
+					badge:   a.qq2006ActiveWorkspaceName(),
+					focused: true,
+					onMin:   func() { a.sidebarShown = !a.sidebarShown },
+					onMax:   func() { a.sidebarShown = !a.sidebarShown },
+					onClose: func() { a.sidebarShown = true },
+				}, func() {
+					a.qq2006ChatBanner(c, p, "home", i18n.T("qq2006.chattingWith", "Chatting with Alma"), "", false)
+					a.home(c, p)
+				})
 				return
 			}
 			a.home(c, p)
@@ -73,31 +91,33 @@ func (a *App) main(c *ui.Context, p *theme.Palette) {
 				a.tdPage(c, p)
 				return
 			}
-			if qq2006On() {
-				lead, detail, waiting := a.qq2006ThreadBannerLead(ts)
-				a.qq2006ChatBanner(c, p, ts.id, lead, detail, waiting)
-			}
-			a.botRoomBanner(c, p, ts)                                 // bots_chat.go: multi-bot room header & Goal Board
-			a.chatOrBotIM(c, p, ts)                                   // bots_im.go: a bot room's or a bot DM's bubble stream
-			col := ui.Column(c).Shrink(0).Padding(0, 9.1, 9.75, 9.75) // p1: pb-3 is 9.75 (was 9.8)
-			if !a.qwQuickChat() {
-				split := cvSplitTreeOf(a.cvs.trees, a.current) != nil
-				w := a.paneComposerW(col, split)
-				if ts != nil && a.botIMThread(ts.id) {
-					cmpInBotIMColumnW(col, a.ccwMaxW(), w)
-				} else {
-					cmpInColumnW(col, a.t2ListPadR(col, ts, cgListPadR), a.ccwMaxW(), w)
+			split := cvSplitTreeOf(a.cvs.trees, a.current) != nil
+			a.qq2006ChatWindow(c, p, a.qq2006ThreadWinOpts(ts, split), func() {
+				if qq2006On() {
+					lead, detail, waiting := a.qq2006ThreadBannerLead(ts)
+					a.qq2006ChatBanner(c, p, ts.id, lead, detail, waiting)
 				}
-			}
-			a.cgRevealFade(c, col, cgRevInput).Children(func() { // cg_reveal.go
-				a.a1GenErrorBanner(c, p, ts) // a1_main.go: first in the composer column, as in Chat.tsx
-				a.botTypingBanner(c, p, ts)  // bots_chat.go: speaking bot indicator
-				a.cvIndAbove(c, p, ts)       // chatview_indicators.go
-				a.msgAboveComposer(c, p, ts)
-				if !a.lgSquadBar(c, p, leadAlmaRef(ts.id), 0) { // lg_battle.go
-					a.leadStrip(c, p, leadAlmaRef(ts.id), 0) // lead_ui.go
+				a.botRoomBanner(c, p, ts)                                 // bots_chat.go: multi-bot room header & Goal Board
+				a.chatOrBotIM(c, p, ts)                                   // bots_im.go: a bot room's or a bot DM's bubble stream
+				col := ui.Column(c).Shrink(0).Padding(0, 9.1, 9.75, 9.75) // p1: pb-3 is 9.75 (was 9.8)
+				if !a.qwQuickChat() {
+					w := a.paneComposerW(col, split)
+					if ts != nil && a.botIMThread(ts.id) {
+						cmpInBotIMColumnW(col, a.ccwMaxW(), w)
+					} else {
+						cmpInColumnW(col, a.t2ListPadR(col, ts, cgListPadR), a.ccwMaxW(), w)
+					}
 				}
-				a.composer(c, p, false)
+				a.cgRevealFade(c, col, cgRevInput).Children(func() { // cg_reveal.go
+					a.a1GenErrorBanner(c, p, ts) // a1_main.go: first in the composer column, as in Chat.tsx
+					a.botTypingBanner(c, p, ts)  // bots_chat.go: speaking bot indicator
+					a.cvIndAbove(c, p, ts)       // chatview_indicators.go
+					a.msgAboveComposer(c, p, ts)
+					if !a.lgSquadBar(c, p, leadAlmaRef(ts.id), 0) { // lg_battle.go
+						a.leadStrip(c, p, leadAlmaRef(ts.id), 0) // lead_ui.go
+					}
+					a.composer(c, p, false)
+				})
 			})
 		})
 	})
@@ -109,6 +129,30 @@ func (a *App) main(c *ui.Context, p *theme.Palette) {
 func (a *App) topBar(c *ui.Context, p *theme.Palette) {
 	start := a.sbTopBarStart()
 	a.cv.barStart = start
+	if qq2006On() {
+		p = qq2006LightBarP(p)
+		row := ui.Row(c).Height(30).Shrink(0).Padding(0, 0, 0, max(start, 6)).AlignItems(ui.End).DragWindow()
+		qq2006TopStripStyle(row)
+		row.Children(func() {
+			nav := !sbNavInCluster()
+			if nav {
+				ui.Row(c).Shrink(0).Padding(0, 0, 2, 0).AlignItems(ui.Center).Children(func() {
+					if a.cvNavButton(c, p, luChevronLeft, true).Clicked() {
+						a.goBack()
+					}
+					if a.cvNavButton(c, p, luChevronRight, false).Clicked() {
+						a.goForward()
+					}
+				})
+			}
+			a.tbStrip(c, p, nav)
+			a.qq2006TopHomeBar(c, p)
+			a.cvTitleCenter(c, p)
+			a.cvCrewPill(c, p)
+			a.srcResourcesButton(c, p)
+		})
+		return
+	}
 	p = w3BandP(p) // w3_retro.go: on the title band
 	ui.Row(c).Height(w3Num(topBarH, 31)).Shrink(0).Padding(w3Num(chromeTop, 3.625), 0, 0, start).AlignItems(ui.Start).DragWindow().Children(func() {
 		a.cvTitleShadow(c, p)
