@@ -7369,7 +7369,10 @@
         "paneLeft": "Left",
         "paneRight": "Right",
         "paneTop": "Top",
-        "paneBottom": "Bottom"
+        "paneBottom": "Bottom",
+        "goneNote": "This file isn't there anymore. Below is what this chat wrote.",
+        "unreachNote": "This file can't be read right now. Below is what this chat wrote.",
+        "allChanges": "Show all {{count}} changes"
     },
     "board": {
         "title": "Boards",

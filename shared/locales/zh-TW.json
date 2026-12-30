@@ -7283,7 +7283,10 @@
         "paneLeft": "左側",
         "paneRight": "右側",
         "paneTop": "上方",
-        "paneBottom": "下方"
+        "paneBottom": "下方",
+        "goneNote": "檔案已經不在了，下面是這個聊天裡寫的內容。",
+        "unreachNote": "現在讀不到這個檔案，下面是這個聊天裡寫的內容。",
+        "allChanges": "顯示全部 {{count}} 處改動"
     },
     "board": {
         "title": "看板",

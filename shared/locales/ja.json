@@ -7322,7 +7322,10 @@
         "paneLeft": "左",
         "paneRight": "右",
         "paneTop": "上",
-        "paneBottom": "下"
+        "paneBottom": "下",
+        "goneNote": "このファイルはもうありません。以下はこのチャットで書かれた内容です。",
+        "unreachNote": "このファイルは今読み込めません。以下はこのチャットで書かれた内容です。",
+        "allChanges": "{{count}} 件の変更をすべて表示"
     },
     "board": {
         "title": "ボード",

@@ -7345,7 +7345,10 @@
         "paneLeft": "左侧",
         "paneRight": "右侧",
         "paneTop": "上方",
-        "paneBottom": "下方"
+        "paneBottom": "下方",
+        "goneNote": "文件已经不在了，下面是这个聊天里写的内容。",
+        "unreachNote": "现在读不到这个文件，下面是这个聊天里写的内容。",
+        "allChanges": "显示全部 {{count}} 处改动"
     },
     "board": {
         "title": "看板",

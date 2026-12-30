@@ -7369,7 +7369,10 @@
         "paneLeft": "왼쪽",
         "paneRight": "오른쪽",
         "paneTop": "위쪽",
-        "paneBottom": "아래쪽"
+        "paneBottom": "아래쪽",
+        "goneNote": "이 파일은 이제 없어요. 아래는 이 채팅에서 작성한 내용이에요.",
+        "unreachNote": "지금은 이 파일을 읽을 수 없어요. 아래는 이 채팅에서 작성한 내용이에요.",
+        "allChanges": "변경 {{count}}개 모두 보기"
     },
     "board": {
         "title": "보드",

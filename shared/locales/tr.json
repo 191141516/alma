@@ -7351,7 +7351,10 @@
     "paneLeft": "Sol",
     "paneRight": "Sağ",
     "paneTop": "Üst",
-    "paneBottom": "Alt"
+    "paneBottom": "Alt",
+    "goneNote": "Bu dosya artık yok. Aşağıda bu sohbette yazılanlar var.",
+    "unreachNote": "Bu dosya şu anda okunamıyor. Aşağıda bu sohbette yazılanlar var.",
+    "allChanges": "{{count}} değişikliğin tümünü göster"
   },
   "board": {
     "title": "Board'lar",

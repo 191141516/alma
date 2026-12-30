@@ -7319,7 +7319,10 @@
         "paneLeft": "Trái",
         "paneRight": "Phải",
         "paneTop": "Trên",
-        "paneBottom": "Dưới"
+        "paneBottom": "Dưới",
+        "goneNote": "Tệp này không còn nữa. Dưới đây là nội dung cuộc trò chuyện này đã viết.",
+        "unreachNote": "Hiện không đọc được tệp này. Dưới đây là nội dung cuộc trò chuyện này đã viết.",
+        "allChanges": "Hiện tất cả {{count}} thay đổi"
     },
     "board": {
         "title": "Bảng",
