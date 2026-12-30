@@ -101,17 +101,36 @@ struct AgentPaneView: View {
     struct PaneHere: Equatable {
         var pane: HerdrPane
         var name: String
-        var workspace: String?
+        var workspace: Space?
         /// The other computer the pane runs on (HerdrWorkspace.machine).
         var machine: String?
+    }
+
+    /// The pane's workspace as the title shows it: its name after its mark.
+    struct Space: Equatable {
+        var title: String
+        /// The project's own logo, as this computer's Alma found it.
+        var icon: UIImage?
+        var letter: String
+
+        init(_ ws: HerdrWorkspace, icons: [String: UIImage]) {
+            title = ws.title
+            icon = ws.ids.lazy.compactMap { icons[$0] }.first
+            letter = WorkspaceFace.letter(ws.label)
+        }
     }
 
     private var paneHere: PaneHere? {
         let app = app, computer = computer, paneID = paneID
         return here("\(computer ?? "")|\(paneID)") {
-            guard let s = app.agents(on: computer)?.snapshot, let pane = s.pane(paneID) else { return nil }
+            guard let agents = app.agents(on: computer) else { return nil }
+            let s = agents.snapshot
+            guard let pane = s.pane(paneID) else { return nil }
             let ws = s.workspace(pane.workspaceID)
-            return PaneHere(pane: pane, name: s.name(of: pane), workspace: ws?.title, machine: ws?.machine)
+            // The logos of the pane's own computer: two computers'
+            // workspaces can have the same id.
+            return PaneHere(pane: pane, name: s.name(of: pane),
+                            workspace: ws.map { Space($0, icons: agents.workspaceIcons) }, machine: ws?.machine)
         }
     }
 
@@ -122,8 +141,8 @@ struct AgentPaneView: View {
         return pane.displayName
     }
 
-    /// The title of the pane's workspace.
-    private func workspaceTitle(of pane: HerdrPane) -> String? {
+    /// The pane's workspace, by its name and mark.
+    private func workspace(of pane: HerdrPane) -> Space? {
         if let h = paneHere, h.pane.id == pane.id { return h.workspace }
         if let h = lastHere, h.pane.id == pane.id { return h.workspace }
         return nil
@@ -795,8 +814,8 @@ extension AgentPaneView {
                         .animation(Motion.snappy, value: pane.agentStatus)
                         .layoutPriority(1)
                 }
-                if let ws = workspaceTitle(of: pane) {
-                    TitleToken(ws, systemImage: "folder.fill")
+                if let ws = workspace(of: pane) {
+                    TitleToken(text: ws.title) { WorkspaceMark(icon: ws.icon, letter: ws.letter) }
                 }
                 AgentGlyph(agent: pane.agent)
                 if let mode = pane.effectivePermissionMode { PermissionMark(mode: mode) }
