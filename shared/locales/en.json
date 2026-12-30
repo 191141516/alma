@@ -4068,6 +4068,7 @@
         },
         "background": {
             "shelf": "Background",
+            "running": "{{count}} running",
             "title": "Background sessions",
             "hint": "Favorite to keep on the main list",
             "banner": "Background session",

@@ -4066,6 +4066,7 @@
         },
         "background": {
             "shelf": "后台任务",
+            "running": "{{count}} 个运行中",
             "title": "后台任务",
             "hint": "收藏后可保留在主列表",
             "banner": "后台任务",

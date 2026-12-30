@@ -4062,6 +4062,7 @@
         },
         "background": {
             "shelf": "Nền",
+            "running": "{{count}} đang chạy",
             "title": "Phiên chạy nền",
             "hint": "Đánh dấu yêu thích để giữ trên danh sách chính",
             "banner": "Phiên chạy nền",

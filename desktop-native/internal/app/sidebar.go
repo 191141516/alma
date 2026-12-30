@@ -84,7 +84,7 @@ func (a *App) sbFooterPad(c *ui.Context, p *theme.Palette, border ui.Color, pad 
 		a.palMoreMenu(c, p, more)
 		a.sxSettingsChip(c, p)           // SettingsWindowChip ml-1 (sx_sidebar.go)
 		a.ux28Pill(c, p)                 // ux28_snooze.go: Snoozed N
-		a.bgRunPill(c, p)                // ux_bg_runs.go: Background N
+		a.bgRunPill(c, p)                // ux_bg_runs.go: background sessions
 		a.ux38Pill(c, p)                 // ux38_archive.go: Archived N
 		a.ux49Dialog(c, p)               // ux49_custom_snooze.go: Snooze until
 		a.ux54Dialog(c, p)               // ux54_pr_checkout.go: Check out pull request

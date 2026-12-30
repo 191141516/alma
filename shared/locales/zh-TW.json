@@ -4054,6 +4054,7 @@
         },
         "background": {
             "shelf": "背景任務",
+            "running": "{{count}} 個執行中",
             "title": "背景任務",
             "hint": "收藏後可保留在主列表",
             "banner": "背景任務",

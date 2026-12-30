@@ -4055,6 +4055,7 @@
     },
     "background": {
       "shelf": "Arka Plan",
+      "running": "{{count}} çalışıyor",
       "title": "Arka plan oturumları",
       "hint": "Ana listede tutmak için favorilere ekleyin",
       "banner": "Arka plan oturumu",

@@ -67,8 +67,8 @@ type menusState struct {
 var pmArrow = svgLit(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="8" viewBox="0 0 16 8"><path d="M0 0 L8 8 L16 0 Z" fill="currentColor"/></svg>`)
 
 // palMoreButton is Sidebar's ··· trigger: Button variant="ghost"
-// size="icon" rounded-lg, bg-primary/15 (dark: /25) while the menu is
-// open. Hovering it opens the menu; leaving it schedules the close.
+// size="icon" rounded-lg, on the ground of the foot's other icons (footIcon)
+// while the menu is open. Hovering it opens the menu; leaving it schedules the close.
 func (a *App) palMoreButton(c *ui.Context, p *theme.Palette) ui.Element {
 	m := &a.menus
 	label := "More"
@@ -76,10 +76,8 @@ func (a *App) palMoreButton(c *ui.Context, p *theme.Palette) ui.Element {
 	hovered := b.Hovered()
 	var bg ui.Color
 	switch {
-	case m.open && p.Dark:
-		bg = p.Primary.Alpha(0.25)
 	case m.open:
-		bg = p.Primary.Alpha(0.15)
+		bg = p.Foreground.Alpha(0.065)
 	case hovered:
 		bg = p.Muted.Alpha(0.5)
 	}
