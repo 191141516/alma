@@ -7498,7 +7498,13 @@
             "metricShort": "목표 지표",
             "metricDesc": "선택적 벤치마크 지표와 목표값",
             "frozenShort": "동결 경로",
-            "frozenDesc": "에이전트가 수정할 수 없는 파일"
+            "frozenDesc": "에이전트가 수정할 수 없는 파일",
+            "mode": "Verification",
+            "modeAuto": "AI Auto",
+            "modeCustom": "Custom",
+            "autoDesc": "AI automatically chooses and dry-runs the right check for each task",
+            "probeBtn": "Preview & test",
+            "autoBadge": "AI Auto"
         },
         "autopilot": {
             "enable": "오토파일럿 (검증 통과까지 반복)",

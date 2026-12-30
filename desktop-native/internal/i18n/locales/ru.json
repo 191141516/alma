@@ -7578,7 +7578,13 @@
             "metricShort": "Целевая метрика",
             "metricDesc": "Необязательная метрика и целевое значение",
             "frozenShort": "Замороженные пути",
-            "frozenDesc": "Файлы, защищённые от правок агента"
+            "frozenDesc": "Файлы, защищённые от правок агента",
+            "mode": "Verification",
+            "modeAuto": "AI Auto",
+            "modeCustom": "Custom",
+            "autoDesc": "AI automatically chooses and dry-runs the right check for each task",
+            "probeBtn": "Preview & test",
+            "autoBadge": "AI Auto"
         },
         "autopilot": {
             "enable": "Автопилот (итерации до прохождения проверки)",

@@ -7448,7 +7448,13 @@
             "metricShort": "Chỉ số mục tiêu",
             "metricDesc": "Chỉ số đo lường và đích tùy chọn",
             "frozenShort": "Đường dẫn cố định",
-            "frozenDesc": "Tệp tác nhân không được sửa"
+            "frozenDesc": "Tệp tác nhân không được sửa",
+            "mode": "Verification",
+            "modeAuto": "AI Auto",
+            "modeCustom": "Custom",
+            "autoDesc": "AI automatically chooses and dry-runs the right check for each task",
+            "probeBtn": "Preview & test",
+            "autoBadge": "AI Auto"
         },
         "autopilot": {
             "enable": "Tự lái (lặp tới khi đạt kiểm chứng)",

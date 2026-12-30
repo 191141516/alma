@@ -7480,7 +7480,13 @@
       "metricShort": "Hedef metrik",
       "metricDesc": "İsteğe bağlı ölçüm metriği ve hedefi",
       "frozenShort": "Donmuş yollar",
-      "frozenDesc": "Ajanların değiştiremeyeceği dosyalar"
+      "frozenDesc": "Ajanların değiştiremeyeceği dosyalar",
+      "mode": "Verification",
+      "modeAuto": "AI Auto",
+      "modeCustom": "Custom",
+      "autoDesc": "AI automatically chooses and dry-runs the right check for each task",
+      "probeBtn": "Preview & test",
+      "autoBadge": "AI Auto"
     },
     "autopilot": {
       "enable": "Otopilot (doğrulanana kadar yinele)",

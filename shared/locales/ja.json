@@ -7451,7 +7451,13 @@
             "metricShort": "目標指標",
             "metricDesc": "任意のベンチマーク指標と目標値",
             "frozenShort": "凍結パス",
-            "frozenDesc": "エージェントが編集できないファイル"
+            "frozenDesc": "エージェントが編集できないファイル",
+            "mode": "Verification",
+            "modeAuto": "AI Auto",
+            "modeCustom": "Custom",
+            "autoDesc": "AI automatically chooses and dry-runs the right check for each task",
+            "probeBtn": "Preview & test",
+            "autoBadge": "AI Auto"
         },
         "autopilot": {
             "enable": "オートパイロット（検証通過まで反復）",
