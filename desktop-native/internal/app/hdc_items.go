@@ -554,11 +554,13 @@ func (a *App) hdcImage(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, src strin
 // a reply, a sent file): never wider than the column, scaled down whole —
 // a wide screenshot 220 tall would otherwise run out past the chat's left
 // edge.
-func (a *App) hdcImageCol(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, src string, maxH float32) {
-	a.hdcImageIn(c, p, ps, src, maxH, ui.Rect{}, true)
+func (a *App) hdcImageCol(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, src string, maxH float32) bool {
+	return a.hdcImageIn(c, p, ps, src, maxH, ui.Rect{}, true)
 }
 
-func (a *App) hdcImageIn(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, src string, maxH float32, vp ui.Rect, fit bool) {
+// hdcImageIn reports whether there is a picture: one that couldn't be read
+// draws nothing.
+func (a *App) hdcImageIn(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, src string, maxH float32, vp ui.Rect, fit bool) bool {
 	url := hdcImageURLFor(ps.sel, src)
 	if !ps.sel.Remote && ps.sel.Machine == "" {
 		url = hdcImageVersioned(url, src, hdcHome())
@@ -567,7 +569,7 @@ func (a *App) hdcImageIn(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, src str
 	// a chat column gets. The gallery's 480 px tile came out blurred here.
 	pic := a.gwThumbFit(url, hdcImgMaxPx, int(maxH*2))
 	if pic.failed {
-		return
+		return false
 	}
 	ps.imgNow = append(ps.imgNow, url)
 	box := ui.Box(c.Key("img:"+src)).Shrink(1).MinWidth(0).Radius(radiusMd+2).Border(1, p.Border.Alpha(.6)).Background(p.Muted.Alpha(.4)).Clip()
@@ -618,6 +620,7 @@ func (a *App) hdcImageIn(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, src str
 	if box.Clicked() {
 		a.hdcOpenImages(ps, url, false)
 	}
+	return true
 }
 
 // hdcPillRight is the right inset that puts a corner control inset from
