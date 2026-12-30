@@ -240,29 +240,34 @@ func (a *App) threadListView(c *ui.Context, p *theme.Palette, collapsed bool) {
 						a.inboxHeader(c, p, len(work)+inbox.extra)
 						if inbox.open {
 							_, _, _, denGap := p1DenRow()
-							for _, fr := range workFlat {
-								switch fr.kind {
-								case lgFlatCmd:
-									a.lgCmdRow(c, p, fr.tree, leadNestIndent(fr.depth, denGap))
-								case lgFlatAgent:
-									a.lgAgentRow(c, p, fr.agent, leadNestIndent(fr.depth, denGap))
-								case lgFlatHerdr:
-									ind := lgLeafIndent(fr.leaf.baseDepth, fr.leaf.sessDepth, denGap)
-									guideX := lgLeafGuideX(fr.leaf.baseDepth, denGap)
-									a.lgHerdrSessionRow(c, p, fr.session, ind, guideX, fr.leaf.last)
-								default:
-									if t := a.sbThread(fr.rowIdx); t != nil {
-										if fr.isLeaf {
-											ui.Box(c.Key("lgw:" + t.ID)).Children(func() {
-												lgLeafGuide(c, p, lgLeafGuideX(fr.leaf.baseDepth, denGap), fr.leaf.last)
+							ui.Column(c.Key("inbox-rows")).Shrink(0).Padding(0, 0, sbNavSubGap, sbHeadInset()).Children(func() {
+								sbHeadRule(c, p, sbNavSubGap)
+								a.sb.rowUnder = true
+								defer func() { a.sb.rowUnder = false }()
+								for _, fr := range workFlat {
+									switch fr.kind {
+									case lgFlatCmd:
+										a.lgCmdRow(c, p, fr.tree, leadNestIndent(fr.depth, denGap))
+									case lgFlatAgent:
+										a.lgAgentRow(c, p, fr.agent, leadNestIndent(fr.depth, denGap))
+									case lgFlatHerdr:
+										ind := lgLeafIndent(fr.leaf.baseDepth, fr.leaf.sessDepth, denGap)
+										guideX := lgLeafGuideX(fr.leaf.baseDepth, denGap)
+										a.lgHerdrSessionRow(c, p, fr.session, ind, guideX, fr.leaf.last)
+									default:
+										if t := a.sbThread(fr.rowIdx); t != nil {
+											if fr.isLeaf {
+												ui.Box(c.Key("lgw:" + t.ID)).Children(func() {
+													lgLeafGuide(c, p, lgLeafGuideX(fr.leaf.baseDepth, denGap), fr.leaf.last)
+													a.threadRow(c, p, t, false)
+												})
+											} else {
 												a.threadRow(c, p, t, false)
-											})
-										} else {
-											a.threadRow(c, p, t, false)
+											}
 										}
 									}
 								}
-							}
+							})
 						}
 					}
 				})
@@ -313,7 +318,7 @@ func (a *App) threadListView(c *ui.Context, p *theme.Palette, collapsed bool) {
 					})
 				}
 				if it.inGroup {
-					wrap := ui.Column(c.Key("tg-row:"+t.ID)).Shrink(0).Padding(0, 0, 0, hdsKidIndent)
+					wrap := ui.Column(c.Key("tg-row:"+t.ID)).Shrink(0).Padding(0, 0, 0, sbHeadKidIn())
 					if grp := sbGroupOf(t); grp != nil {
 						a.sbGroupDropTarget(p, wrap, *grp)
 					}
@@ -322,8 +327,10 @@ func (a *App) threadListView(c *ui.Context, p *theme.Palette, collapsed bool) {
 						if it.tgFirst {
 							above = 8
 						}
-						hdsKidLink(c, p, above, it.tgLast)
+						sbHeadKidLine(c, p, above, it.tgLast)
+						a.sb.rowUnder = !w3On()
 						renderRow()
+						a.sb.rowUnder = false
 					})
 					return
 				}
@@ -402,7 +409,7 @@ func (a *App) threadRow(c *ui.Context, p *theme.Palette, t *api.Thread, collapse
 		}
 	}
 	denH, denPS, denPY, denGap := p1DenRow() // p1: ui.density (p1_density.go)
-	row := ui.ButtonBase(c.Key(id)).Radius(mgRowRadius).PaddingStart(denPS).PaddingEnd(4.8).Gap(denGap).AlignItems(ui.Center).Label(title).Margin(0, 0, float32(math.Round(float64(denH+3.25)))-denH, 0)
+	row := ui.ButtonBase(c.Key(id)).Radius(mgRowRadius).PaddingStart(denPS).PaddingEnd(sbRowBtnEnd).Gap(denGap).AlignItems(ui.Center).Label(title).Margin(0, 0, float32(math.Round(float64(denH+3.25)))-denH, 0)
 	if x.any() {
 		row.MinHeight(denH).PaddingY(denPY) // py-2 (5.2 under the UI density) h-auto: the row grows with its second lines
 		// The virtualizer measures the pb-1 wrapper by offsetHeight, a
@@ -462,7 +469,12 @@ func (a *App) threadRow(c *ui.Context, p *theme.Palette, t *api.Thread, collapse
 			var lit *sbLit
 			if t.IsFavorited {
 				var star sbInk
-				star, starClicked = a.sbStarMark(c, id, 13) // sb_marks.go: a click unfavourites
+				mark := func() { star, starClicked = a.sbStarMark(c, id, 13) } // sb_marks.go: a click unfavourites
+				if a.sb.rowUnder && !t.IsIncognito {
+					sbHeadMark(c, denGap, mark)
+				} else {
+					mark()
+				}
 				marks = append(marks, star)
 			}
 			if t.IsIncognito {
@@ -503,10 +515,13 @@ func (a *App) threadRow(c *ui.Context, p *theme.Palette, t *api.Thread, collapse
 		show := hovered || menuOpen || a.armedDelete == id || a.sb.sz.rowMenu == id // ThreadDeleteButton: group-hover only, renaming or not
 		split := !a.sbBusy(id) && a.sbInSplit(id)
 		end := jump > 0 || show && !split || a.sbBusy(id) || a.threadUnread(id) && !(split && hovered)
+		if !end && !x.any() {
+			row.PaddingEnd(sbHeadEnd)
+		}
 		if x.any() {
 			col := ui.Column(c).Grow(1).MinWidth(0)
 			if !end {
-				col.PaddingEnd(17.95) // px-3 + pr-4 from the edge
+				col.PaddingEnd(sbHeadEnd - sbRowBtnEnd)
 			}
 			col.Children(func() {
 				ui.Row(c).Gap(4.875).AlignItems(ui.Center).Children(titleLine)
@@ -525,7 +540,7 @@ func (a *App) threadRow(c *ui.Context, p *theme.Palette, t *api.Thread, collapse
 			// button: the row just clicked open sits under the pointer, so
 			// the hover buttons hid the open thread's spinner until another
 			// row was clicked (tangcuyu, Linux, Simple sidebar).
-			p3ClockSpinner(c).FontSize(textXs).LineHeight(lhXs).MarginEnd(4.95)
+			p3ClockSpinner(c).FontSize(textXs).LineHeight(lhXs).MarginEnd(sbHeadEnd - sbRowBtnEnd)
 		case show && !split:
 			// The armed "Click again to confirm" holds the row's end alone:
 			// beside Snooze and Archive it ran past the row's end at the
@@ -537,7 +552,7 @@ func (a *App) threadRow(c *ui.Context, p *theme.Palette, t *api.Thread, collapse
 			}
 			delClicked = a.deleteButton(c, p, id) || delClicked
 		case a.threadUnread(id) && !(split && hovered):
-			ui.Box(c).Size(6, 6).Radius(3).Background(a.ux26DotColor(p, id)).MarginEnd(4.95).Tooltip(a.ux26DotTip(id))
+			ui.Box(c).Size(6, 6).Radius(3).Background(a.ux26DotColor(p, id)).MarginEnd(sbHeadEnd - sbRowBtnEnd).Tooltip(a.ux26DotTip(id))
 		}
 		if split {
 			_, delClicked = a.sbUngroupButton(c, p, id, hovered, 14)
@@ -701,7 +716,7 @@ func (a *App) selectBar(c *ui.Context, p *theme.Palette, vis []int) {
 func (a *App) sbSelectRow(c *ui.Context, p *theme.Palette, t *api.Thread) {
 	id := t.ID
 	on := a.selected[id]
-	row := ui.ButtonBase(c.Key("sel"+id)).Radius(radiusMd).PaddingX(9.75).Gap(4.875).AlignItems(ui.Center).Label(sbTitle(t)).Margin(0, 0, 3.7, 0)
+	row := ui.ButtonBase(c.Key("sel"+id)).Radius(radiusMd).PaddingX(sbHeadEnd).Gap(4.875).AlignItems(ui.Center).Label(sbTitle(t)).Margin(0, 0, 3.7, 0)
 	x := a.sbExtraOf(id)
 	x.partner = "" // the selection row shows only the waiting lines
 	if x.any() {

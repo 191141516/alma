@@ -87,7 +87,6 @@ var btnGuardAllow = map[string]bool{
 	"settings_providers_widgets.go:provPickList":  true,
 	"settings_ui_font.go:uiSFontCombo":            true,
 	"sidebar.go:sbArmedDelete":                    true, // sized to a 28px row
-	"sidebar_gtd.go:sbGtdHeader":                  true,
 	"sidebar_gtd.go:sbGtdSelectHeader":            true,
 	"sidebar_project.go:sbPinnedRow":              true,
 	"sidebar_project.go:sbPluginBadge":            true,

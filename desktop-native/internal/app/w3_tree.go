@@ -42,21 +42,20 @@ var (
 	}
 )
 
-// w3TreeGlyphs swaps a header's chevron and tile for the 11×11 expander
-// box and Folder98; they follow the hidden pair in the row.
-func w3TreeGlyphs(c *ui.Context, ch, tile ui.Element, closed bool) {
-	if !w3On() {
-		return
-	}
+// w3Expander is Explorer's 11×11 [+] / [−] box: a retro theme's arrow
+// (sidebar_head.go).
+func w3Expander(c *ui.Context, closed bool) {
 	t := w3Cur.t
-	ch.Hidden(true)
-	tile.Hidden(true)
 	ui.Box(c.Key("w3-exp")).Size(11, 11).Shrink(0).Background(w3FieldBg()).InsetShadow(0, 0, 0, 1, t.shadow).Children(func() {
 		ui.Box(c).Absolute().Left(3).Top(5).Size(5, 1).Background(t.frame)
 		if closed {
 			ui.Box(c).Absolute().Left(5).Top(3).Size(1, 5).Background(t.frame)
 		}
 	})
+}
+
+// w3Folder is Folder98, a project's icon under the retro themes.
+func w3Folder(c *ui.Context, closed bool) {
 	rects := w3FolderOpen
 	if closed {
 		rects = w3FolderShut
