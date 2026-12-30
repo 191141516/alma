@@ -436,6 +436,7 @@ func (a *App) botIMList(c *ui.Context, p *theme.Palette, ts *threadState, msgs [
 		el, er = ccwExtra(w, a.ccwMaxW(), botIMPadX, botIMPadX)
 	}
 	list.FillWidth().Grow(1).Padding(9.75, botIMPadX+er, 13, botIMPadX+el)
+	list.FontSmoothing(false) // as the chat list's (mainpane.go)
 }
 
 // botIMPadX is the stream's side padding.
@@ -789,7 +790,7 @@ func (a *App) botIMMarkdownText(c *ui.Context, p *theme.Palette, text string) {
 		th.NestedListIndent *= k
 		th.NestedListSpacing *= k
 		th.FontSize, th.LineHeight = botIMTextSize, botIMTextLH
-		th.Text = p.Foreground
+		th.Text, th.Marker, th.QuoteText = p.Foreground, p.Foreground, p.Foreground
 		m.o.Theme = &th
 	}
 	ui.Column(c.Key("im-md")).MinWidth(0).Shrink(1).Children(func() {

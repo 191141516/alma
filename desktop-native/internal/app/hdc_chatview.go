@@ -554,7 +554,7 @@ func (a *App) hdcChatView(c *ui.Context, p *theme.Palette, s *hdcState, ps *hdcP
 					ps.olderKeepID = all[len(all)-1].ID
 				}
 			}
-			ui.Scroll(c.Key("hdc-scroll")).TrackScroll(sc).Absolute().Left(0).Top(0).Right(0).Bottom(0).Children(func() {
+			ui.Scroll(c.Key("hdc-scroll")).TrackScroll(sc).Absolute().Left(0).Top(0).Right(0).Bottom(0).FontSmoothing(false).Children(func() {
 				inScroll = true
 				// p1: the page's leading (1.4, body's) for every item text without its own
 				rows := ui.Column(c.Key("hdc-rows")).Gap(18).Padding(19.5+a.hdcFindRoom(ps), rowsR, 19.5, rowsL).LineHeight(1.4)

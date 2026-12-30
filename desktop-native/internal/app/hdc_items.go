@@ -117,7 +117,7 @@ func (a *App) hdcMarkdown(p *theme.Palette) *hdcMd {
 		th.NestedListSpacing *= k
 		th.FontSize = size
 		th.LineHeight = lh
-		th.Text, th.Strong = fg, fg
+		th.Text, th.Strong, th.Marker, th.QuoteText = fg, fg, fg, fg
 		o.Theme = &th
 		// The link keeps code's color, not a link's.
 		code := th.Code

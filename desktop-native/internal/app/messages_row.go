@@ -99,6 +99,7 @@ func (a *App) msgMarkdown(p *theme.Palette) *msgUIState {
 	}
 	derive(&s.think, textSm, 18.2, p.MutedForeground)
 	s.think.Theme.BlockSpacing = 3.25 / textSm // [&_p]:my-1
+	msgHangingLists(s.think.Theme)
 	// The summary's prose classes have no plugin behind them: preflight
 	// text, 13px at 1.5, headings as plain text, no margins.
 	derive(&s.summary, textBody, 19.5, p.Foreground)

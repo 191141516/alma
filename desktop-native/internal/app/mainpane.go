@@ -334,6 +334,7 @@ func (a *App) chatList(c *ui.Context, p *theme.Palette, ts *threadState, msgs []
 		a.paneNoteRestGutter(pane, list.Bounds().W, ll, lr, el, er)
 	}
 	list.Padding(lt, lr+er, lb, ll+el).Justify(ui.Start)
+	list.FontSmoothing(false) // messages_markdown.go: thin glyphs, as a browser's antialiased text
 }
 
 func (a *App) message(c *ui.Context, p *theme.Palette, ts *threadState, m *api.Message, streaming, hovered bool) {
