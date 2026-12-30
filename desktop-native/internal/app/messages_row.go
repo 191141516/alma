@@ -580,7 +580,7 @@ func msgWorkedDivider(c *ui.Context, p *theme.Palette, dur string) {
 func (a *App) msgHoverActions(c *ui.Context, p *theme.Palette, ts *threadState, m *api.Message, d *msgDerived, hovered bool) {
 	btn := ghostIcon{w: iconBtn, radius: radiusXl, icon: 9.8, fg: p.MutedForeground, hoverBg: p.Muted.Alpha(.5)}
 	row := ui.Row(c).Height(iconBtn).Gap(3.25).AlignItems(ui.Center)
-	toolbarFade(row, hovered || a.msgMenu == m.ID || a.mxMemOpen(m) || a.n3aPickerOpen(m.ID))
+	toolbarFade(row, hovered || a.msgMenu == m.ID || a.mxMemOpen(m) || a.n3aPickerOpen(m.ID) || a.ltMenuOpen(m.ID))
 	row.Children(func() {
 		a.msgMemoryButton(c, p, m, btn) // messages_chrome_ext.go; first, as in Electron
 		// n3a_reactions.go
@@ -589,7 +589,7 @@ func (a *App) msgHoverActions(c *ui.Context, p *theme.Palette, ts *threadState, 
 		a.cronPostBackButton(c, p, ts, m, btn) // cron_postback.go
 		a.w4CopyButton(c, p, btn, m)        // w4_text.go: completion text; hidden when empty
 		a.msgReadAloud(c, p, btn, m)
-		a.ltButton(c, p, btn) // lt_live.go: Original → Bilingual → Translation
+		a.ltButton(c, p, btn, m.ID) // lt_menu.go
 		rb := btn
 		rb.disabled = a.pickModel() == ""
 		if rb.build(c, p, luRotateCcw, a1RegenLabel(rb.disabled)).Clicked() && !rb.disabled {
