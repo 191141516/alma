@@ -488,6 +488,7 @@ func (a *App) sbSmartCard(c *ui.Context, p *theme.Palette, op float32) {
 
 	card.Children(func() {
 		ui.Box(c).Height(39).Shrink(0).DragWindow()
+		a.qq2006ProfileCard(c, p)
 		if !collapsed {
 			a.hdsToggle(c, p, 0)
 		}

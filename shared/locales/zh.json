@@ -2618,7 +2618,9 @@
             "createTheme": "创建主题",
             "createWithAI": "AI 创建主题",
             "createWithAIPrompt": "请使用 theme-creator 技能，一步步引导我创建一个自定义 Alma 主题。",
-            "win98Trail": "窗口拖影彩蛋"
+            "win98Trail": "窗口拖影彩蛋",
+            "qq2006Sounds": "QQ 2006 经典音效",
+            "qq2006Audition": "试听音效"
         },
         "themeEditor": {
             "createTitle": "创建主题",
@@ -8180,5 +8182,41 @@
         "errorAuth": "请先登录或在「设置 → 数据」中配置分享服务器令牌后再发布网页。",
         "errorUnreachable": "无法连接到分享服务器，请检查网络或在「设置 → 数据」中核对服务器地址。",
         "openShareSettings": "分享设置"
+    },
+    "qq2006": {
+        "tagline": "今天你写代码了吗?",
+        "groupPrefix": "群: {{name}}",
+        "online": "在线",
+        "onlineTip": "切换为忙碌，静音 QQ 2006 提示音",
+        "busy": "忙碌",
+        "busyTip": "切换为在线，开启 QQ 2006 提示音",
+        "svcZone": "QQ 空间",
+        "svcZoneMsg": "你的空间今日人气 +1，欢迎回到 Alma~",
+        "svcMail": "QQ 邮箱",
+        "svcMailEmpty": "收件箱空空如也，暂无未读消息",
+        "svcPet": "Q 宠宝贝",
+        "svcPetMsg": "主人好！今天也在帮你盯着所有任务干活啦~",
+        "svcMusic": "试听滴滴滴滴",
+        "svcGame": "扫雷",
+        "menu": "菜单",
+        "find": "查找",
+        "findTip": "查找会话和命令",
+        "safetyPrefix": "QQ 安全提示: {{tip}}",
+        "chattingWith": "与 Alma 聊天中",
+        "toolSound": "试听经典滴滴声",
+        "toolNudge": "发送窗口抖动",
+        "toolSkin": "快速换肤",
+        "typing": "对方正在输入…",
+        "folderPrefix": "目录: {{path}}",
+        "statusOnline": "在线 · 暂无未读消息",
+        "statusUnread": "{{count}} 条未读消息!",
+        "statusTyping": "{{count}} 位好友正在输入…",
+        "statusWelcome": "欢迎使用 QQ 2006 for Alma",
+        "muteTip": "静音 QQ 2006 音效",
+        "unmuteTip": "开启 QQ 2006 音效",
+        "systemNotice": "QQ 系统消息",
+        "sfxMsg": "滴滴滴滴",
+        "sfxKnock": "咚咚咚",
+        "sfxCough": "咳咳"
     }
 }

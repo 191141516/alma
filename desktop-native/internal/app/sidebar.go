@@ -55,6 +55,7 @@ func (a *App) sbSimpleCard(c *ui.Context, p *theme.Palette, op float32) {
 	card.Children(func() {
 		// The h-12 drag strip; the button cluster floats over it (sbChrome).
 		ui.Box(c).Height(39).Shrink(0).DragWindow()
+		a.qq2006ProfileCard(c, p)
 		if !collapsed {
 			a.hdsToggle(c, p, 0) // Alma/Herdr (hds_toggle.go)
 		}
@@ -78,10 +79,16 @@ func (a *App) sbFooterPad(c *ui.Context, p *theme.Palette, border ui.Color, pad 
 	if border != (ui.Color{}) {
 		row.BorderWidth(1, 0, 0, 0).BorderColor(border)
 	}
+	qq2006FooterSkin(row)
 	f := a.sbFootBegin(c, row, sbFootKey{pad[0], pad[1]})
+	if qq2006On() {
+		f.need += 90
+		f.icons += 90
+	}
 	row.Children(func() {
 		more := a.palMoreButton(c, p) // menus_more.go
 		a.palMoreMenu(c, p, more)
+		a.qq2006FooterExtras(c, p)
 		a.sxSettingsChip(c, p)           // SettingsWindowChip ml-1 (sx_sidebar.go)
 		a.ux28Pill(c, p)                 // ux28_snooze.go: Snoozed N
 		a.bgRunPill(c, p)                // ux_bg_runs.go: background sessions

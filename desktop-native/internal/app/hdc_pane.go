@@ -188,6 +188,13 @@ func (a *App) hdcPane(c *ui.Context, p *theme.Palette) {
 				info, home = st.Settings, st.Home
 			}
 			a.hdcHeader(c, p, sel, ps, restart, chatCapable, current, info, home)
+			if qq2006On() {
+				lead := hdcSubtitle(pane)
+				if lead == "" {
+					lead = pane.ConversationTitle()
+				}
+				a.qq2006ChatBanner(c, p, pane.ID, lead, "", pane.AgentStatus == string(herdr.StatusBlocked))
+			}
 			// Other chats opened beside this one share the area under the
 			// header (hdc_split.go), as Alma's threads do.
 			a.hdcSplitHost(c, p, sel, func() {

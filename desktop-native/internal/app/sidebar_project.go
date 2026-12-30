@@ -1112,6 +1112,7 @@ func (a *App) sbProjectCard(c *ui.Context, p *theme.Palette, op float32) {
 	dropOver := !collapsed && a.w8ProjFolderDrop(card) // w8_dnd.go: folders dropped add projects
 	card.Children(func() {
 		ui.Box(c).Height(sbProjStrip).Shrink(0).BorderWidth(0, 0, 1, 0).BorderColor(divider).DragWindow()
+		a.qq2006ProfileCard(c, p)
 		if !collapsed {
 			a.hdsToggle(c, p, 9.25) // Alma/Herdr (hds_toggle.go); m3: pt-[calc(1.25rem-7px)]
 		}
@@ -1121,7 +1122,11 @@ func (a *App) sbProjectCard(c *ui.Context, p *theme.Palette, op float32) {
 			// 6.5 at the start, as GTD's list: its rows, and the folder and
 			// name in them, line up under the computer picker and the
 			// Alma/Herdr toggle as GTD's do (Discord: WuSix).
-			ui.Column(c).Grow(1).Padding(w3Num(3.25, 6.5), 8.125, 8.125, w3Num(6.5, 8.125)).Children(func() {
+			col := ui.Column(c).Grow(1).Padding(w3Num(3.25, 6.5), 8.125, 8.125, w3Num(6.5, 8.125))
+			if qq2006On() {
+				qq2006BevelWell(col.Margin(4, 4, 4, 4).Padding(4, 6, 4, 6), w3Re(qqC.listBg))
+			}
+			col.Children(func() {
 				lead := 0
 				if a.selectMode {
 					a.sbProjSelectBand(c, p)
@@ -2093,8 +2098,12 @@ func (a *App) sbProjRow(c *ui.Context, p *theme.Palette, it *sbProjItem, t *api.
 				}
 			})
 			if it.sub != "" && w3On() {
+				subFg := p.MutedForeground.Alpha(0.8)
+				if qq2006On() && (active || sideActive) {
+					subFg = ui.Hex("#dceeff")
+				}
 				ui.Text(c, it.sub).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").
-					FontSize(sbProjSubFs).LineHeight(sbProjSubLh/sbProjSubFs).FontWeight(z6rActiveWeight(active || sideActive)).TextColor(p.MutedForeground.Alpha(0.8)).
+					FontSize(sbProjSubFs).LineHeight(sbProjSubLh/sbProjSubFs).FontWeight(z6rActiveWeight(active || sideActive)).TextColor(subFg).
 					Tooltip(it.tip).Margin(1, 0, 0, 0)
 			}
 			a.sbPartnerLine(c, p, id, x, 13)

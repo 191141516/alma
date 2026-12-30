@@ -2620,7 +2620,9 @@
             "createTheme": "Create theme",
             "createWithAI": "Create with AI",
             "createWithAIPrompt": "Use the theme-creator skill to guide me step by step through creating a custom Alma theme.",
-            "win98Trail": "Window drag trail"
+            "win98Trail": "Window drag trail",
+            "qq2006Sounds": "QQ 2006 sound effects",
+            "qq2006Audition": "Classic chime"
         },
         "themeEditor": {
             "createTitle": "Create theme",
@@ -8204,5 +8206,41 @@
         "errorAuth": "Sign in or configure a share server token in Settings → Data to publish web pages.",
         "errorUnreachable": "Could not reach the share server. Check your network or Share Server URL in Settings → Data.",
         "openShareSettings": "Share settings"
+    },
+    "qq2006": {
+        "tagline": "Ready to code today?",
+        "groupPrefix": "Group: {{name}}",
+        "online": "Online",
+        "onlineTip": "Switch to Busy (mute QQ 2006 sounds)",
+        "busy": "Busy",
+        "busyTip": "Switch to Online (enable QQ 2006 sounds)",
+        "svcZone": "Space",
+        "svcZoneMsg": "Space popularity +1 today — welcome back to Alma!",
+        "svcMail": "Inbox",
+        "svcMailEmpty": "Inbox is clear — no unread threads waiting",
+        "svcPet": "Pet",
+        "svcPetMsg": "All clear! Your pixel buddy is watching your agents.",
+        "svcMusic": "Audition classic chime",
+        "svcGame": "Minesweeper",
+        "menu": "Menu",
+        "find": "Find",
+        "findTip": "Find threads and commands",
+        "safetyPrefix": "QQ Safety Tip: {{tip}}",
+        "chattingWith": "Chatting with Alma",
+        "toolSound": "Audition classic message chime",
+        "toolNudge": "Nudge window",
+        "toolSkin": "Switch theme",
+        "typing": "Typing…",
+        "folderPrefix": "Folder: {{path}}",
+        "statusOnline": "Online · All caught up",
+        "statusUnread": "{{count}} unread",
+        "statusTyping": "{{count}} typing…",
+        "statusWelcome": "QQ 2006 for Alma",
+        "muteTip": "Mute QQ 2006 sounds",
+        "unmuteTip": "Unmute QQ 2006 sounds",
+        "systemNotice": "QQ System Message",
+        "sfxMsg": "Beep",
+        "sfxKnock": "Knock",
+        "sfxCough": "Alert"
     }
 }

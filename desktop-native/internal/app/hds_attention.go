@@ -293,6 +293,26 @@ func (a *App) hdsFoldHead(c *ui.Context, p *theme.Palette, key, label string, co
 	retro := w3On()
 	h := ui.ButtonBase(c.Key(key+"-head")).FillWidth().Gap(6).Radius(6).Padding(w3Num(4, 3), 8).AlignItems(ui.Center).Label(label)
 	hov := h.Hovered()
+	if qq2006On() {
+		alert := key == "ny" || blocked
+		qq2006DrawerStyle(h, alert)
+		fg := w3Re(qqC.text)
+		cntFg := w3Re(qqC.sub)
+		if alert {
+			fg, cntFg = qqC.flashText, qqC.flashText
+		}
+		h.Children(func() {
+			bmp := qqSprites().drawerOpen
+			if folded {
+				bmp = qqSprites().drawerClosed
+			}
+			ui.Image(c.Key(key+"-qq-ic"), bmp).Size(13, 13).Shrink(0)
+			ui.Text(c, label).FontSize(11.5).FontWeight(700).LineHeight(17.0 / 11.5).TextColor(fg)
+			ui.Box(c).Grow(1)
+			ui.Text(c, "["+strconv.Itoa(count)+"]").FontSize(11).LineHeight(17.0 / 11.0).FontFeatures("tnum").TextColor(cntFg)
+		})
+		return h.Clicked()
+	}
 	fg := p.Foreground.Alpha(0.45)
 	if !retro {
 		fg = p.MutedForeground

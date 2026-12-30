@@ -2598,7 +2598,9 @@
             "createTheme": "テーマを作成",
             "createWithAI": "AI で作成",
             "createWithAIPrompt": "theme-creator スキルを使って、カスタム Alma テーマの作成を順を追って案内してください。",
-            "win98Trail": "ウィンドウ残像トレイル"
+            "win98Trail": "ウィンドウ残像トレイル",
+            "qq2006Sounds": "QQ 2006 効果音",
+            "qq2006Audition": "サウンド試聴"
         },
         "themeEditor": {
             "createTitle": "テーマを作成",
@@ -8154,5 +8156,41 @@
         "errorAuth": "Web ページを公開するには、サインインするか「設定 → データ」で共有サーバートークンを設定してください。",
         "errorUnreachable": "共有サーバーに接続できませんでした。ネットワーク接続または「設定 → データ」の共有サーバー URL を確認してください。",
         "openShareSettings": "共有設定"
+    },
+    "qq2006": {
+        "tagline": "今日もコードを書こう",
+        "groupPrefix": "グループ: {{name}}",
+        "online": "オンライン",
+        "onlineTip": "取り込み中に切替（QQ 2006 効果音をミュート）",
+        "busy": "取り込み中",
+        "busyTip": "オンラインに切替（QQ 2006 効果音を有効）",
+        "svcZone": "スペース",
+        "svcZoneMsg": "スペースの人気が +1 されました。おかえりなさい！",
+        "svcMail": "受信箱",
+        "svcMailEmpty": "未読のスレッドはありません",
+        "svcPet": "ペット",
+        "svcPetMsg": "お帰りなさい！エージェントたちを見守っています。",
+        "svcMusic": "クラシック通知音を試聴",
+        "svcGame": "マインスイーパー",
+        "menu": "メニュー",
+        "find": "検索",
+        "findTip": "スレッドとコマンドを検索",
+        "safetyPrefix": "QQ 安全ヒント: {{tip}}",
+        "chattingWith": "Alma とチャット中",
+        "toolSound": "メッセージ通知音を試聴",
+        "toolNudge": "ウィンドウを揺らす",
+        "toolSkin": "テーマを切替",
+        "typing": "入力中…",
+        "folderPrefix": "フォルダ: {{path}}",
+        "statusOnline": "オンライン · 未読なし",
+        "statusUnread": "未読 {{count}} 件",
+        "statusTyping": "{{count}} 件入力中…",
+        "statusWelcome": "QQ 2006 for Alma",
+        "muteTip": "QQ 2006 効果音をミュート",
+        "unmuteTip": "QQ 2006 効果音をオン",
+        "systemNotice": "QQ システム通知",
+        "sfxMsg": "ビープ",
+        "sfxKnock": "ノック",
+        "sfxCough": "アラート"
     }
 }

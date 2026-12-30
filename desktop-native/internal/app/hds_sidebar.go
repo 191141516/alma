@@ -158,6 +158,7 @@ func (a *App) hdsSidebar(c *ui.Context, p *theme.Palette, op float32) {
 	}
 	card.Children(func() {
 		ui.Box(c).Height(39).Shrink(0).DragWindow()
+		a.qq2006ProfileCard(c, p)
 		screenSide := hdsSideOf(a.cvRoute()) == hdsSideScreen
 		if !collapsed {
 			a.hdsToggle(c, p, 0) // the sides, with the filter icon at their end
@@ -205,6 +206,7 @@ func (a *App) hdsSettingsFooter(c *ui.Context, p *theme.Palette, sel hdsSel) {
 		ui.Box(c).Grow(1)
 	}
 	row := ui.Row(c.Key("hds-foot")).Shrink(0).Padding(6.5, 8, 6.5, 6.5).Gap(footGap).AlignItems(ui.Center)
+	qq2006FooterSkin(row)
 	row.Children(func() {
 		if footIcon(c, p, "hds-settings", siSettings, i18n.T("settings.title", "Settings"), a.settingsOpen, nil).Clicked() {
 			if k := a.settingsApp(); k != a {
