@@ -50,9 +50,12 @@ func newQueueRig(t *testing.T, theme, density string, generating, draw bool) *qu
 	a.handleEvent(ev("message_added", mustMsg("a1", "assistant", "On it: reading the commits since the last tag.", 1)))
 	r := &queueRig{t: t, a: a, tt: ui.NewTester(a.View, 1100, 760), id: a.current}
 	r.tt.SetScale(2)
-	r.tt.SetDark(theme == "dark")
+	r.tt.SetDark(themeIsDark(theme))
 	r.tt.SetFocused(true)
 	r.tt.SetRendering(draw)
+	if got := a.retroName(themeIsDark(theme)); palRetroThemes[theme] && got != theme {
+		t.Fatalf("asked for %s, drawn as %q", theme, got)
+	}
 	r.queue(r.id)
 	a.generating[r.id] = generating
 	r.run(12)
@@ -139,7 +142,7 @@ func queueMid(b ui.Rect) float32 { return b.Y + b.H/2 }
 // header's, and a row is no taller for having Steer in it.
 func TestQueueRowOneLine(t *testing.T) {
 	const tol = .26 // half a device pixel at 2x
-	for _, theme := range []string{"light", "dark", "win98", "winxp", "longhorn"} {
+	for _, theme := range []string{"light", "dark", "win98", "winxp", "longhorn", "longhorn-dark", "qq2006"} {
 		for _, density := range []string{"compact", "comfortable", "spacious"} {
 			steps := map[bool][2]float32{}
 			for _, generating := range []bool{false, true} {
@@ -298,7 +301,7 @@ func TestQueueRowShots(t *testing.T) {
 		r.tt.Move(b.X+b.W/2, queueMid(b))
 		r.run(15)
 	}
-	for _, th := range []string{"light", "dark", "win98", "winxp", "longhorn"} {
+	for _, th := range []string{"light", "dark", "win98", "winxp", "longhorn", "longhorn-dark", "qq2006"} {
 		r := newQueueRig(t, th, "compact", true, true)
 		save(r, th+"-steer")
 		if th != "light" && th != "dark" {
