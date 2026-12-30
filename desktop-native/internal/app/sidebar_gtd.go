@@ -743,6 +743,7 @@ func (a *App) sbGtdHeader(c *ui.Context, p *theme.Palette, it *sbGtdItem) {
 		b.Background(sbHoverFill(p))
 	}
 	b.Transition(colorFade(200 * time.Millisecond))
+	archClicked := false
 	b.Children(func() {
 		sbHeadLead(c, p, it.open, func() {
 			switch {
@@ -758,11 +759,43 @@ func (a *App) sbGtdHeader(c *ui.Context, p *theme.Palette, it *sbGtdItem) {
 		if id := a.sbGtdNews(it); id != "" {
 			ui.Box(c.Key("news")).Size(6, 6).Radius(3).Shrink(0).MarginStart(6).Background(a.ux26DotColor(p, id)).Tooltip(a.ux26DotTip(id))
 		}
+		if it.sec == "status-done" && len(it.list) > 0 {
+			var archIDs []string
+			held := a.ux38Held()
+			for _, ti := range it.list {
+				if ti < len(a.threads) && a.ux38CanArchiveBut(&a.threads[ti], held) {
+					archIDs = append(archIDs, a.threads[ti].ID)
+				}
+			}
+			if len(archIDs) > 0 {
+				lbl := i18n.T("sidebar.done.archiveAll", "Archive all")
+				ab := ui.ButtonBase(c.Key("gtd-arch-all")).Size(20, 20).Radius(radiusSm).
+					AlignItems(ui.Center).Justify(ui.Center).Shrink(0).MarginStart(4).Label(lbl).Tooltip(lbl)
+				fg := p.MutedForeground
+				if ab.Hovered() {
+					ab.Background(p.Muted)
+					fg = p.Foreground
+				}
+				o := float32(0)
+				if b.Hovered() || ab.Hovered() || it.open {
+					o = 1
+				}
+				if o = ab.AnimateWith(hdsDimKey{}, o, 150*time.Millisecond, twEaseOut); o < 1 {
+					ab.Opacity(o)
+				}
+				ab.Transition(colorFade(hoverDuration))
+				ab.Children(func() { ui.Icon(c, sbIArchive).Size(12, 12).TextColor(fg) })
+				if ab.Clicked() {
+					archClicked = true
+					a.sbGtdAskArchiveDone(archIDs)
+				}
+			}
+		}
 		if it.count > 0 {
 			sbHeadCount(c, p, it.count).MarginStart(6)
 		}
 	})
-	if b.Clicked() {
+	if b.Clicked() && !archClicked {
 		a.sbGtdToggle(it.sec)
 	}
 	if strings.HasPrefix(it.sec, "label-") && b.RightClicked() {

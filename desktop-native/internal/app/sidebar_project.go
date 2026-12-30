@@ -2054,6 +2054,9 @@ func (a *App) sbProjRow(c *ui.Context, p *theme.Palette, it *sbProjItem, t *api.
 		row.PaddingEnd(4.875)
 	}
 	row.Children(func() {
+		if !it.nest.isLgLeaf && it.nest.depth > 0 {
+			leadNestConnector(c, p, w3Num(mgNavSubH, 43.9))
+		}
 		col := ui.Column(c).Grow(1).MinWidth(0)
 		switch {
 		case inflow:

@@ -976,6 +976,14 @@
         "voice": {
             "pause": "暫停",
             "play": "播放"
+        },
+        "skillsCommandsAndPrompts": "技能、命令與提示詞",
+        "skillsAndCommands": "技能與命令",
+        "skillsAndPrompts": "技能與提示詞",
+        "slash": {
+            "allSkills": "全部技能",
+            "allCommands": "全部命令",
+            "allPrompts": "全部提示詞"
         }
     },
     "reasoning": {
@@ -1961,7 +1969,9 @@
             "deleteLabelTitle": "刪除標籤",
             "deleteLabelDesc": "確定要刪除此標籤嗎？使用此標籤的對話將不再被標記。",
             "sidebarSmart": "智慧分類",
-            "sidebarSmartDesc": "使用工具模型依任務主題智慧分組"
+            "sidebarSmartDesc": "使用工具模型依任務主題智慧分組",
+            "translucentGlass": "毛玻璃質感",
+            "translucentGlassDesc": "讓桌面背景柔和地透出側邊欄與深色面板"
         },
         "network": {
             "title": "網路",
@@ -3987,7 +3997,12 @@
         "quota": {
             "off": "關閉",
             "offDone": "剩餘額度已關閉",
-            "offHint": "不再讀取。可在「設定 → 通用 → 顯示哪些功能」重新開啟。"
+            "offHint": "不再讀取。可在「設定 → 通用 → 顯示哪些功能」重新開啟。",
+            "windowLeft": "週期剩餘 {{pct}}",
+            "machine": "本機狀態",
+            "cpu": "CPU",
+            "memory": "記憶體",
+            "disk": "磁碟"
         },
         "collapseAllProjects": "摺疊所有專案",
         "expandAllProjects": "展開所有專案",
@@ -4251,6 +4266,18 @@
             "deleteCategory": "刪除分類",
             "moveToCategory": "智慧分類",
             "moveToUncategorized": "移至未分類"
+        },
+        "undo": {
+            "inline": "{{label}}，按 {{key}} 復原",
+            "done": "已完成",
+            "archived": "已封存",
+            "archivedCount": "已封存 {{count}} 項"
+        },
+        "done": {
+            "archiveAll": "全部封存",
+            "archiveAllTitle": "封存這 {{count}} 個已完成的對話？",
+            "archiveAllTitleOne": "封存這個已完成的對話？",
+            "archiveAllDesc": "它們仍可在「已封存」中隨時查看。"
         }
     },
     "windowControls": {
@@ -7193,7 +7220,8 @@
             "section": "已完成",
             "back": "已移回列表",
             "busy": "這個對話還沒結束",
-            "changeFailed": "無法更新完成狀態：{{error}}"
+            "changeFailed": "無法更新完成狀態：{{error}}",
+            "archiveAllDesc": "它們仍可在「過去的對話」中隨時查看。"
         },
         "widget": {
             "thisComputer": "這台電腦",
@@ -8134,5 +8162,9 @@
         "sfxMsg": "滴滴滴滴",
         "sfxKnock": "咚咚咚",
         "sfxCough": "咳咳"
+    },
+    "lightbox": {
+        "hintSingle": "滾輪縮放 · Esc 關閉",
+        "hintMulti": "← → 切換 · 滾輪縮放 · Esc 關閉"
     }
 }

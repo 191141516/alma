@@ -970,6 +970,14 @@
         "voice": {
             "pause": "一時停止",
             "play": "再生"
+        },
+        "skillsCommandsAndPrompts": "スキル・コマンド・プロンプト",
+        "skillsAndCommands": "スキルとコマンド",
+        "skillsAndPrompts": "スキルとプロンプト",
+        "slash": {
+            "allSkills": "すべてのスキル",
+            "allCommands": "すべてのコマンド",
+            "allPrompts": "すべてのプロンプト"
         }
     },
     "reasoning": {
@@ -1947,7 +1955,9 @@
             "deleteLabelTitle": "ラベルを削除",
             "deleteLabelDesc": "このラベルを削除してもよろしいですか？このラベルを使用している会話はタグ付けされなくなります。",
             "sidebarSmart": "スマート",
-            "sidebarSmartDesc": "ツールモデルでトピック別に自動分類"
+            "sidebarSmartDesc": "ツールモデルでトピック別に自動分類",
+            "translucentGlass": "半透明ガラス",
+            "translucentGlassDesc": "サイドバーやダークパネルの背後にデスクトップを柔らかく透かします"
         },
         "network": {
             "title": "ネットワーク",
@@ -4050,7 +4060,12 @@
             "unpin": "サイドバーに表示しない",
             "off": "オフにする",
             "offDone": "利用枠の残りをオフにしました",
-            "offHint": "今後は読み取りません。設定 → 一般 → 表示する機能 で戻せます。"
+            "offHint": "今後は読み取りません。設定 → 一般 → 表示する機能 で戻せます。",
+            "windowLeft": "期間残り {{pct}}",
+            "machine": "マシン",
+            "cpu": "CPU",
+            "memory": "メモリ",
+            "disk": "ディスク"
         },
         "background": {
             "shelf": "バックグラウンド",
@@ -4247,6 +4262,18 @@
             "deleteCategory": "カテゴリーを削除",
             "moveToCategory": "スマート分類",
             "moveToUncategorized": "未分類に移動"
+        },
+        "undo": {
+            "inline": "{{label}} · {{key}} で元に戻す",
+            "done": "完了",
+            "archived": "アーカイブ済み",
+            "archivedCount": "{{count}} 件をアーカイブ"
+        },
+        "done": {
+            "archiveAll": "すべてアーカイブ",
+            "archiveAllTitle": "完了した {{count}} 件のチャットをアーカイブしますか？",
+            "archiveAllTitleOne": "完了したチャットをアーカイブしますか？",
+            "archiveAllDesc": "アーカイブからいつでも確認できます。"
         }
     },
     "windowControls": {
@@ -7232,7 +7259,8 @@
             "section": "完了",
             "back": "リストに戻しました",
             "busy": "このチャットはまだ終わっていません",
-            "changeFailed": "完了を更新できませんでした: {{error}}"
+            "changeFailed": "完了を更新できませんでした: {{error}}",
+            "archiveAllDesc": "過去のチャットからいつでも確認できます。"
         },
         "widget": {
             "thisComputer": "このコンピュータ",
@@ -8192,5 +8220,9 @@
         "sfxMsg": "ビープ",
         "sfxKnock": "ノック",
         "sfxCough": "アラート"
+    },
+    "lightbox": {
+        "hintSingle": "スクロールで拡大縮小 · Esc で閉じる",
+        "hintMulti": "← → で切替 · スクロールで拡大縮小 · Esc で閉じる"
     }
 }

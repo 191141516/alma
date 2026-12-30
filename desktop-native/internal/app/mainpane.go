@@ -29,7 +29,7 @@ func (a *App) main(c *ui.Context, p *theme.Palette) {
 	// window's right edge instead of giving up room to it.
 	pane := ui.Column(c).Grow(1).MinWidth(0).Clip().FillHeight()
 	if p == paletteLightCanvas || vbMica {
-		pane.Background(p.Background) // the light look's white canvas (view.go); opaque over Mica
+		pane.Background(vbMainFill(p)) // light paper canvas, opaque over Mica, or smoked glass on macOS Dark
 	}
 	a.tcBgPaint(pane, p)                                    // tc_bg.go: the theme's background image
 	a.cgRevealFade(c, pane, cgRevContent).Children(func() { // cg_reveal.go

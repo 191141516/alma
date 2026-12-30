@@ -38,6 +38,7 @@ func (a *App) sidebar(c *ui.Context, p *theme.Palette, op float32) {
 	} else {
 		a.hdsDialogsAlone(c, p) // hds_dialogs.go
 	}
+	a.sbGtdArchiveDoneDialog(c, p) // sb_undo.go: GTD Done "Archive all" confirm
 }
 
 func (a *App) sbSimpleCard(c *ui.Context, p *theme.Palette, op float32) {
@@ -111,6 +112,9 @@ func (a *App) sbFooterPad(c *ui.Context, p *theme.Palette, border ui.Color, pad 
 			taken += host.width(c)
 		}
 		ui.Spacer(c)
+		if a.sbFooterUndoCue(c, p, false) {
+			return
+		}
 		a.quotaMarks(c, p, q, w, taken) // quota_glance.go
 		a.pjCrystalDock(c, p)           // CrystalDock ml-auto mr-1, then PluginUpdatesBadge
 		if !hosts {
@@ -426,11 +430,13 @@ func (a *App) threadRow(c *ui.Context, p *theme.Palette, t *api.Thread, collapse
 	} else {
 		row.Height(denH)
 	}
+	nestedChild := false
 	if !collapsed {
 		if leaf, ok := a.lgLeafOf(id); ok {
 			row.MarginStart(lgLeafIndent(leaf.baseDepth, leaf.sessDepth, denGap)) // legion_nest.go
 		} else if d := a.leadNestDepth(id); d > 0 {
 			row.MarginStart(leadNestIndent(d, denGap)) // lead_nest.go
+			nestedChild = true
 		}
 	}
 	if a.f6.sideReq == id { // F6 (ux19_focus.go)
@@ -468,6 +474,9 @@ func (a *App) threadRow(c *ui.Context, p *theme.Palette, t *api.Thread, collapse
 	}
 	delClicked, foldClicked, starClicked := false, false, false
 	row.Children(func() {
+		if nestedChild {
+			leadNestConnector(c, p, denH)
+		}
 		titleLine := func() {
 			// lead_nest.go: a lead folds its threads
 			foldClicked = a.leadNestChevron(c, p, id, fg)

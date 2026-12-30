@@ -227,6 +227,9 @@ func (a *App) hdsSettingsFooter(c *ui.Context, p *theme.Palette, sel hdsSel) {
 		}
 		icon(a.cvUpdateBadgeButton(c, p))
 		ui.Spacer(c)
+		if a.sbFooterUndoCue(c, p, true) {
+			return
+		}
 		q, w := a.quotaOf(sel), row.LayoutBounds().W
 		if sel.Reg == nil {
 			a.quotaMarks(c, p, q, w, taken) // quota_glance.go

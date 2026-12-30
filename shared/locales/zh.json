@@ -978,6 +978,14 @@
         "voice": {
             "pause": "暂停",
             "play": "播放"
+        },
+        "skillsCommandsAndPrompts": "技能、命令与提示词",
+        "skillsAndCommands": "技能与命令",
+        "skillsAndPrompts": "技能与提示词",
+        "slash": {
+            "allSkills": "全部技能",
+            "allCommands": "全部命令",
+            "allPrompts": "全部提示词"
         }
     },
     "reasoning": {
@@ -1967,7 +1975,9 @@
             "deleteLabelTitle": "删除标签",
             "deleteLabelDesc": "确定要删除此标签吗？使用此标签的对话将不再被标记。",
             "sidebarSmart": "智能分类",
-            "sidebarSmartDesc": "使用工具模型按任务主题智能分组"
+            "sidebarSmartDesc": "使用工具模型按任务主题智能分组",
+            "translucentGlass": "毛玻璃质感",
+            "translucentGlassDesc": "让桌面背景柔和地透出侧边栏与深色面板"
         },
         "network": {
             "title": "网络",
@@ -4064,7 +4074,12 @@
             "unpin": "不在侧边栏显示",
             "off": "关闭",
             "offDone": "剩余额度已关闭",
-            "offHint": "不再读取。可在「设置 → 通用 → 显示哪些功能」重新打开。"
+            "offHint": "不再读取。可在「设置 → 通用 → 显示哪些功能」重新打开。",
+            "windowLeft": "周期剩余 {{pct}}",
+            "machine": "本机状态",
+            "cpu": "CPU",
+            "memory": "内存",
+            "disk": "磁盘"
         },
         "background": {
             "shelf": "后台任务",
@@ -4263,6 +4278,18 @@
             "deleteCategory": "删除分类",
             "moveToCategory": "智能分类",
             "moveToUncategorized": "移至未分类"
+        },
+        "undo": {
+            "inline": "{{label}}，按 {{key}} 撤销",
+            "done": "已完成",
+            "archived": "已归档",
+            "archivedCount": "已归档 {{count}} 项"
+        },
+        "done": {
+            "archiveAll": "全部归档",
+            "archiveAllTitle": "归档这 {{count}} 个已完成的对话？",
+            "archiveAllTitleOne": "归档这个已完成的对话？",
+            "archiveAllDesc": "它们仍可在“已归档”中随时查看。"
         }
     },
     "windowControls": {
@@ -7255,7 +7282,8 @@
             "section": "已完成",
             "back": "已移回列表",
             "busy": "这个对话还没结束",
-            "changeFailed": "无法更新完成状态：{{error}}"
+            "changeFailed": "无法更新完成状态：{{error}}",
+            "archiveAllDesc": "它们仍可在“历史对话”中随时查看。"
         },
         "widget": {
             "thisComputer": "这台电脑",
@@ -8218,5 +8246,9 @@
         "sfxMsg": "滴滴滴滴",
         "sfxKnock": "咚咚咚",
         "sfxCough": "咳咳"
+    },
+    "lightbox": {
+        "hintSingle": "滚轮缩放 · Esc 关闭",
+        "hintMulti": "← → 切换 · 滚轮缩放 · Esc 关闭"
     }
 }

@@ -443,8 +443,10 @@ func (a *App) msgAssistant(c *ui.Context, p *theme.Palette, ts *threadState, m *
 				}
 				switch g.kind {
 				case msgGroupActivity:
-					a.msgActivity(c, p, m, g, streaming && last, streaming)
-					a.mzSegImages(c, p, ts, m, g) // mz_tools.go
+					liveSeg := streaming && last
+					a.msgActivity(c, p, m, g, liveSeg, streaming)
+					folded := !liveSeg && !a.w5ActSeg(g.key).shown
+					a.mzSegImages(c, p, ts, m, g, folded) // mz_tools.go
 				case msgGroupText:
 					pt := &m.Message.Parts[g.start]
 					groupKey := "msg-txt-" + strconv.Itoa(g.start)

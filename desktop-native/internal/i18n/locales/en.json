@@ -980,6 +980,14 @@
         "voice": {
             "pause": "Pause",
             "play": "Play"
+        },
+        "skillsCommandsAndPrompts": "Skills, Commands & Prompts",
+        "skillsAndCommands": "Skills & Commands",
+        "skillsAndPrompts": "Skills & Prompts",
+        "slash": {
+            "allSkills": "All skills",
+            "allCommands": "All commands",
+            "allPrompts": "All prompts"
         }
     },
     "reasoning": {
@@ -1969,7 +1977,9 @@
             "deleteLabelTitle": "Delete label",
             "deleteLabelDesc": "Are you sure you want to delete this label? Threads using this label will no longer be tagged with it.",
             "sidebarSmart": "Smart",
-            "sidebarSmartDesc": "AI-grouped by topic"
+            "sidebarSmartDesc": "AI-grouped by topic",
+            "translucentGlass": "Translucent glass",
+            "translucentGlassDesc": "Let the desktop show softly behind the sidebar and dark panels"
         },
         "network": {
             "title": "Network",
@@ -4066,7 +4076,12 @@
             "unpin": "Take out of the sidebar",
             "off": "Turn off",
             "offDone": "Quota left is off",
-            "offHint": "Nothing is read any more. Turn it on again in Settings → General → Features to show."
+            "offHint": "Nothing is read any more. Turn it on again in Settings → General → Features to show.",
+            "windowLeft": "{{pct}} of window left",
+            "machine": "Machine",
+            "cpu": "CPU",
+            "memory": "Memory",
+            "disk": "Disk"
         },
         "background": {
             "shelf": "Background",
@@ -4265,6 +4280,18 @@
             "deleteCategory": "Delete category",
             "moveToCategory": "Smart category",
             "moveToUncategorized": "Move to Uncategorized"
+        },
+        "undo": {
+            "inline": "{{label}}, {{key}} to undo",
+            "done": "Done",
+            "archived": "Archived",
+            "archivedCount": "Archived {{count}}"
+        },
+        "done": {
+            "archiveAll": "Archive all",
+            "archiveAllTitle": "Archive the {{count}} done chats?",
+            "archiveAllTitleOne": "Archive the done chat?",
+            "archiveAllDesc": "They stay available in Archived."
         }
     },
     "windowControls": {
@@ -7279,7 +7306,8 @@
             "section": "Done",
             "back": "Back in the list",
             "busy": "This chat isn't finished yet",
-            "changeFailed": "Couldn't update Done: {{error}}"
+            "changeFailed": "Couldn't update Done: {{error}}",
+            "archiveAllDesc": "They stay available in Past chats."
         },
         "widget": {
             "thisComputer": "this computer",
@@ -8242,5 +8270,9 @@
         "sfxMsg": "Beep",
         "sfxKnock": "Knock",
         "sfxCough": "Alert"
+    },
+    "lightbox": {
+        "hintSingle": "Scroll to zoom · Esc to close",
+        "hintMulti": "← → to browse · Scroll to zoom · Esc to close"
     }
 }

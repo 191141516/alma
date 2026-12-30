@@ -406,5 +406,5 @@ func sbFlat(card ui.Element, p *theme.Palette, w float32) {
 	// after the window's edge.
 	card.Left(0).Top(0).Bottom(0).Width(w+sidebarMargin).
 		Padding(sidebarMargin, sidebarMargin-(10-sidebarMargin), sidebarMargin, sidebarMargin).
-		Radius(0).Border(0, ui.Transparent).NoShadow().Background(vbMicaFill(p.Sidebar, .35))
+		Radius(0).Border(0, ui.Transparent).NoShadow().Background(vbSidebarFill(p))
 }

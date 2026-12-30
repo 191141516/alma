@@ -133,6 +133,9 @@ type sbState struct {
 	wsDelPres  presence
 	wsMenu     *sbWsMenuState
 	wsMenuPres presence
+	undo       *sbUndoEntry
+	undoSeq    int
+	gtdArchive sbGtdArchiveConfirm
 	wsMenuLast sbWsMenuState
 
 	// Thread groups (sb_groups.go): collapsed group IDs, Simple mode items,
