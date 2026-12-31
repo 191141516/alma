@@ -875,7 +875,8 @@ final class AppModel {
     private func wireInbox() {
         inbox.paneRead = { [weak self] computer, pane in self?.agentsModel(on: computer)?.markRead(pane) }
         inbox.counted = { [weak self] computer, n in
-            InboxCounts.set(n, for: computer)
+            InboxCounts.set(n, for: computer) // each chat once already
+            InboxCounts.set(core: self?.inbox.feeds[computer]?.list?.core ?? "", for: computer)
             self?.showBadge()
         }
         inbox.left = { [weak self] rows in
@@ -900,7 +901,7 @@ final class AppModel {
         guard let id = push.mac.map({ m in pairings.first { $0.pushKey == m }?.id }) ?? pairing?.id else { return showBadge() }
         // With the app open its list is newer than a push on its way.
         if UIApplication.shared.applicationState != .active || inbox.feeds[id].map({ !$0.said || $0.offline }) ?? true {
-            InboxCounts.set(push.count, for: id)
+            InboxCounts.set(push.count, far: push.far, for: id)
         }
         showBadge()
     }

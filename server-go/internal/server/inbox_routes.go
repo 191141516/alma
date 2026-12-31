@@ -101,12 +101,18 @@ func errorBody(msg string) *jsonx.Object {
 
 func inboxErr(status int, msg string) error { return &lead.Error{Status: status, Msg: msg} }
 
+// core is what this computer's terminals are known by on others; empty
+// without herdr.
+func (b *inboxHub) core() string {
+	if b.s.herdrSvc == nil {
+		return ""
+	}
+	return b.s.herdrSvc.CoreID()
+}
+
 // payload is GET /api/inbox.
 func (b *inboxHub) payload(ctx context.Context) *jsonx.Object {
-	fresh, core := b.store.Meta(ctx, inboxAdopted) == "", ""
-	if b.s.herdrSvc != nil {
-		core = b.s.herdrSvc.CoreID()
-	}
+	fresh, core := b.store.Meta(ctx, inboxAdopted) == "", b.core()
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	o := b.countsLocked()

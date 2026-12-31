@@ -22,8 +22,9 @@ const goneMax = 40
 // Inbox tells the phones that follow it (Prefs.Inbox) how many conversations
 // wait for the user, and which stopped waiting: nothing is shown and nothing
 // rings, the number on the icon and the notifications already there follow. A
-// phone with no notifications (`off`) has neither. Whether it was sent.
-func (s *Sender) Inbox(ctx context.Context, count int, gone []Gone) bool {
+// phone with no notifications (`off`) has neither. far: how many of them live
+// on which other computer, `<core>:<n>` each. Whether it was sent.
+func (s *Sender) Inbox(ctx context.Context, count int, far string, gone []Gone) bool {
 	db := s.DB()
 	if db == nil {
 		return false
@@ -55,9 +56,12 @@ func (s *Sender) Inbox(ctx context.Context, count int, gone []Gone) bool {
 			continue
 		}
 		// No threadId: a build that doesn't know the kind leaves it alone.
-		alma := jsonx.NewRecord(4)
+		alma := jsonx.NewRecord(5)
 		alma.Set("kind", "inbox")
 		alma.Set("count", strconv.Itoa(count))
+		if far != "" {
+			alma.Set("far", far)
+		}
 		if refs.Len() > 0 {
 			alma.Set("gone", refs.String())
 		}

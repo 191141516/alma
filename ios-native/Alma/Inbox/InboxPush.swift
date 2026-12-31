@@ -17,6 +17,9 @@ struct InboxPush: Equatable, Sendable {
     let mac: String?
     /// How many of its chats wait for a decision.
     let count: Int
+    /// How many of those live on which other computer, by its `core`: one that
+    /// is paired too tells of them itself.
+    let far: [String: Int]
     let gone: [Gone]
 
     init?(_ userInfo: [AnyHashable: Any]) {
@@ -25,6 +28,10 @@ struct InboxPush: Equatable, Sendable {
         else { return nil }
         mac = alma["mac"] as? String
         count = n
+        far = Dictionary((alma["far"] as? String ?? "").split(separator: " ").compactMap { s in
+            guard let cut = s.lastIndex(of: ":"), cut > s.startIndex, let k = Int(s[s.index(after: cut)...]), k > 0 else { return nil }
+            return (String(s[..<cut]), k)
+        }, uniquingKeysWith: +)
         gone = (alma["gone"] as? String ?? "").split(separator: " ").compactMap(Self.gone)
     }
 
@@ -44,23 +51,49 @@ struct InboxPush: Equatable, Sendable {
 /// and the number on the icon is of them all.
 enum InboxCounts {
     static let key = "inbox.counts"
+    /// Those of a computer that live on others (`InboxPush.far`), and what
+    /// each computer is known by there (`InboxList.core`).
+    static let farKey = "inbox.counts.far"
+    static let coresKey = "inbox.cores"
 
     static func all(_ d: UserDefaults = .standard) -> [String: Int] {
         d.dictionary(forKey: key) as? [String: Int] ?? [:]
     }
 
     /// Nil: that computer is no longer one of this phone's.
-    static func set(_ n: Int?, for computer: String, _ d: UserDefaults = .standard) {
-        var all = all(d)
-        guard all[computer] != n else { return }
-        all[computer] = n
+    static func set(_ n: Int?, far: [String: Int] = [:], for computer: String, _ d: UserDefaults = .standard) {
+        keep(n, key, computer, d)
+        keep(far.isEmpty ? nil : far, farKey, computer, d)
+        if n == nil { keep(String?.none, coresKey, computer, d) }
+    }
+
+    static func set(core: String, for computer: String, _ d: UserDefaults = .standard) {
+        keep(core.isEmpty ? nil : core, coresKey, computer, d)
+    }
+
+    private static func keep<V: Equatable>(_ v: V?, _ key: String, _ computer: String, _ d: UserDefaults) {
+        var all = d.dictionary(forKey: key) as? [String: V] ?? [:]
+        guard all[computer] != v else { return }
+        all[computer] = v
         d.set(all, forKey: key)
     }
 
-    /// The number on the icon. A phone that wants no notifications has none.
+    /// The number on the icon: a chat that several of the computers list is
+    /// one. A phone that wants no notifications has none.
     static func badge(of computers: [String], level: NotifyLevel, _ d: UserDefaults = .standard) -> Int {
         guard level != .off else { return 0 }
         let all = all(d)
-        return computers.reduce(0) { $0 + (all[$1] ?? 0) }
+        let far = d.dictionary(forKey: farKey) as? [String: [String: Int]] ?? [:]
+        let cores = d.dictionary(forKey: coresKey) as? [String: String] ?? [:]
+        let here = Set(computers.filter { all[$0] != nil }.compactMap { cores[$0] })
+        var n = 0, strange: [String: Int] = [:]
+        for c in computers {
+            guard let has = all[c] else { continue }
+            let of = far[c] ?? [:]
+            n += max(0, has - of.values.reduce(0, +))
+            // Of a computer that isn't paired, by whoever lists the most.
+            for (core, k) in of where !here.contains(core) { strange[core] = max(strange[core] ?? 0, k) }
+        }
+        return n + strange.values.reduce(0, +)
     }
 }

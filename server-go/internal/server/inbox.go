@@ -658,7 +658,7 @@ func (b *inboxHub) look(ctx context.Context) {
 	if !changed {
 		return
 	}
-	b.phones.changed(before, items, b.blind)
+	b.phones.changed(before, items, b.blind, b.core())
 	b.ws.Broadcast(smallws.Frame(inboxChanged, data, time.Now()), nil)
 	if !(first && len(items) == 0) && b.s.Threads != nil {
 		_ = b.s.Threads.Broadcast(ctx, inboxChanged, json.RawMessage(jsonx.Marshal(data)), nil)

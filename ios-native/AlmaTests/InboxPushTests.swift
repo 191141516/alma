@@ -75,4 +75,23 @@ final class InboxPushTests: XCTestCase {
         XCTAssertEqual(body(.wake)["inbox"]?.string, "wake")
         XCTAssertNil(body(nil)["inbox"])
     }
+
+    /// A chat that two paired computers list is one on the icon too.
+    func testAChatOfTwoComputersCountsOnce() {
+        let d = defaults()
+        XCTAssertEqual(InboxPush(["alma": ["kind": "inbox", "count": "3", "far": "c2:2 c3:1 x :4 c4:0"]])?.far, ["c2": 2, "c3": 1])
+        XCTAssertEqual(InboxPush(["alma": ["kind": "inbox", "count": "3"]])?.far, [:])
+
+        InboxCounts.set(4, far: ["c2": 2, "c9": 1], for: "a", d)
+        InboxCounts.set(core: "c1", for: "a", d)
+        XCTAssertEqual(InboxCounts.badge(of: ["a", "b"], level: .all, d), 4, "the other hasn't said a thing")
+        InboxCounts.set(core: "c2", for: "b", d)
+        InboxCounts.set(3, far: ["c9": 1], for: "b", d)
+        XCTAssertEqual(InboxCounts.badge(of: ["a", "b"], level: .all, d), 1 + 2 + 1, "c9 isn't paired, and both list its chat")
+        InboxCounts.set(0, for: "b", d)
+        XCTAssertEqual(InboxCounts.badge(of: ["a", "b"], level: .all, d), 1 + 1, "answered there: its own word counts")
+        XCTAssertEqual(InboxCounts.badge(of: ["a"], level: .all, d), 4)
+        InboxCounts.set(nil, for: "b", d)
+        XCTAssertEqual(InboxCounts.badge(of: ["a", "b"], level: .all, d), 4, "forgotten")
+    }
 }

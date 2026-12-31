@@ -25,11 +25,11 @@ func TestInboxPush(t *testing.T) {
 	s := &Sender{DB: func() *sql.DB { return db }, Send: func(f *jsonx.Object) bool { sent = append(sent, f); return true },
 		PairingKey: func() string { return "mac1" }, Now: func() time.Time { return time.UnixMilli(1_800_000_000_000) }}
 
-	if !s.Inbox(context.Background(), 2, []Gone{{"alma:t1", 5}, {"herdr:w1:p2", 7}}) || len(sent) != 1 {
+	if !s.Inbox(context.Background(), 2, "c2:1", []Gone{{"alma:t1", 5}, {"herdr:w1:p2", 7}}) || len(sent) != 1 {
 		t.Fatal("not sent", len(sent))
 	}
 	const (
-		alma = `{"kind":"inbox","count":"2","gone":"alma:t1@5 herdr:w1:p2@7","mac":"mac1"}`
+		alma = `{"kind":"inbox","count":"2","far":"c2:1","gone":"alma:t1@5 herdr:w1:p2@7","mac":"mac1"}`
 		tail = `"collapseId":"inbox","priority":5,"payload":`
 	)
 	want := `[{"token":"aa","environment":"production",` + tail + `{"aps":{"badge":2,"content-available":1},"alma":` + alma + `}},` +
@@ -41,7 +41,7 @@ func TestInboxPush(t *testing.T) {
 
 	// Only the number: nothing for Android to do. None left: the number goes.
 	sent = nil
-	if s.Inbox(context.Background(), 0, nil); tokens(sent[0]) != "aa,bb" || !strings.Contains(string(jsonx.Marshal(sent[0])), `"badge":0,`) {
+	if s.Inbox(context.Background(), 0, "", nil); tokens(sent[0]) != "aa,bb" || !strings.Contains(string(jsonx.Marshal(sent[0])), `"badge":0,`) {
 		t.Fatalf("got %s", jsonx.Marshal(sent[0]))
 	}
 
@@ -51,7 +51,7 @@ func TestInboxPush(t *testing.T) {
 		many = append(many, Gone{"herdr:hc:" + strings.Repeat("x", 40), 1_800_000_000_000})
 	}
 	sent = nil
-	s.Inbox(context.Background(), 2, many)
+	s.Inbox(context.Background(), 2, "", many)
 	list := sent[0].Val("notifications").([]any)
 	n, _ := jsonx.AsObject(list[0])
 	if size := len(jsonx.Marshal(n.Val("payload"))); size > 4096 {
@@ -62,7 +62,7 @@ func TestInboxPush(t *testing.T) {
 		t.Fatal(err)
 	}
 	sent = nil
-	if s.Inbox(context.Background(), 1, nil) || len(sent) != 0 {
+	if s.Inbox(context.Background(), 1, "", nil) || len(sent) != 0 {
 		t.Fatal("sent to a phone that doesn't follow")
 	}
 }
