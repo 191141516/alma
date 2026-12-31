@@ -8250,6 +8250,7 @@
     "review": "Okunacaklar",
     "older": "Daha eski",
     "later": "Sonra",
+    "read": "Okundu",
     "allRead": "Tümünü okundu yap",
     "empty": "Seni bekleyen bir şey yok",
     "none": "Tebrikler, hepsi tamam",
@@ -8263,6 +8264,7 @@
     "openChat": "Sohbeti aç",
     "done": "Bitti",
     "keepUnread": "Okunmamış bırak",
+    "putBack": "Gelen kutusuna geri koy",
     "undo": {
       "read": "“{{title}}” okundu",
       "readCount_one": "{{count}} okundu",

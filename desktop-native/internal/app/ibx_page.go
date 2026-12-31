@@ -142,7 +142,13 @@ func (a *App) ibxBar(c *ui.Context, p *theme.Palette, rows []*api.InboxItem) {
 				a.ibxMove(1)
 			}
 		}
-		if !s.elsewhere {
+		switch {
+		case s.elsewhere:
+		case it.Group == ibxPast:
+			if it.Back && ibxWord(c, p, "back", i18n.T("inbox.putBack", "Put back in Inbox"), "U").Clicked() {
+				a.ibxPutBack(it)
+			}
+		default:
 			if it.Group == ibxReview && it.Later == 0 && it.Card == nil { // a card has it under its answers
 				if ibxWord(c, p, "done", i18n.T("inbox.done", "Done"), "E").Clicked() {
 					a.ibxDone()
@@ -205,9 +211,11 @@ func (a *App) ibxHeading(c *ui.Context, p *theme.Palette) {
 	it := &a.ibx.cur
 	title, _ := ibxTitle(it)
 	from := a.ibxFrom(it)
-	if when := sbShortAgo(time.UnixMilli(int64(it.At)), time.UnixMilli(nowMs())); when != "" {
-		from += " · " + when
+	when := ibxWhen(it)
+	if it.Group == ibxPast {
+		when = i18n.T("inbox.read", "Read") + " " + when
 	}
+	from += " · " + when
 	ui.Column(c.Key("heading")).FillWidth().Gap(4).Margin(0, 0, 4, 0).Children(func() {
 		ui.Text(c.Key("title"), title).FontSize(17).LineHeight(1.35).FontWeight(600).TextColor(p.Foreground).
 			TextAlign(ui.Start).MaxLines(2).Ellipsis("…").Selectable()

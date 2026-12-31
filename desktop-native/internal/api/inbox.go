@@ -19,6 +19,9 @@ type Inbox struct {
 	Review int         `json:"review"`
 	Later  int         `json:"later"`
 	Items  []InboxItem `json:"items"`
+	// Read are the rows that were dealt with in the last week, the newest
+	// first. A server from before it sends none.
+	Read []InboxItem `json:"read"`
 	// Adopt asks for the chats this client keeps as unread, once.
 	Adopt bool   `json:"adopt"`
 	Error string `json:"error"`
@@ -27,7 +30,7 @@ type Inbox struct {
 // InboxItem is one chat's row.
 type InboxItem struct {
 	Key    string `json:"key"`
-	Group  string `json:"group"`  // decide | review
+	Group  string `json:"group"`  // decide | review | read
 	Source string `json:"source"` // alma | bot | herdr | board
 	// Kind is question, approval, screen, expired, legion or run; reply,
 	// failed, card or pr.
@@ -46,6 +49,10 @@ type InboxItem struct {
 	Card *InboxCard `json:"card"`
 	PR   *InboxPR   `json:"pr"`
 	Seen bool       `json:"seen"`
+	// ReadAt is when a row of Read was dealt with; Back is whether it can be
+	// put back.
+	ReadAt float64 `json:"readAt"`
+	Back   bool    `json:"back"`
 }
 
 // InboxCard is a board's card an agent has finished.

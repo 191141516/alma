@@ -32,6 +32,7 @@ type ibxRig struct {
 	rev    float64
 	items  []api.InboxItem
 	all    []api.InboxItem // as they came, for an undo
+	past   []api.InboxItem // what was read
 	says   map[string]api.InboxDetail
 	calls  []string // "answer herdr:w1:p2 [{[2] }]"
 	refuse int      // the status the next write fails with
@@ -215,6 +216,7 @@ func (g *ibxRig) serve(w http.ResponseWriter, r *http.Request) {
 			}
 		case "/read":
 			if in.Unread {
+				g.past = slices.DeleteFunc(slices.Clone(g.past), func(it api.InboxItem) bool { return slices.Contains(in.Keys, it.Key) })
 				items = slices.DeleteFunc(items, func(it api.InboxItem) bool { return slices.Contains(in.Keys, it.Key) })
 				for _, it := range g.all {
 					if slices.Contains(in.Keys, it.Key) {
@@ -228,6 +230,11 @@ func (g *ibxRig) serve(w http.ResponseWriter, r *http.Request) {
 					}
 				}
 			} else {
+				for _, it := range items {
+					if slices.Contains(in.Keys, it.Key) {
+						g.past = append([]api.InboxItem{ibxWasRead(it, 0)}, g.past...)
+					}
+				}
 				items = slices.DeleteFunc(items, func(it api.InboxItem) bool { return slices.Contains(in.Keys, it.Key) })
 			}
 		case "/card":
@@ -239,13 +246,18 @@ func (g *ibxRig) serve(w http.ResponseWriter, r *http.Request) {
 }
 
 func (g *ibxRig) write(w http.ResponseWriter, err string) {
-	_ = json.NewEncoder(w).Encode(api.Inbox{Rev: g.rev, Items: g.items, Error: err})
+	_ = json.NewEncoder(w).Encode(api.Inbox{Rev: g.rev, Items: g.items, Read: g.past, Error: err})
 }
 
 // drop takes a row out as another device would.
 func (g *ibxRig) drop(key string) {
 	g.mu.Lock()
 	g.rev++
+	for _, it := range g.items {
+		if it.Key == key {
+			g.past = append([]api.InboxItem{ibxWasRead(it, 0)}, g.past...)
+		}
+	}
 	g.items = slices.DeleteFunc(slices.Clone(g.items), func(it api.InboxItem) bool { return it.Key == key })
 	rev := g.rev
 	g.mu.Unlock()

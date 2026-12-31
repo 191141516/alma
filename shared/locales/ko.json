@@ -8301,6 +8301,7 @@
         "review": "읽을 항목",
         "older": "이전",
         "later": "나중에",
+        "read": "읽음",
         "allRead": "모두 읽음으로 표시",
         "empty": "기다리는 항목이 없어요",
         "none": "축하해요, 할 일이 없어요",
@@ -8314,6 +8315,7 @@
         "openChat": "채팅 열기",
         "done": "완료",
         "keepUnread": "읽지 않음으로 유지",
+        "putBack": "Inbox로 되돌리기",
         "undo": {
             "read": "“{{title}}” 읽음",
             "readCount_one": "{{count}}개 읽음",

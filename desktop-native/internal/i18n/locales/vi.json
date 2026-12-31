@@ -8197,6 +8197,7 @@
         "review": "Cần đọc",
         "older": "Trước đó",
         "later": "Để sau",
+        "read": "Đã đọc",
         "allRead": "Đánh dấu đã đọc hết",
         "empty": "Không có gì đang chờ bạn",
         "none": "Chúc mừng, bạn đã xong hết",
@@ -8210,6 +8211,7 @@
         "openChat": "Mở cuộc trò chuyện",
         "done": "Xong",
         "keepUnread": "Giữ là chưa đọc",
+        "putBack": "Đưa lại vào hộp thư đến",
         "undo": {
             "read": "Đã đọc “{{title}}”",
             "readCount_one": "Đã đọc {{count}}",

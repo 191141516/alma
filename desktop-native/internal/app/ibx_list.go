@@ -49,7 +49,11 @@ func (a *App) ibxLines() (out []ibxLine) {
 		if len(items) == 0 {
 			continue
 		}
-		out = append(out, ibxLine{sec: sec, n: ibxNews(items)})
+		head := ibxLine{sec: sec}
+		if sec != ibxSecPast {
+			head.n = ibxNews(items)
+		}
+		out = append(out, head)
 		if s.folded(sec) && !s.folds.held(itoa(sec)) {
 			continue
 		}
@@ -82,6 +86,8 @@ func ibxSecName(sec int) string {
 		return i18n.T("inbox.review", "To read")
 	case ibxSecOlder:
 		return i18n.T("inbox.older", "Earlier")
+	case ibxSecPast:
+		return i18n.T("inbox.read", "Read")
 	}
 	return i18n.T("inbox.later", "Later")
 }
@@ -129,7 +135,7 @@ func (a *App) ibxList(c *ui.Context, p *theme.Palette) {
 	}
 	lines := s.lines
 	if len(lines) == 0 && !s.folds.moving() {
-		a.ibxNone(c, p)
+		a.ibxNone(c, p).Grow(1).MinHeight(0)
 		return
 	}
 	s.list.Key = func(i int) any {
@@ -140,6 +146,19 @@ func (a *App) ibxList(c *ui.Context, p *theme.Palette) {
 	}
 	s.list.Estimate = ibxRowH + ibxRowGap
 	ui.Column(c.Key("ibx-list")).Grow(1).MinHeight(0).Padding(6.5).Children(func() {
+		if len(lines) > 0 && lines[0].sec == ibxSecPast { // nothing waits: said over what was read, until that is unfolded
+			ui.Box(c.Key("ibx-over")).Absolute().Left(0).Top(ibxOver).Right(0).Bottom(ibxOver).Children(func() {
+				v := float32(0)
+				if s.folded(ibxSecPast) {
+					v = 1
+				}
+				none := ui.Column(c.Key("in")).Fill()
+				if v = fadeValue(none, ibxNoneKey{}, v, rowDuration); v == 0 {
+					return // nothing is left lying over the rows
+				}
+				none.Opacity(v).Children(func() { a.ibxNone(c, p).Grow(1) })
+			})
+		}
 		more := a.ibxFolds().slide()
 		list := ui.List(c, &s.list, len(lines)+more, func(i int) {
 			if i >= len(lines) {
@@ -163,8 +182,8 @@ func (a *App) ibxList(c *ui.Context, p *theme.Palette) {
 // ibxNone is the list with no rows: all of it was dealt with, which is good
 // news and is said as such. What to do when the inbox can't be read is on the
 // page beside it.
-func (a *App) ibxNone(c *ui.Context, p *theme.Palette) {
-	ui.Column(c.Key("ibx-none")).Grow(1).MinHeight(0).Padding(0, 13).AlignItems(ui.Center).Justify(ui.Center).Children(func() {
+func (a *App) ibxNone(c *ui.Context, p *theme.Palette) ui.Element {
+	return ui.Column(c.Key("ibx-none")).Padding(0, 13).AlignItems(ui.Center).Justify(ui.Center).Children(func() {
 		switch {
 		case a.ibx.data != nil:
 			ui.Text(c, i18n.T("inbox.none", "Congrats, you're all done")).FontSize(13).LineHeight(1.5).FontWeight(500).TextColor(p.Foreground).TextAlign(ui.Center)
@@ -266,6 +285,7 @@ const (
 	ibxRowH      = 52
 	ibxRowGap    = 1
 	ibxSecGap    = 12 // under a part's last row
+	ibxOver      = 34 // a lone part's head, which what is said over its rows leaves free
 	ibxRowRadius = 8
 	// ibxRowIn is from a row's edge to its words: X 16, where the first tab's
 	// word and the part's name start too.
@@ -279,13 +299,14 @@ const (
 type (
 	ibxRowFgKey struct{}
 	ibxChevKey  struct{}
+	ibxNoneKey  struct{}
 )
 
 // ibxRow is a row: its title over a line of what it is about, both on the
 // part's edge; when, over who it is from, at the end.
 func (a *App) ibxRow(c *ui.Context, p *theme.Palette, it *api.InboxItem, last bool) {
 	s := &a.ibx
-	active := s.sel == it.Key
+	active := s.sel == it.Key && !(s.elsewhere && it.Group == ibxPast)
 	gap := float32(ibxRowGap)
 	if last { // the air under a part shuts with it
 		gap += ibxSecGap
@@ -302,13 +323,13 @@ func (a *App) ibxRow(c *ui.Context, p *theme.Palette, it *api.InboxItem, last bo
 		row.Background(p.Foreground.Alpha(.03))
 	}
 	ink, weight := p.Foreground, 500
-	if it.Seen { // looked at already, and still to be done
+	if it.Seen || it.Group == ibxPast { // looked at already
 		ink, weight = p.Foreground.Alpha(.6), 400
 	}
 	fg := w3SideRow(c, row, active, ink)
 	row.Transition(colorFade(rowDuration))
 	fg = fadeColor(row, ibxRowFgKey{}, fg, rowDuration)
-	when := sbShortAgo(time.UnixMilli(int64(it.At)), time.UnixMilli(nowMs()))
+	when := ibxWhen(it)
 	if it.Later > 0 {
 		when = hdsLaterWhen(time.UnixMilli(int64(it.Later)), time.UnixMilli(nowMs()))
 	}
@@ -456,7 +477,7 @@ func (a *App) ibxCtxMenu(c *ui.Context, p *theme.Palette) {
 		return
 	}
 	m := s.ctxShown
-	it := a.ibxItem(m.key)
+	it := a.ibxAny(m.key)
 	if it == nil {
 		s.ctx = nil
 		return
@@ -505,6 +526,16 @@ func (a *App) ibxCtxMenu(c *ui.Context, p *theme.Palette) {
 					a.ibxKeep(row.Key)
 				}
 			}
+			if row.Group == ibxPast {
+				if row.Back {
+					hdsPopSep(c, p)
+					if item("put", luUndo2, i18n.T("inbox.putBack", "Put back in Inbox")) {
+						s.ctx = nil
+						a.ibxPutBack(row)
+					}
+				}
+				return
+			}
 			hdsPopSep(c, p)
 			if row.Later > 0 {
 				if item("back", luUndo2, i18n.T("herdr.later.backToList", "Back to the list")) {
@@ -516,6 +547,16 @@ func (a *App) ibxCtxMenu(c *ui.Context, p *theme.Palette) {
 			}
 		})
 	})
+}
+
+// ibxWhen is how long ago a row's chat said it, or for one that was read, when
+// it was.
+func ibxWhen(it *api.InboxItem) string {
+	at := it.At
+	if it.Group == ibxPast {
+		at = it.ReadAt
+	}
+	return sbShortAgo(time.UnixMilli(int64(at)), time.UnixMilli(nowMs()))
 }
 
 // ibxLaterItems are the times a row can be put off to.

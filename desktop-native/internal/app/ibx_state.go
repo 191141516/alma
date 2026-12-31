@@ -27,6 +27,7 @@ const (
 
 	ibxDecide = "decide"
 	ibxReview = "review"
+	ibxPast   = "read" // dealt with, kept a week to look back at
 
 	ibxSeenFor = time.Second        // open this long, a reply was read
 	ibxOldFor  = 7 * 24 * time.Hour // a reply this old waits under Earlier
@@ -40,6 +41,7 @@ const (
 	ibxSecReview
 	ibxSecOlder
 	ibxSecLater
+	ibxSecPast
 	ibxSecs
 )
 
@@ -232,7 +234,7 @@ func (a *App) ibxAdopt(c *api.Client) {
 	}()
 }
 
-// ibxItem is a row by its key.
+// ibxItem is a row by its key, of those that wait for the user.
 func (a *App) ibxItem(key string) *api.InboxItem {
 	if a.ibx.data == nil || key == "" {
 		return nil
@@ -245,9 +247,24 @@ func (a *App) ibxItem(key string) *api.InboxItem {
 	return nil
 }
 
+// ibxAny is a row by its key, one already read too.
+func (a *App) ibxAny(key string) *api.InboxItem {
+	if it := a.ibxItem(key); it != nil || a.ibx.data == nil {
+		return it
+	}
+	for i := range a.ibx.data.Read {
+		if it := &a.ibx.data.Read[i]; it.Key == key {
+			return it
+		}
+	}
+	return nil
+}
+
 // ibxSecOf is the part of the list a row is in.
 func ibxSecOf(it *api.InboxItem, now int64) int {
 	switch {
+	case it.Group == ibxPast:
+		return ibxSecPast
 	case it.Later > 0:
 		return ibxSecLater
 	case it.Group == ibxDecide:
@@ -272,15 +289,18 @@ func ibxLists(v *api.Inbox, gone map[string]int, now int64) (secs [ibxSecs][]*ap
 		s := ibxSecOf(it, now)
 		secs[s] = append(secs[s], it)
 	}
+	for i := range v.Read {
+		secs[ibxSecPast] = append(secs[ibxSecPast], &v.Read[i])
+	}
 	return secs
 }
 
-// ibxFolded: Earlier and Later start folded.
+// ibxFolded: Earlier, Later and Read start folded.
 func (s *ibxState) folded(sec int) bool {
 	if s.open[sec] != 0 {
 		return s.open[sec] < 0
 	}
-	return sec == ibxSecOlder || sec == ibxSecLater
+	return sec >= ibxSecOlder
 }
 
 // ibxRows are the rows on show, which the arrows walk.
@@ -289,6 +309,15 @@ func (a *App) ibxRows() (rows []*api.InboxItem) {
 		if !a.ibx.folded(sec) {
 			rows = append(rows, items...)
 		}
+	}
+	return rows
+}
+
+// ibxLive are the rows of those that still wait for the user: what the inbox
+// opens by itself.
+func ibxLive(rows []*api.InboxItem) []*api.InboxItem {
+	if i := slices.IndexFunc(rows, func(it *api.InboxItem) bool { return it.Group == ibxPast }); i >= 0 {
+		return rows[:i]
 	}
 	return rows
 }
@@ -325,7 +354,7 @@ func ibxStays(it *api.InboxItem) bool { return it.Card != nil || it.PR != nil }
 
 // ibxSettle follows the open row through a change of the list: it keeps its
 // place, and one that went stays open with a word about it, so nothing moves
-// under the user's eyes. With none open the first row is.
+// under the user's eyes. With none open the first that waits is.
 func (a *App) ibxSettle(rows []*api.InboxItem) {
 	s := &a.ibx
 	if it := a.ibxItem(s.want); it != nil && s.gone[s.want] == 0 {
@@ -338,12 +367,17 @@ func (a *App) ibxSettle(rows []*api.InboxItem) {
 		s.want = ""
 	}
 	if s.sel != "" {
-		if i := ibxIndex(rows, s.sel); i >= 0 {
-			s.cur, s.at, s.elsewhere = *rows[i], i, false
-			return
+		it := a.ibxItem(s.sel)
+		if it != nil && s.gone[s.sel] > 0 {
+			it = nil
+		} else if it == nil && s.cur.Group == ibxPast { // one read just now went, to where the list says
+			it = a.ibxAny(s.sel)
 		}
-		if it := a.ibxItem(s.sel); it != nil && s.gone[s.sel] == 0 {
-			s.cur, s.elsewhere = *it, false // in a folded part
+		if it != nil {
+			s.cur, s.elsewhere = *it, false
+			if i := ibxIndex(rows, s.sel); i >= 0 { // else in a folded part
+				s.at = i
+			}
 			return
 		}
 		if k := a.ibxAsk(); k != nil && a.ibxDraft(k).busy != 0 {
@@ -353,7 +387,7 @@ func (a *App) ibxSettle(rows []*api.InboxItem) {
 		s.at = min(s.at, len(rows))
 		return
 	}
-	if len(rows) > 0 {
+	if len(ibxLive(rows)) > 0 {
 		a.ibxShow(rows, 0, false)
 	}
 }
@@ -391,8 +425,11 @@ func (a *App) ibxClear() {
 // ibxPick opens a row the user chose, leaving the one before it.
 func (a *App) ibxPick(key string) {
 	if key == a.ibx.sel {
-		a.ibx.picked = true
-		return
+		if !a.ibx.elsewhere {
+			a.ibx.picked = true
+			return
+		}
+		a.ibxClear() // it went, and is opened where it went to
 	}
 	a.ibxLeft(true)
 	rows := a.ibxRows()
@@ -404,10 +441,10 @@ func (a *App) ibxMove(n int) {
 	s := &a.ibx
 	rows := a.ibxRows()
 	to := s.at + n
-	if s.elsewhere && n > 0 {
+	if (s.elsewhere || s.sel == "") && n > 0 {
 		to-- // the row below is in its place already
 	}
-	if to < 0 || to >= len(rows) || rows[to].Key == s.sel {
+	if to < 0 || to >= len(rows) || rows[to].Key == s.sel && !s.elsewhere {
 		return
 	}
 	key := rows[to].Key
@@ -418,11 +455,11 @@ func (a *App) ibxMove(n int) {
 }
 
 // ibxAdvance opens the row now in the place of the one dealt with, else the
-// last.
+// last that waits.
 func (a *App) ibxAdvance() {
 	at := a.ibx.at
 	a.ibxClear()
-	if rows := a.ibxRows(); len(rows) > 0 {
+	if rows := ibxLive(a.ibxRows()); len(rows) > 0 {
 		a.ibxShow(rows, min(at, len(rows)-1), false)
 	}
 }
@@ -501,7 +538,7 @@ func (a *App) ibxPaneSeen(it *api.InboxItem) {
 // place to the next.
 func (a *App) ibxEnter() {
 	s := &a.ibx
-	if s.elsewhere || s.sel != "" && a.ibxItem(s.sel) == nil {
+	if s.elsewhere || s.sel != "" && a.ibxItem(s.sel) == nil && (s.cur.Group != ibxPast || a.ibxAny(s.sel) == nil) {
 		a.ibxAdvance()
 	}
 	s.picked, s.shownAt = false, time.Now()
@@ -699,6 +736,18 @@ func (a *App) ibxUnread(keys []string) {
 		a.ibxKeepUnread(k)
 	}
 	a.ibxAct(nil, func(ctx context.Context, c *api.Client) (*api.Inbox, error) { return c.InboxRead(ctx, keys, true, 0) })
+}
+
+// ibxPutBack makes a row that was read wait for the user again, and has it
+// open there. It is not read once more by leaving it.
+func (a *App) ibxPutBack(it api.InboxItem) {
+	if it.Group != ibxPast || !it.Back {
+		return
+	}
+	if it.Key == a.ibx.sel {
+		a.ibx.want = it.Key
+	}
+	a.ibxUnread([]string{it.Key})
 }
 
 // ibxLater puts a row off until at.

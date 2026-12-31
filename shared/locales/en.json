@@ -8349,6 +8349,7 @@
         "review": "To read",
         "older": "Earlier",
         "later": "Later",
+        "read": "Read",
         "allRead": "Mark all read",
         "empty": "Nothing waits for you",
         "none": "Congrats, you're all done",
@@ -8362,6 +8363,7 @@
         "openChat": "Open chat",
         "done": "Done",
         "keepUnread": "Keep unread",
+        "putBack": "Put back in Inbox",
         "undo": {
             "read": "“{{title}}” read",
             "readCount_one": "{{count}} read",

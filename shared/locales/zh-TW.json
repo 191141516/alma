@@ -8241,6 +8241,7 @@
         "review": "等你看",
         "older": "更早",
         "later": "稍後",
+        "read": "已讀",
         "allRead": "全部已讀",
         "empty": "沒有等你處理的事",
         "none": "恭喜，沒有待辦了",
@@ -8254,6 +8255,7 @@
         "openChat": "開啟對話",
         "done": "完成",
         "keepUnread": "留作未讀",
+        "putBack": "放回收件匣",
         "undo": {
             "read": "「{{title}}」已讀",
             "readCount_one": "{{count}} 則已讀",

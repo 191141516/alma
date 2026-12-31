@@ -8299,6 +8299,7 @@
         "review": "未読",
         "older": "以前",
         "later": "後で",
+        "read": "既読",
         "allRead": "すべて既読にする",
         "empty": "対応待ちのものはありません",
         "none": "すべて片付きました",
@@ -8312,6 +8313,7 @@
         "openChat": "チャットを開く",
         "done": "完了",
         "keepUnread": "未読のままにする",
+        "putBack": "受信箱に戻す",
         "undo": {
             "read": "「{{title}}」を既読にしました",
             "readCount_one": "{{count}} 件を既読にしました",
