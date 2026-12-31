@@ -6925,7 +6925,16 @@
             "disconnected": "已中斷連線",
             "connect": "連線",
             "fullScreen": "全螢幕",
-            "exitFullScreen": "退出全螢幕"
+            "exitFullScreen": "退出全螢幕",
+            "filesCount": "{{count}} 個檔案",
+            "filesUpdate": "請先更新那台電腦上的 Alma，再拷貝檔案。",
+            "filesReady": "{{name}} 已可在那台電腦上貼上。",
+            "filesHere": "{{name}} 已可在這台電腦上貼上。",
+            "filesFolders": "資料夾不能在電腦之間拷貝，請先壓縮。",
+            "filesFailed": "檔案沒有拷貝成功，請檢查連線後重試。",
+            "filesSending": "正在傳送 {{name}} · {{percent}}",
+            "filesGetting": "正在取回 {{name}} · {{percent}}",
+            "filesOffer": "取回 {{name}}（{{size}}）"
         },
         "simulator": {
             "title": "模擬器",

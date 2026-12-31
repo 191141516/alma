@@ -6932,7 +6932,16 @@
             "disconnected": "Đã ngắt kết nối",
             "connect": "Kết nối",
             "fullScreen": "Toàn màn hình",
-            "exitFullScreen": "Thoát toàn màn hình"
+            "exitFullScreen": "Thoát toàn màn hình",
+            "filesCount": "{{count}} tệp",
+            "filesUpdate": "Hãy cập nhật Alma trên máy tính đó để sao chép tệp.",
+            "filesReady": "{{name}} đã sẵn sàng để dán trên máy tính đó.",
+            "filesHere": "{{name}} đã sẵn sàng để dán trên máy tính này.",
+            "filesFolders": "Không thể sao chép thư mục giữa các máy tính. Hãy nén lại trước.",
+            "filesFailed": "Không thể sao chép tệp. Hãy kiểm tra kết nối rồi thử lại.",
+            "filesSending": "Đang gửi {{name}} · {{percent}}",
+            "filesGetting": "Đang lấy {{name}} · {{percent}}",
+            "filesOffer": "Lấy {{name}} ({{size}})"
         },
         "simulator": {
             "title": "Trình mô phỏng",

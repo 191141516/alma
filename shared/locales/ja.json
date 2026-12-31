@@ -6971,7 +6971,16 @@
             "disconnected": "切断しました",
             "connect": "接続",
             "fullScreen": "フルスクリーン",
-            "exitFullScreen": "フルスクリーンを終了"
+            "exitFullScreen": "フルスクリーンを終了",
+            "filesCount": "{{count}} 個のファイル",
+            "filesUpdate": "ファイルをコピーするには、相手のコンピュータの Alma を更新してください。",
+            "filesReady": "{{name}} を相手のコンピュータで貼り付けられます。",
+            "filesHere": "{{name}} をこのコンピュータで貼り付けられます。",
+            "filesFolders": "フォルダはコンピュータ間でコピーできません。先に圧縮してください。",
+            "filesFailed": "ファイルをコピーできませんでした。接続を確認してもう一度お試しください。",
+            "filesSending": "{{name}} を送信中 · {{percent}}",
+            "filesGetting": "{{name}} を取得中 · {{percent}}",
+            "filesOffer": "{{name}} を取得（{{size}}）"
         },
         "simulator": {
             "title": "シミュレータ",

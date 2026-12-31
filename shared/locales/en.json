@@ -7009,7 +7009,16 @@
             "disconnected": "Disconnected",
             "connect": "Connect",
             "fullScreen": "Full Screen",
-            "exitFullScreen": "Exit Full Screen"
+            "exitFullScreen": "Exit Full Screen",
+            "filesCount": "{{count}} files",
+            "filesUpdate": "Update Alma on that computer to copy files.",
+            "filesReady": "Ready to paste there: {{name}}",
+            "filesHere": "Ready to paste here: {{name}}",
+            "filesFolders": "Folders can't be copied between computers. Zip them first.",
+            "filesFailed": "The files couldn't be copied. Check the connection and try again.",
+            "filesSending": "Sending {{name}} · {{percent}}",
+            "filesGetting": "Getting {{name}} · {{percent}}",
+            "filesOffer": "Get {{name}} ({{size}})"
         },
         "simulator": {
             "title": "Simulator",

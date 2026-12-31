@@ -6963,7 +6963,16 @@
       "disconnected": "Bağlantı kesildi",
       "connect": "Bağlan",
       "fullScreen": "Tam Ekran",
-      "exitFullScreen": "Tam Ekrandan Çık"
+      "exitFullScreen": "Tam Ekrandan Çık",
+      "filesCount": "{{count}} dosya",
+      "filesUpdate": "Dosya kopyalamak için o bilgisayardaki Alma'yı güncelleyin.",
+      "filesReady": "{{name}} o bilgisayarda yapıştırılmaya hazır.",
+      "filesHere": "{{name}} bu bilgisayarda yapıştırılmaya hazır.",
+      "filesFolders": "Klasörler bilgisayarlar arasında kopyalanamaz. Önce sıkıştırın.",
+      "filesFailed": "Dosyalar kopyalanamadı. Bağlantıyı denetleyip yeniden deneyin.",
+      "filesSending": "{{name}} gönderiliyor · {{percent}}",
+      "filesGetting": "{{name}} alınıyor · {{percent}}",
+      "filesOffer": "{{name}} dosyasını al ({{size}})"
     },
     "simulator": {
       "title": "Simülatör",
