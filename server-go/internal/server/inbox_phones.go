@@ -92,6 +92,10 @@ func inboxStands(items []inbox.Item) map[string]map[string]int64 {
 			put(it.Key, "", it.At)
 		}
 		for _, a := range it.Asks {
+			if _, ok := proseReply(a.ID); ok {
+				put(a.Ref, "", a.At) // the reply it was told of
+				continue
+			}
 			put(a.Ref, a.ID, a.At)
 		}
 	}

@@ -39,6 +39,7 @@ type inboxRig struct {
 
 	mu     sync.Mutex
 	screen string
+	down   string // why nothing can be sent
 	calls  []string
 }
 
@@ -100,6 +101,13 @@ func newInboxRig(t *testing.T) *inboxRig {
 	})
 	g.reg.Handle("POST", "/api/threads/:id/send", "", true, func(w http.ResponseWriter, r *http.Request, body []byte, _ bool) error {
 		call(r, body)
+		g.mu.Lock()
+		down := g.down
+		g.mu.Unlock()
+		if down != "" {
+			httpx.JSON(w, r, 500, leadAskObj(t, `{"error":"`+down+`"}`))
+			return nil
+		}
 		return ok(w, r, jsonx.NewObject())
 	})
 	g.reg.Handle("POST", "/api/herdr/rpc", "", true, func(w http.ResponseWriter, r *http.Request, body []byte, _ bool) error {

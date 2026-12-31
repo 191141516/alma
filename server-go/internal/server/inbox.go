@@ -116,18 +116,31 @@ type inboxHub struct {
 	squads   func() []legion.Waiting
 	folderPR func(ctx context.Context, pane, cwd string) (pr *inbox.PR, pending, ok bool)
 	carded   map[string]bool // the cards in the list as it last was
-	wake     *time.Timer
-	wakeAt   int64
+	// prose is the replies being read for what they ask, or to be read again;
+	// answered the asks of those already answered here. writeProse is the tool
+	// model, proseOn whether it may read replies and said a terminal's last
+	// exchange; tests put others.
+	prose      map[string]*inboxProse // by the chat's key
+	proseSlots chan struct{}
+	answered   map[string]bool
+	writeProse func(ctx context.Context, prompt string) (text string, hasModel bool, err error)
+	proseOn    func() bool
+	said       func(ctx context.Context, pane string) (you, says string, err error)
+	wake       *time.Timer
+	wakeAt     int64
 
 	closing atomic.Bool
 }
 
 func (s *Server) newInbox() *inboxHub {
 	b := &inboxHub{s: s, h: &leadHost{s: s}, store: &inbox.Store{DB: s.DB}, screens: map[string]*inboxScreen{}, ended: map[string]int64{},
-		panes: map[string]*herdr.InboxPane{}, missed: map[string]int64{}, was: map[string]string{}, prs: map[string]*inboxPR{}}
+		panes: map[string]*herdr.InboxPane{}, missed: map[string]int64{}, was: map[string]string{}, prs: map[string]*inboxPR{},
+		prose: map[string]*inboxProse{}, proseSlots: make(chan struct{}, proseAtOnce), answered: map[string]bool{}}
 	b.computers = func() ([]herdr.Computer, bool) { return s.herdrSvc.Computers() }
 	b.lookedAt = func(pane string, at int64) bool { return s.herdrSvc.LookedAt(pane, at) }
 	b.cards, b.squads, b.folderPR = b.waitingCards, b.legionAsks, b.prOfFolder
+	b.writeProse, b.said = s.writeProse(), b.h.herdrExchange
+	b.proseOn = func() bool { return storedSettingOn(context.Background(), s.DB(), herdr.RepliesOn) }
 	b.poke = later(inboxLookWait, func() {
 		ctx, cancel := context.WithTimeout(context.Background(), inboxLookTime)
 		defer cancel()
@@ -701,6 +714,10 @@ func (b *inboxHub) collect(ctx context.Context) (items []inbox.Item, wake int64,
 	if err != nil {
 		return nil, 0, err
 	}
+	proses, err := b.store.Proses(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
 	now := time.Now().UnixMilli()
 	soon := func(at int64) {
 		if at > now && (wake == 0 || at < wake) {
@@ -993,6 +1010,7 @@ func (b *inboxHub) collect(ctx context.Context) (items []inbox.Item, wake int64,
 		}
 	}
 
+	var replies []inboxReply // not read for a question yet
 	for key, e := range events {
 		m := marks[key]
 		at, preview := e.Unread()
@@ -1020,6 +1038,16 @@ func (b *inboxHub) collect(ctx context.Context) (items []inbox.Item, wake int64,
 			continue
 		}
 		if it := row(key); it != nil && it.Group == "" {
+			// It ends with a question, unless the agent went on since.
+			if at == e.At && e.State != "failed" {
+				r := inboxReply{key, at}
+				if x, read := proses[key]; !read || x.At != at {
+					replies = append(replies, r)
+				} else if ask := askOfProse(r, x.Questions); ask != nil {
+					add(key, inbox.Ask{ID: ask.ID, Kind: "question", At: at, View: ask.JSON()}, "question", askLine(ask))
+					continue
+				}
+			}
 			it.Group, it.Kind, it.At, it.Preview = inbox.Review, "reply", at, preview
 			if e.State == "failed" {
 				it.Kind = "failed"
@@ -1104,6 +1132,8 @@ func (b *inboxHub) collect(ctx context.Context) (items []inbox.Item, wake int64,
 			seen[o.key] = seen[o.key] && looked
 		}
 	}
+
+	soon(b.readReplies(replies, now))
 
 	b.carded = carded
 	for _, k := range order {

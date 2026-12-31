@@ -36,7 +36,7 @@ Right-click a thread for options:
 
 With several chats and agents at work, the first tab of the sidebar, **Inbox**, gathers what waits for you. It covers your Alma chats, your bots and your [herdr agents](/features/herdr), with one row for each conversation:
 
-- **Needs you**: questions, tools that ask for permission, and agents stopped at a choice. A row leaves once you answer, or choose **Don't answer**. The number on the tab counts these.
+- **Needs you**: questions, tools that ask for permission, and agents stopped at a choice. A reply that ends by asking you something counts too, when a tool model is set. A row leaves once you answer, or choose **Don't answer**. The number on the tab counts these.
 - **To read**: replies that finished while you were elsewhere. A row leaves once you have read it.
 
 The conversation opens on the right, where you can read and answer it without leaving the inbox. **Open chat** takes you to it. Chats with muted notifications are in the inbox too; they just don't alert you.

@@ -178,6 +178,9 @@ func (b *inboxHub) answer(ctx context.Context, o *jsonx.Object) error {
 	if mine, err := b.answerWork(ctx, id, o.Val("answers")); mine {
 		return err
 	}
+	if mine, err := b.answerProse(ctx, id, o.Val("answers")); mine {
+		return err
+	}
 	a, err := b.kept(ctx, id)
 	if err != nil {
 		return err
@@ -228,19 +231,27 @@ func (b *inboxHub) answerLate(ctx context.Context, a *inbox.Asked, ask *lead.Ask
 	if a.Kind != "question" || slices.ContainsFunc(ask.Questions, func(q lead.AskQuestion) bool { return q.Secret }) {
 		return inboxErr(http.StatusConflict, "it no longer waits for this answer")
 	}
-	text := lateAnswer(ask, answers)
-	if !b.sendToRoom(ctx, a.ThreadID, text) {
-		if status, out := b.h.SendAlma(ctx, a.ThreadID, text, "", "", ""); status/100 != 2 {
-			msg := "the message could not be sent"
-			if o, ok := jsonx.AsObject(out); ok {
-				if s, ok := o.Val("error").(string); ok && s != "" {
-					msg = s
-				}
-			}
-			return inboxErr(http.StatusBadGateway, msg)
-		}
+	if err := b.sayToAlma(ctx, a.ThreadID, lateAnswer(ask, answers)); err != nil {
+		return err
 	}
 	return b.store.DropAsked(ctx, a.ID)
+}
+
+// sayToAlma is a message of the user's in an Alma chat.
+func (b *inboxHub) sayToAlma(ctx context.Context, threadID, text string) error {
+	if b.sendToRoom(ctx, threadID, text) {
+		return nil
+	}
+	if status, out := b.h.SendAlma(ctx, threadID, text, "", "", ""); status/100 != 2 {
+		msg := "the message could not be sent"
+		if o, ok := jsonx.AsObject(out); ok {
+			if s, ok := o.Val("error").(string); ok && s != "" {
+				msg = s
+			}
+		}
+		return inboxErr(http.StatusBadGateway, msg)
+	}
+	return nil
 }
 
 // lateAnswer is each question with its answer under it.
@@ -287,6 +298,9 @@ func (b *inboxHub) dismiss(ctx context.Context, o *jsonx.Object) error {
 		return inboxErr(http.StatusBadRequest, "ask is required")
 	}
 	if mine, err := b.dismissWork(ctx, id); mine {
+		return err
+	}
+	if mine, err := b.dismissProse(ctx, id); mine {
 		return err
 	}
 	a, err := b.kept(ctx, id)
@@ -510,14 +524,14 @@ func (b *inboxHub) detail(ctx context.Context, key, ref string) (*jsonx.Object, 
 			return nil, inboxErr(http.StatusNotFound, "no such card")
 		}
 		you, says = cards[i].Body, cards[i].Reply
-	} else if p.Kind == "alma" {
-		you, says = lastExchange(b.h.AlmaMessages(ctx, p.ThreadID, inboxDetailMessages))
 	} else {
-		if you, says, err = b.h.herdrExchange(ctx, p.Pane); err != nil {
+		if you, says, err = b.exchange(ctx, p); err != nil {
 			return nil, inboxErr(http.StatusBadGateway, "could not read the chat: "+err.Error())
 		}
-		// Its screen may ask the next question by now, with nothing to tell so.
-		b.poke()
+		if p.Kind == "herdr" {
+			// Its screen may ask the next question by now, with nothing to tell so.
+			b.poke()
+		}
 	}
 	o := jsonx.NewObject()
 	o.Set("key", key)

@@ -22,7 +22,7 @@ did; it never decides on its own what belongs in it.
 
 | Group | `kind` | What |
 |---|---|---|
-| `decide` | `question` | A question an Alma chat, a bot or a coding agent asked with choices |
+| `decide` | `question` | A question an Alma chat, a bot or a coding agent asked with choices, or at the end of its reply in its own words |
 | | `approval` | A tool that waits to be allowed |
 | | `screen` | An agent in herdr that is blocked on a choice in its terminal |
 | | `expired` | A question whose turn is over. The answer goes to that chat as a new message. An approval that ran out can only be looked at |
@@ -50,13 +50,28 @@ These rows don't come and go with every small thing. One that is in the list
 stays while its checks run once more, while it can't be read, and while its
 computer is away; and for two minutes after its agent went back to work, since
 a task it left running wakes an agent many times an hour.
-Those of an agent on another computer are asked for there, with that
-computer's `gh`: a folder of the same name here is another one.
 
-These rows don't come and go with every small thing. One that is in the list
-stays while its checks run once more, while it can't be read, and while its
-computer is away; and for two minutes after its agent went back to work, since
-a task it left running wakes an agent many times an hour.
+### A question in a reply's own words
+
+An agent often ends its turn with "A or B? I'd take A" and waits, with no tool
+in between. Such a reply is a decision, so its row is in `decide`, with the
+question in a line and the answers it leaves open (`inbox_prose.go`):
+
+- Only an unread reply that ends the turn is looked at, once: a quick look for
+  a question near its end first, and only one that has any goes to the tool
+  model (at most 3 at a time). What it found is kept in `attention_prose`, so
+  neither a restart nor the next look asks again.
+- The model says whether the agent really can't go on without the user. A
+  polite offer ("Want me to also…?") is not a decision. Until it has answered,
+  without a tool model, and with Settings → Chat → **Auto suggestions** off,
+  the reply is something to read, as before.
+- One that couldn't be read is tried again after 1, 5 and 30 minutes, then left.
+- The ask's id is `prose:<key>@<when the reply came>`. The answer goes to the
+  chat as the user's message, only the answer itself when there is one
+  question; `dismiss` marks the reply read. Once the chat went on the answer
+  is a 409.
+- For the phones it is the same reply: the push that told of it stays, and no
+  second one is sent.
 
 Not in it: what is still running, a lead's threads and a swarm's members that
 finish (their lead tells the user), chats answered in Telegram or Discord, and
@@ -151,10 +166,11 @@ for the inbox (`GET /api/inbox` answers 404, or no JSON).
 
 ## Storage
 
-Four tables in Alma's database (`store.go`): `attention_events` (what
+Five tables in Alma's database (`store.go`): `attention_events` (what
 finished, by chat), `attention_marks` (read, kept as unread, turned down),
 `attention_asks` (questions and approvals as they were asked, so one is still
-there after a restart) and `attention_meta`.
+there after a restart), `attention_prose` (what a reply asks in its own words)
+and `attention_meta`.
 
 ## Desktop and Web
 

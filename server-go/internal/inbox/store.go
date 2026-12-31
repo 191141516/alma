@@ -64,7 +64,7 @@ type Asked struct {
 	Expired                     bool
 }
 
-// Store keeps the three.
+// Store keeps the four.
 type Store struct {
 	DB func() *sql.DB
 
@@ -103,6 +103,11 @@ var tables = []string{
 		request TEXT NOT NULL,
 		at INTEGER NOT NULL,
 		expired INTEGER NOT NULL DEFAULT 0
+	)`,
+	`CREATE TABLE IF NOT EXISTS attention_prose (
+		key TEXT PRIMARY KEY,
+		at INTEGER NOT NULL,
+		questions TEXT NOT NULL DEFAULT ''
 	)`,
 	`CREATE TABLE IF NOT EXISTS attention_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
 }
@@ -314,9 +319,45 @@ func (s *Store) DropExpired(ctx context.Context, threadID string) error {
 	return s.exec(ctx, `DELETE FROM attention_asks WHERE thread_id = ? AND expired = 1`, threadID)
 }
 
+// Prose is what the reply that came At asks in its own words, as the inbox
+// wrote it down; "" for one that was read and asks nothing.
+type Prose struct {
+	At        int64
+	Questions string
+}
+
+// Proses is each chat's last reply that was read for a question, by its key.
+func (s *Store) Proses(ctx context.Context) (map[string]Prose, error) {
+	db, err := s.db(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := db.QueryContext(ctx, `SELECT key, at, questions FROM attention_prose`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]Prose{}
+	for rows.Next() {
+		var k string
+		var p Prose
+		if err := rows.Scan(&k, &p.At, &p.Questions); err != nil {
+			return nil, err
+		}
+		out[k] = p
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) SetProse(ctx context.Context, key string, at int64, questions string) error {
+	return s.exec(ctx, `INSERT INTO attention_prose (key, at, questions) VALUES (?, ?, ?)
+		ON CONFLICT(key) DO UPDATE SET at = excluded.at, questions = excluded.questions`, key, at, questions)
+}
+
 // Forget drops all that is kept of a chat that is gone.
 func (s *Store) Forget(ctx context.Context, key, threadID string) error {
-	for _, q := range []string{`DELETE FROM attention_events WHERE key = ?`, `DELETE FROM attention_marks WHERE key = ?`} {
+	for _, q := range []string{`DELETE FROM attention_events WHERE key = ?`, `DELETE FROM attention_marks WHERE key = ?`,
+		`DELETE FROM attention_prose WHERE key = ?`} {
 		if err := s.exec(ctx, q, key); err != nil {
 			return err
 		}
