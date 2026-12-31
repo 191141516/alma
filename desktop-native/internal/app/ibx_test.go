@@ -726,6 +726,43 @@ func TestInboxPageIsNeverBlank(t *testing.T) {
 	}
 }
 
+func TestInboxListIsNeverBlank(t *testing.T) {
+	g := newIbxRig(t)
+	g.mu.Lock()
+	g.items = []api.InboxItem{}
+	g.rev++
+	g.mu.Unlock()
+	g.a.ibxFetch()
+	g.until("no rows", func() bool { return len(g.a.ibx.data.Items) == 0 })
+	g.a.navigate(ibxRoute)
+	g.settle()
+	side := g.tt.FindAll("Inbox is empty")
+	if len(side) == 0 || side[0].X+side[0].W > g.a.sb.width {
+		t.Errorf("the sidebar does not say that it is empty; texts %q", g.tt.Texts())
+	}
+	if page := g.tt.FindAll("Nothing waits for you"); len(page) == 0 || page[0].X < g.a.sb.width {
+		t.Errorf("the page does not say that nothing waits; texts %q", g.tt.Texts())
+	}
+
+	g.a.ibx.data, g.a.ibx.err, g.a.ibx.getting = nil, "The server did not answer.", false
+	g.a.redrawAll()
+	g.settle()
+	if !g.tt.HasText("Couldn't load") {
+		t.Errorf("the sidebar is blank when the inbox can't be read; texts %q", g.tt.Texts())
+	}
+
+	g.mu.Lock()
+	g.items, g.says = ibxPlain()
+	g.rev++
+	g.mu.Unlock()
+	g.a.ibxFetch()
+	g.until("the plain rows", func() bool { return g.a.ibx.data != nil && len(g.a.ibx.data.Items) == 2 })
+	g.settle()
+	if g.tt.HasText("Inbox is empty") || !g.tt.HasText("每日总结") {
+		t.Errorf("rows came and the list still says it is empty; texts %q", g.tt.Texts())
+	}
+}
+
 func TestInboxShots(t *testing.T) {
 	for _, lang := range []string{"en", "zh"} {
 		for _, dark := range []bool{false, true} {

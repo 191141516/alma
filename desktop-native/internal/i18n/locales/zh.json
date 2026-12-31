@@ -8315,6 +8315,7 @@
         "later": "稍后",
         "allRead": "全部已读",
         "empty": "没有等你处理的事",
+        "none": "收件箱是空的",
         "about": {
             "approval": "请求你的许可",
             "question": "有问题要问你",

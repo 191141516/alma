@@ -8231,6 +8231,7 @@
         "later": "稍後",
         "allRead": "全部已讀",
         "empty": "沒有等你處理的事",
+        "none": "收件匣是空的",
         "about": {
             "approval": "請求你的許可",
             "question": "有問題要問你",

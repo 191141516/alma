@@ -128,6 +128,10 @@ func (a *App) ibxList(c *ui.Context, p *theme.Palette) {
 		})
 	}
 	lines := s.lines
+	if len(lines) == 0 && !s.folds.moving() {
+		a.ibxNone(c, p)
+		return
+	}
 	s.list.Key = func(i int) any {
 		if i >= len(lines) {
 			return nil
@@ -153,6 +157,23 @@ func (a *App) ibxList(c *ui.Context, p *theme.Palette) {
 		}).Grow(1).TrackScroll(&s.scroll).ScrollbarStart()
 		sbBarGutter(list, 6.5)
 		sbScrollFades(c, p, &s.scroll, sbSimpleFadeH, 1, sbSimpleFadeDur)
+	})
+}
+
+// ibxNone is the list with no rows, said quietly: the page beside it has the
+// loud words, and what to do when the inbox can't be read.
+func (a *App) ibxNone(c *ui.Context, p *theme.Palette) {
+	says := ""
+	switch {
+	case a.ibx.data != nil:
+		says = i18n.T("inbox.none", "Inbox is empty")
+	case a.ibx.err != "" && !a.ibx.getting:
+		says = i18n.T("personal.today.loadFailed", "Couldn't load")
+	}
+	ui.Column(c.Key("ibx-none")).Grow(1).MinHeight(0).Padding(0, 13).AlignItems(ui.Center).Justify(ui.Center).Children(func() {
+		if says != "" {
+			ui.Text(c, says).FontSize(13).LineHeight(1.5).TextColor(p.MutedForeground).TextAlign(ui.Center)
+		}
 	})
 }
 
