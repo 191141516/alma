@@ -2143,6 +2143,7 @@
             "appQrAndroid": "掃描 QR Code 下載 Android 版 Alma",
             "showPairingCode": "顯示配對 QR Code",
             "pairingLink": "配對連結",
+            "pairingLinkOff": "打開「在手機上使用 Alma」後，這裡會給出連結，另一台電腦用它連線這台電腦。",
             "probe": {
                 "check": "檢查連線",
                 "checking": "檢查中…",

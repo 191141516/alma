@@ -2151,6 +2151,7 @@
             "appQrAndroid": "스캔해서 Android용 Alma 다운로드",
             "showPairingCode": "페어링 코드 표시",
             "pairingLink": "페어링 링크",
+            "pairingLinkOff": "‘휴대폰에서 Alma 사용’을 켜면 다른 컴퓨터를 이 컴퓨터에 연결하는 링크를 받을 수 있어요.",
             "probe": {
                 "check": "연결 확인",
                 "checking": "확인하는 중…",

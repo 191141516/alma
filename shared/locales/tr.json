@@ -2139,6 +2139,7 @@
       "appQrAndroid": "Android için Alma'yı indirmek üzere tarayın",
       "showPairingCode": "Eşleştirme kodunu göster",
       "pairingLink": "Eşleştirme bağlantısı",
+      "pairingLinkOff": "Başka bir bilgisayarı buna bağlayan bağlantıyı almak için “Alma'yı telefonunuzdan kullanın” seçeneğini açın.",
       "probe": {
         "check": "Bağlantıyı denetle",
         "checking": "Denetleniyor…",

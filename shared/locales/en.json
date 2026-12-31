@@ -2151,6 +2151,7 @@
             "appQrAndroid": "Scan to download Alma for Android",
             "showPairingCode": "Show the pairing code",
             "pairingLink": "Pairing link",
+            "pairingLinkOff": "Turn on Use Alma from your phone to get the link that connects another computer to this one.",
             "probe": {
                 "check": "Check connection",
                 "checking": "Checking…",

@@ -2138,6 +2138,7 @@
             "appQrAndroid": "Quét để tải Alma cho Android",
             "showPairingCode": "Hiện mã ghép đôi",
             "pairingLink": "Liên kết ghép đôi",
+            "pairingLinkOff": "Bật “Dùng Alma từ điện thoại” để lấy liên kết kết nối máy khác với máy này.",
             "probe": {
                 "check": "Kiểm tra kết nối",
                 "checking": "Đang kiểm tra…",

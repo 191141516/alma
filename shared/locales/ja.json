@@ -2129,6 +2129,7 @@
             "appQrAndroid": "スキャンして Android 版 Alma をダウンロード",
             "showPairingCode": "ペアリングコードを表示",
             "pairingLink": "ペアリングリンク",
+            "pairingLinkOff": "「スマホで Alma を使う」をオンにすると、別のコンピュータからこのコンピュータに接続するためのリンクが表示されます。",
             "probe": {
                 "check": "接続をチェック",
                 "checking": "チェック中…",
