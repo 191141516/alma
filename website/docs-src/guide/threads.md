@@ -48,8 +48,10 @@ The conversation opens on the right, where you can read and answer it without le
 | `Enter` | Send it, and go to the next |
 | `E` | Done |
 | `H` | Later |
-| `U` | Keep unread |
+| `U` | Keep unread, or put a read one back |
 | `Cmd/Ctrl + Z` | Undo |
+
+What you have read or answered stays at the end of the list for 7 days, folded under **Read**. Open one to read it again. **Put back in Inbox** returns a reply to **To read**.
 
 A question waits for a day. After that its turn is over, and your answer goes to the chat as a new message.
 

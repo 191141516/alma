@@ -118,7 +118,7 @@ another that lists it.
 ```ts
 type Item = {
   key: string;
-  group: 'decide' | 'review';
+  group: 'decide' | 'review' | 'read';
   source: 'alma' | 'bot' | 'herdr' | 'board';
   kind: 'question' | 'approval' | 'screen' | 'expired' | 'legion' | 'run' | 'reply' | 'failed' | 'card' | 'pr';
   title: string; project: string; agent: string;
@@ -127,6 +127,8 @@ type Item = {
   later?: number;                  // put off until then
   lead?: true;                     // it leads threads
   seen?: true;                     // looked at, nothing new since
+  readAt?: number;                 // 'read': when it left
+  back?: true;                     // 'read': it can be put back
   card?: { id: string; boardId: string; board: string; title: string };
   pr?: { number: number; url: string; title: string; need: 'fail' | 'conflict' | 'changes' | 'review' | 'merge' };
   asks: Ask[];
@@ -142,8 +144,14 @@ type Ask = {
   readOnly?: true;                 // can't be answered from here
   ask: LeadAsk | null;             // as in lead.md; null for a screen that could not be read
 };
-type Inbox = { rev: number; decide: number; review: number; later: number; items: Item[]; core?: string; adopt?: true };
+type Inbox = { rev: number; decide: number; review: number; later: number; items: Item[]; read: Item[]; core?: string; adopt?: true };
 ```
+
+`read` is what was here in the last 7 days and is no more: one row for each
+conversation, the last to leave first, 100 at most, counted nowhere. It has no
+`asks`, and a chat that is in `items` again is not in it, nor is one that was
+deleted or that a lead leads now. What was answered can be read again but not
+put back, so it has no `back`.
 
 | Request | Body | |
 |---|---|---|
@@ -152,7 +160,7 @@ type Inbox = { rev: number; decide: number; review: number; later: number; items
 | `POST /api/inbox/answer` | `{ref, ask, answers}` | One `{selected, text}` for each question, `selected` counting from 1 |
 | `POST /api/inbox/dismiss` | `{ref, ask}` | Won't answer. A question is declined, and its turn goes on; a choice on a screen stays there, out of the inbox. An approval is allowed or denied, so it has none |
 | `POST /api/inbox/later` | `{keys, until}` | Puts chats off, `null` brings them back. The same Later as in the chats' own lists. A new ask brings one back early |
-| `POST /api/inbox/read` | `{keys, unread?, seen?, at?}` | Read, or kept as unread. An Alma chat's `readAt` moves with it. With `seen` it was only looked at: a pull request or a card stays. Without, the user is done with those too, until there is a new commit, another state, or the agent finishes the card again |
+| `POST /api/inbox/read` | `{keys, unread?, seen?, at?}` | Read, or kept as unread. An Alma chat's `readAt` moves with it. With `seen` it was only looked at: a pull request or a card stays. Without, the user is done with those too, until there is a new commit, another state, or the agent finishes the card again. A row of `read` with `back` is put back with `unread` |
 | `POST /api/inbox/card` | `{id, do, text?}` | `do: "done"` accepts the card, `do: "send"` sends it back to its agent with `text` |
 | `POST /api/inbox/adopt` | `{keys}` | Once: the unread chats a client kept for itself before there was an inbox |
 
@@ -173,11 +181,11 @@ for the inbox (`GET /api/inbox` answers 404, or no JSON).
 
 ## Storage
 
-Five tables in Alma's database (`store.go`): `attention_events` (what
+Six tables in Alma's database (`store.go`): `attention_events` (what
 finished, by chat), `attention_marks` (read, kept as unread, turned down),
 `attention_asks` (questions and approvals as they were asked, so one is still
-there after a restart), `attention_prose` (what a reply asks in its own words)
-and `attention_meta`.
+there after a restart), `attention_prose` (what a reply asks in its own words),
+`attention_past` (what left, for `read`) and `attention_meta`.
 
 ## Desktop and Web
 
@@ -192,6 +200,9 @@ It can be hidden in Settings, "Features to show" (`inbox`).
 iOS `ios-native/Alma/Inbox/`, Android `android-native/.../inbox/`: the first
 tab, a list, and one card at a time. An answer or **Done** brings up the next
 card. A swipe to the left puts a chat off, to the right is done with it.
+
+On every client `read` is a folded group at the end of the list. It never opens
+by itself, and a card of it brings up no other when it is put back.
 
 - **Every paired computer** keeps its own inbox. The phone follows
   `/ws/inbox` of each and puts the lists together; what was last seen of a
