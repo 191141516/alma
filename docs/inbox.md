@@ -29,9 +29,24 @@ did; it never decides on its own what belongs in it.
 | `review` | `reply` | A reply, or an agent's round, that finished and was not read |
 | | `failed` | A turn that ended in an error |
 
-Not in it: what is still running, muted chats, a lead's threads and a swarm's
-members that finish (their lead tells the user), chats answered in Telegram
-or Discord, and routines that had nothing to say.
+Not in it: what is still running, a lead's threads and a swarm's members that
+finish (their lead tells the user), chats answered in Telegram or Discord, and
+routines that had nothing to say.
+
+Muted chats and workspaces are in it. Muting stops the notifications only, and
+the inbox is where the user finds what they would have said.
+
+A row leaves when it was dealt with or its chat is gone, never because the
+chat can't be seen for a moment:
+
+- An agent's pane that drops out of Herdr's list stays as it last was while
+  its computer isn't connected or Herdr can't be read, and else for 20 seconds
+  (`hold` in `inbox.go`). One that was closed goes at once.
+- A reply stays to be read while its agent works again: agents are woken by
+  what they left running many times an hour. The next reply takes its place
+  (`held_at`, `held_preview` in `attention_events`).
+- Idle means looked at only for a pane that was seen working, blocked or done
+  before. After a restart every chat is idle.
 
 A question or an approval waits for a day (`userquestion.go`,
 `electron/user-question.ts`), so one asked in the evening can be answered in

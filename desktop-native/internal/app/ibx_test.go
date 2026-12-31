@@ -763,6 +763,44 @@ func TestInboxListIsNeverBlank(t *testing.T) {
 	}
 }
 
+// A long list looked at near its end, that is short the next moment, is drawn
+// from its first row: a place past the end draws nothing.
+func TestInboxListThatGetsShort(t *testing.T) {
+	g := newIbxRig(t)
+	plain, says := ibxPlain()
+	many := slices.Clone(plain)
+	for i := range 120 {
+		it := plain[0]
+		it.Key, it.Title = fmt.Sprintf("herdr:w2:p%d", i), fmt.Sprintf("Number %d", i)
+		it.At = ibxAgo(time.Hour)
+		many = append(many, it)
+	}
+	put := func(items []api.InboxItem) {
+		g.mu.Lock()
+		g.items, g.says = items, says
+		g.rev++
+		g.mu.Unlock()
+		g.a.ibxFetch()
+		g.until("the rows", func() bool { return g.a.ibx.data != nil && len(g.a.ibx.data.Items) == len(items) })
+		g.settle()
+	}
+	put(many)
+	g.a.navigate(ibxRoute)
+	g.settle()
+	for range 40 {
+		g.tt.Wheel(g.a.sb.width/2, 400, 0, 400)
+		g.tt.Frame()
+	}
+	g.settle()
+	if !g.tt.HasText("Number 119") {
+		t.Fatalf("not at the end: %q", g.tt.Texts())
+	}
+	put(plain)
+	if !g.tt.HasText("每日总结") {
+		t.Errorf("the list is blank: %q", g.tt.Texts())
+	}
+}
+
 func TestInboxShots(t *testing.T) {
 	for _, lang := range []string{"en", "zh"} {
 		for _, dark := range []bool{false, true} {

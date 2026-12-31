@@ -47,6 +47,10 @@ const (
 	inboxReplyWait = 300 * time.Millisecond
 	// inboxEndedFor is how long the end of a turn is its reply's time.
 	inboxEndedFor = time.Minute
+	// inboxMissing is how long a pane that dropped out of the snapshot keeps its
+	// row though nothing says it is only away: Herdr starting again, an agent
+	// that isn't recognised for a moment.
+	inboxMissing = 20 * time.Second
 	// inboxGone is how long what is kept of a pane outlives it.
 	inboxGone = 7 * 24 * time.Hour
 	// inboxTakeOver is how old an unread reply may be when the inbox first
@@ -76,6 +80,14 @@ type inboxHub struct {
 	ws     *wshub.Channel // /ws/inbox
 	phones *inboxPhones
 	blind  bool // under looking: the terminals could not be seen
+	// panes is each agent's pane as it last was, missed when one dropped out
+	// of the snapshot, was its status at the last look. All under looking.
+	panes  map[string]*herdr.InboxPane
+	missed map[string]int64
+	was    map[string]string
+	// computers is herdr's Computers, lookedAt its LookedAt; tests put others.
+	computers func() ([]herdr.Computer, bool)
+	lookedAt  func(pane string, at int64) bool
 	// panesSeen is the hub's word that something about the terminals changed;
 	// most of it (output, titles that spin) is nothing to the inbox.
 	panesSeen func()
@@ -102,7 +114,10 @@ type inboxHub struct {
 }
 
 func (s *Server) newInbox() *inboxHub {
-	b := &inboxHub{s: s, h: &leadHost{s: s}, store: &inbox.Store{DB: s.DB}, screens: map[string]*inboxScreen{}, ended: map[string]int64{}}
+	b := &inboxHub{s: s, h: &leadHost{s: s}, store: &inbox.Store{DB: s.DB}, screens: map[string]*inboxScreen{}, ended: map[string]int64{},
+		panes: map[string]*herdr.InboxPane{}, missed: map[string]int64{}, was: map[string]string{}}
+	b.computers = func() ([]herdr.Computer, bool) { return s.herdrSvc.Computers() }
+	b.lookedAt = func(pane string, at int64) bool { return s.herdrSvc.LookedAt(pane, at) }
 	b.poke = later(inboxLookWait, func() {
 		ctx, cancel := context.WithTimeout(context.Background(), inboxLookTime)
 		defer cancel()
@@ -680,10 +695,10 @@ func (b *inboxHub) collect(ctx context.Context) (items []inbox.Item, wake int64,
 	if b.s.herdrSvc != nil {
 		list, ok := b.s.herdrSvc.InboxPanes()
 		b.blind = !ok
+		var until int64
+		panes, until = b.hold(list, ok, now)
+		soon(until)
 		if ok {
-			for i := range list {
-				panes[list[i].ID] = &list[i]
-			}
 			if err := b.rounds(ctx, panes, events, now); err != nil {
 				return nil, 0, err
 			}
@@ -773,7 +788,7 @@ func (b *inboxHub) collect(ctx context.Context) (items []inbox.Item, wake int64,
 			}
 		} else {
 			x := panes[p.Pane]
-			if x == nil || x.Muted {
+			if x == nil {
 				return nil
 			}
 			it.Source, it.Pane, it.Tab, it.Workspace = "herdr", x.ID, x.Tab, x.Workspace
@@ -873,8 +888,8 @@ func (b *inboxHub) collect(ctx context.Context) (items []inbox.Item, wake int64,
 		add(almaKey(a.ThreadID), inbox.Ask{ID: a.ID, Kind: a.Kind, At: a.At, Expired: a.Expired, ReadOnly: late, View: ask.JSON()}, kind, askLine(ask))
 	}
 	for _, id := range slices.Sorted(maps.Keys(panes)) {
-		x, sc := panes[id], b.screenOf(id)
-		if sc == nil || !sc.read || sc.open || x.Muted {
+		sc := b.screenOf(id)
+		if sc == nil || !sc.read || sc.open {
 			continue
 		}
 		ref := herdrKey(id)
@@ -892,7 +907,8 @@ func (b *inboxHub) collect(ctx context.Context) (items []inbox.Item, wake int64,
 	}
 
 	for key, e := range events {
-		if e.State != "finished" && e.State != "failed" {
+		at, preview := e.Unread()
+		if at == 0 {
 			continue
 		}
 		p := lead.ParseRef(key)
@@ -910,15 +926,15 @@ func (b *inboxHub) collect(ctx context.Context) (items []inbox.Item, wake int64,
 		} else if x := panes[p.Pane]; x == nil || x.Up != "" {
 			continue
 		}
-		if max(e.At, m.Kept) <= seen || leads[key] != "" {
+		if max(at, m.Kept) <= seen || leads[key] != "" {
 			continue
 		}
 		if it := row(key); it != nil && it.Group == "" {
-			it.Group, it.Kind, it.At, it.Preview = inbox.Review, "reply", e.At, e.Preview
+			it.Group, it.Kind, it.At, it.Preview = inbox.Review, "reply", at, preview
 			if e.State == "failed" {
 				it.Kind = "failed"
 			}
-			if it.ThreadID != "" && e.At > threads[it.ThreadID].snoozedAt {
+			if it.ThreadID != "" && at > threads[it.ThreadID].snoozedAt {
 				it.Later = 0 // news since it was put off
 			}
 		}
@@ -944,20 +960,94 @@ func (b *inboxHub) collect(ctx context.Context) (items []inbox.Item, wake int64,
 	return items, wake, nil
 }
 
+// hold is the agents' panes with those that only dropped out of sight, as
+// they last were, and when to look again. The list must not empty and fill
+// as a connection comes and goes: a pane stays while Herdr can't be read or
+// its computer isn't connected, and else for a moment when nothing says it
+// was closed.
+func (b *inboxHub) hold(list []herdr.InboxPane, ok bool, now int64) (panes map[string]*herdr.InboxPane, again int64) {
+	panes = map[string]*herdr.InboxPane{}
+	here := map[string]bool{} // the computers something is listed of
+	for i := range list {
+		x := &list[i]
+		panes[x.ID] = x
+		here[x.Computer()] = true
+	}
+	var up map[string]bool // the other computers, connected or not; asked once
+	known := false
+	away := func(name string) bool {
+		if name == "" || here[name] {
+			return false
+		}
+		if up == nil {
+			var all []herdr.Computer
+			all, known = b.computers()
+			up = map[string]bool{}
+			for _, c := range all {
+				up[c.Name] = c.Up
+			}
+		}
+		on, added := up[name]
+		return !known || added && !on
+	}
+	soon := func(at int64) {
+		if again == 0 || at < again {
+			again = at
+		}
+	}
+	hold := inboxMissing.Milliseconds()
+	for id, x := range b.panes {
+		if panes[id] != nil {
+			delete(b.missed, id)
+			continue
+		}
+		if b.missed[id] == 0 {
+			b.missed[id] = now
+		}
+		switch name := x.Computer(); {
+		case !ok: // the hub says when it can be read again
+		case away(name):
+			// The moment counts from when it is back, which nobody says while
+			// no pane of it is listed.
+			b.missed[id] = now
+			soon(now + hold)
+		case here[name] && !b.s.herdrSvc.Listed(id), now-b.missed[id] >= hold:
+			delete(b.missed, id)
+			continue // closed
+		default:
+			soon(b.missed[id] + hold)
+		}
+		kept := *x
+		kept.Away = true
+		panes[id] = &kept
+	}
+	b.panes = maps.Clone(panes)
+	return panes, again
+}
+
 // rounds follows the agents' rounds: one that goes from working to done has
-// something to read. Idle is a terminal the user looked at since.
+// something to read. One that turns idle is a terminal the user looked at.
 func (b *inboxHub) rounds(ctx context.Context, panes map[string]*herdr.InboxPane, events map[string]inbox.Event, now int64) error {
 	b.mu.Lock()
 	watched := b.looked
 	b.mu.Unlock()
 	var set []inbox.Event
+	was := b.was
+	b.was = map[string]string{}
 	for id, x := range panes {
+		if x.Away || x.Cut {
+			b.was[id] = was[id]
+			continue
+		}
+		b.was[id] = x.Status
 		key := herdrKey(id)
 		e, had := events[key]
 		switch x.Status {
 		case "working", "blocked":
 			if e.State != x.Status {
-				set = append(set, inbox.Event{Key: key, State: x.Status, At: now})
+				n := inbox.Event{Key: key, State: x.Status, At: now}
+				n.HeldAt, n.HeldPreview = e.Unread()
+				set = append(set, n)
 			}
 		case "done":
 			if e.State == "old" {
@@ -982,6 +1072,13 @@ func (b *inboxHub) rounds(ctx context.Context, panes map[string]*herdr.InboxPane
 			}
 			set = append(set, n)
 		default:
+			// One that turns idle was looked at. One that is idle as Alma
+			// starts, or because it was put to sleep, says nothing of the
+			// user: only Herdr.app's own list does.
+			turned := x.Status == "idle" && !x.Asleep && slices.Contains([]string{"working", "blocked", "done"}, was[id])
+			if at, _ := e.Unread(); at > 0 && !turned && !b.lookedAt(id, at) {
+				continue
+			}
 			if had {
 				if err := b.store.DropEvent(ctx, key); err != nil {
 					return err
@@ -1069,7 +1166,7 @@ func (b *inboxHub) lookAtScreens(panes map[string]*herdr.InboxPane, events map[s
 		}
 	}
 	for id, x := range panes {
-		if x.Status != "blocked" || x.Quota || x.Muted {
+		if x.Status != "blocked" || x.Quota || x.Away || x.Cut {
 			continue
 		}
 		if at := events[herdrKey(id)].At + inboxSettle.Milliseconds(); at > now {
