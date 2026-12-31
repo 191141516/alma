@@ -1,4 +1,4 @@
-# 543 — The in-app browser's × did nothing, and the page got the tap
+# 859 — The in-app browser's × did nothing, and the page got the tap
 
 **Date**: 2026-12-26
 **Reported by**: Cccc on Discord: "open a page in Alma, tap ×: nothing happens,

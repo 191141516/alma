@@ -1,4 +1,4 @@
-# 522: pi warned of a skill collision at every start
+# 858: pi warned of a skill collision at every start
 
 2026-12-25 · Discord: cheng · Alma's skills for coding agents (server)
 

@@ -4,7 +4,7 @@
 
 | 属性 | 值 |
 |------|-----|
-| **事故 ID** | PM-011 |
+| **事故 ID** | PM-844 |
 | **严重级别** | P0 - 严重（计费失败 + 全 provider 静默浪费 token） |
 | **影响范围** | 所有 provider（静默浪费 token）；claude-subscription HTTP 直连（硬报错，无法生成） |
 | **引入时间** | 2026-01-08（commit `fc517adbb`） |

@@ -19882,7 +19882,7 @@ Write it in the same language as the user's message (or the agent's reply if the
             retry: this.goRetryHost(),
             beginStream: (turn, attempt, prepared, hooks) => {
                 // streamTurn's start (see there): the row id, in-flight registration, trace.
-                // go-bridge(turns) B6: and its PM-011 active-tools guard (before preparedForWire).
+                // go-bridge(turns) B6: and its PM-844 active-tools guard (before preparedForWire).
                 prepared.initialActiveTools = this.guardActiveToolsInvariant(prepared);
                 const { threadId } = turn;
                 // G7 step 4.2i: on the id Go minted in its turn_prompt answer (Go checks it at turn_run).
@@ -20352,7 +20352,7 @@ Write it in the same language as the user's message (or the agent's reply if the
             // A partial initial set is fine: Go widens it like prepareStep does
             // (ToolSearch results, an overflow-archive pointer → Read).
             // B6: a catalog over 40 with no initial set gets streamTurn's
-            // PM-011 fallback set in beginStream (guardActiveToolsInvariant).
+            // PM-844 fallback set in beginStream (guardActiveToolsInvariant).
             const caps = await resolveModelCapabilities(prepared.providerId, prepared.modelId);
             if (caps.functionCalling !== true) {
                 // b3: getAIModel wraps this model in hermesToolMiddleware; Go
@@ -31057,7 +31057,7 @@ ${memoryList}`;
             GO_TURN_TOOL_CATALOG_IN_RUNNER &&
             !!selectedTools &&
             'AttemptCompletion' in selectedTools &&
-            // Unset active tools over a large catalog get the PM-011 guard's
+            // Unset active tools over a large catalog get the PM-844 guard's
             // minimal set at handoff, after this decision: stay here.
             (initialActiveTools !== undefined || Object.keys(selectedTools).length <= 40) &&
             turnAttemptCompletionWireExact(attemptCompletionRequest);
@@ -32306,7 +32306,7 @@ ${memoryList}`;
     }
 
     /**
-     * The PM-011 invariant guard streamTurn runs before each streamText call;
+     * The PM-844 invariant guard streamTurn runs before each streamText call;
      * returns the initial active tools to use. go-bridge(turns) B6: a Go turn
      * runs it once at handoff (beginStream), so a large catalog never reaches
      * the wire there either.
@@ -32318,7 +32318,7 @@ ${memoryList}`;
         const _catalogSize = selectedTools ? Object.keys(selectedTools).length : 0;
         if (!initialActiveTools && _catalogSize > 40 && !isAcpProvider) {
             captureWarning(
-                `[Tools] INVARIANT VIOLATION (PM-011): activeTools unset while catalog has ${_catalogSize} tools — the AI SDK would ship ALL of them on the wire. Falling back to a minimal active set.`,
+                `[Tools] INVARIANT VIOLATION (PM-844): activeTools unset while catalog has ${_catalogSize} tools — the AI SDK would ship ALL of them on the wire. Falling back to a minimal active set.`,
                 { provider: provider?.type, effectiveToolKeys: effectiveToolKeys.length, catalogSize: _catalogSize }
             );
             return buildInitialActiveTools([], new Set(Object.keys(selectedTools ?? {})), this.isPtcEnabled());
@@ -32968,7 +32968,7 @@ ${memoryList}`;
             // continue in a fresh assistant bubble.
             const stopOnPendingSteering = () => (this.pendingSteeringMessages.get(threadId)?.length ?? 0) > 0;
 
-            // === INVARIANT GUARD (postmortem PM-011) ===
+            // === INVARIANT GUARD (postmortem PM-844) ===
             // We hand streamText the FULL tool catalog as `tools` (so ToolSearch can
             // activate any tool mid-turn) and rely on `activeTools` to keep the WIRE
             // small. If any code path leaves `activeTools` unset while the catalog is

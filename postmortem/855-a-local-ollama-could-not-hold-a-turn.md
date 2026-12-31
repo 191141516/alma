@@ -1,4 +1,4 @@
-# 504: A local Ollama model could not hold an Alma turn
+# 855: A local Ollama model could not hold an Alma turn
 
 2026-12-25 · X: @FreedomAIG · providers, turns
 
