@@ -95,6 +95,60 @@ func (s *Sender) Inbox(ctx context.Context, count int, far string, gone []Gone) 
 	return s.sendFrame(notes) != nil
 }
 
+// reminderBody is how much waits, in the phone's language.
+func reminderBody(decide, review int, lang string) string {
+	d, r := strconv.Itoa(decide), strconv.Itoa(review)
+	switch lang {
+	case "zh":
+		d, r = d+" 件等你决定", r+" 件等你看"
+	case "ja":
+		d, r = "あなたの判断待ち "+d+" 件", "未読 "+r+" 件"
+	case "ko":
+		d, r = "결정 필요 "+d+"개", "읽을 항목 "+r+"개"
+	default:
+		d, r = d+" waiting for you", r+" to read"
+	}
+	switch {
+	case review == 0:
+		return d
+	case decide == 0:
+		return r
+	}
+	return d + " · " + r
+}
+
+// Reminder is the inbox's daily reminder, to the phones that have an inbox.
+// The user set its time: it isn't held for a summary, and only a phone with
+// no notifications at all doesn't get it. Whether it was sent.
+func (s *Sender) Reminder(ctx context.Context, decide, review int) bool {
+	db := s.DB()
+	if db == nil || decide+review == 0 {
+		return false
+	}
+	devs, err := devices(ctx, db)
+	if err != nil {
+		log.Printf("[MobilePush] inbox reminder: %v", err)
+		return false
+	}
+	var notes []any
+	for _, d := range devs {
+		p := d.prefs()
+		if p.Inbox == "" || p.Level == "off" {
+			continue
+		}
+		title := "Inbox"
+		switch p.Lang {
+		case "zh":
+			title = "收件箱"
+		case "ja":
+			title = "受信箱"
+		}
+		// No threadId: a build that doesn't know the kind opens as it was.
+		notes = append(notes, s.build(d, Content{Title: title, Body: reminderBody(decide, review, p.Lang), Kind: "reminder"}, !p.Sound, false))
+	}
+	return s.sendFrame(notes) != nil
+}
+
 // Told is the conversations a push frame speaks of, by the ref the inbox
 // knows them by. A legion's news is not of the chat it opens.
 func Told(frame *jsonx.Object) []string {

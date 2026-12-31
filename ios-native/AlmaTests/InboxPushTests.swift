@@ -35,6 +35,30 @@ final class InboxPushTests: XCTestCase {
                        [.init(chat: .thread("t2"), at: Date(timeIntervalSince1970: 0.009))])
     }
 
+    /// Once a day, what waits: of no chat, so nothing that takes a chat's
+    /// notifications off, or opens one, sees it.
+    func testTheDailyReminder() {
+        let push: [AnyHashable: Any] = ["aps": ["alert": ["title": "Inbox", "body": "3 waiting for you"]], "alma": ["kind": "reminder", "mac": "m1"]]
+        XCTAssertEqual(InboxReminder(push)?.quiet, false)
+        XCTAssertEqual(InboxReminder(["alma": ["kind": "reminder", "quiet": "1"]])?.quiet, true)
+        XCTAssertNil(PushInfo(push))
+        XCTAssertNil(InboxPush(push))
+        XCTAssertNil(InboxReminder(["alma": ["kind": "reply", "threadId": "t1"]]))
+        XCTAssertNil(InboxReminder(["aps": ["badge": 1]]))
+    }
+
+    func testTheReminderTimes() {
+        XCTAssertEqual(InboxReminder.times(with: "").count, 24)
+        XCTAssertEqual(InboxReminder.times(with: "09:00").count, 24)
+        XCTAssertEqual(Array(InboxReminder.times(with: "08:30")[7...10]), ["07:00", "08:00", "08:30", "09:00"], "set on the computer")
+        XCTAssertTrue(InboxReminder.shown("08:30").contains("8:30"))
+        XCTAssertEqual(InboxReminder.shown("soon"), "soon")
+        XCTAssertEqual(AppSettings(JSONValue.parse(#"{"general":{"inboxReminder":"08:30"}}"#)).inboxReminder, "08:30")
+        XCTAssertEqual(AppSettings(JSONValue.parse("{}")).inboxReminder, "")
+        XCTAssertEqual(InboxList(["rev": 1, "items": .array([])])?.daily, false, "an Alma from before it")
+        XCTAssertEqual(InboxList(["rev": 1, "items": .array([]), "daily": true])?.daily, true)
+    }
+
     private func info(_ alma: [String: Any]) -> PushInfo { PushInfo(["alma": alma])! }
 
     func testWhoseNotificationsGo() {

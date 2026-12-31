@@ -1551,7 +1551,8 @@
             "autoResumeUsageLimit": "Resume after usage limits",
             "unreadOpens": "Clicking an unread message",
             "unreadOpensChat": "Opens the chat",
-            "unreadOpensInbox": "Shows it in the inbox"
+            "unreadOpensInbox": "Shows it in the inbox",
+            "inboxReminder": "Daily inbox reminder"
         },
         "toolModel": {
             "title": "Tool model",
@@ -8424,6 +8425,8 @@
             "changes": "Changes requested",
             "review": "Waits for review",
             "merge": "Ready to merge"
-        }
+        },
+        "waiting": "{{count}} waiting for you",
+        "toRead": "{{count}} to read"
     }
 }

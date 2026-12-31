@@ -290,6 +290,18 @@ struct SettingsView: View {
                             Text("Shows It in the Inbox").tag(true)
                         }
                         .accessibilityIdentifier("settings.unreadOpens")
+                        if let mac = app.pairing?.id, app.inbox.daily.contains(mac) {
+                            Picker("Daily Inbox Reminder", selection: Binding(
+                                get: { app.settings.inboxReminder },
+                                set: { app.setInboxReminder($0) }
+                            )) {
+                                Text("Off").tag("")
+                                ForEach(InboxReminder.times(with: app.settings.inboxReminder), id: \.self) { at in
+                                    Text(verbatim: InboxReminder.shown(at)).tag(at)
+                                }
+                            }
+                            .accessibilityIdentifier("settings.inboxReminder")
+                        }
                     }
                 } footer: {
                     if shownNow == .both { Text("herdr opens on the agent you had open last.") }

@@ -1540,7 +1540,8 @@
             "autoResumeUsageLimit": "Tự động tiếp tục sau khi hết giới hạn sử dụng",
             "unreadOpens": "Khi bấm vào tin nhắn chưa đọc",
             "unreadOpensChat": "Mở cuộc trò chuyện",
-            "unreadOpensInbox": "Hiện trong hộp thư đến"
+            "unreadOpensInbox": "Hiện trong hộp thư đến",
+            "inboxReminder": "Nhắc hộp thư đến hằng ngày"
         },
         "toolModel": {
             "title": "Mô hình công cụ",
@@ -8244,6 +8245,8 @@
             "changes": "Yêu cầu chỉnh sửa",
             "review": "Chờ xem xét",
             "merge": "Sẵn sàng hợp nhất"
-        }
+        },
+        "waiting": "{{count}} mục cần bạn quyết định",
+        "toRead": "{{count}} mục cần đọc"
     }
 }

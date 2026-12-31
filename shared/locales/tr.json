@@ -1541,7 +1541,8 @@
       "renameAccount": "Hesabı yeniden adlandır",
       "unreadOpens": "Okunmamış bir mesaja tıklayınca",
       "unreadOpensChat": "Sohbeti açar",
-      "unreadOpensInbox": "Gelen kutusunda gösterir"
+      "unreadOpensInbox": "Gelen kutusunda gösterir",
+      "inboxReminder": "Günlük gelen kutusu hatırlatması"
     },
     "toolModel": {
       "title": "Araç Modeli",
@@ -8297,6 +8298,8 @@
       "changes": "Değişiklik istendi",
       "review": "İnceleme bekliyor",
       "merge": "Birleştirmeye hazır"
-    }
+    },
+    "waiting": "{{count}} öğe kararını bekliyor",
+    "toRead": "Okunacak {{count}} öğe"
   }
 }

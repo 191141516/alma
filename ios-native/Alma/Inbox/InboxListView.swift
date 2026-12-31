@@ -40,6 +40,9 @@ struct InboxListPage: View {
     @Environment(\.sidebarSettings) private var settings
     @Environment(\.openURL) private var openURL
     @State private var putOff: InboxRow?
+    /// It is the page on the screen: the daily reminder has done its job, also
+    /// one that came while the app was away.
+    @State private var seen = false
 
     init(headerInPage: Bool, onBack: (() -> Void)?, beside: Bool = false, open: @escaping () -> Void) {
         self.headerInPage = headerInPage
@@ -74,6 +77,11 @@ struct InboxListPage: View {
         .navigationBarBackButtonHidden(onBack != nil)
         .toolbar { if !headerInPage { bar } }
         .modifier(LaterDialog(row: $putOff))
+        .onAppear { seen = true; PushCenter.removeReminders() }
+        .onDisappear { seen = false }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            if seen { PushCenter.removeReminders() }
+        }
         .accessibilityIdentifier("inboxList")
     }
 

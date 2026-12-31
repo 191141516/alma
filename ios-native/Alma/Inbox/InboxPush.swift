@@ -46,6 +46,31 @@ struct InboxPush: Equatable, Sendable {
     }
 }
 
+/// Once a day, what waits (Settings → Daily Inbox Reminder): a tap opens the
+/// inbox. It is of no chat, so `PushInfo` leaves it alone.
+struct InboxReminder: Equatable, Sendable {
+    let quiet: Bool
+
+    init?(_ userInfo: [AnyHashable: Any]) {
+        guard let alma = userInfo["alma"] as? [String: Any], alma["kind"] as? String == "reminder" else { return nil }
+        quiet = alma["quiet"] as? String == "1"
+    }
+
+    /// The times on offer: the hours, and what was picked on the computer if
+    /// it is none of them.
+    static func times(with at: String) -> [String] {
+        let hours = (0..<24).map { String(format: "%02d:00", $0) }
+        return at.isEmpty || hours.contains(at) ? hours : (hours + [at]).sorted()
+    }
+
+    /// "HH:MM" as the phone writes a time.
+    static func shown(_ at: String) -> String {
+        let n = at.split(separator: ":").compactMap { Int($0) }
+        guard n.count == 2, let d = Calendar.current.date(from: DateComponents(year: 2001, month: 1, day: 1, hour: n[0], minute: n[1])) else { return at }
+        return d.formatted(date: .omitted, time: .shortened)
+    }
+}
+
 /// How many chats wait for a decision on each paired computer, as it last
 /// said. Kept, since a push wakes the app with no other computer in reach,
 /// and the number on the icon is of them all.

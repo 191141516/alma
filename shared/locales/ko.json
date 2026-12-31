@@ -1551,7 +1551,8 @@
             "autoResumeUsageLimit": "사용량 제한이 풀리면 재개",
             "unreadOpens": "읽지 않은 메시지를 클릭할 때",
             "unreadOpensChat": "채팅 열기",
-            "unreadOpensInbox": "Inbox에서 보기"
+            "unreadOpensInbox": "Inbox에서 보기",
+            "inboxReminder": "매일 Inbox 알림"
         },
         "toolModel": {
             "title": "툴 모델",
@@ -8348,6 +8349,8 @@
             "changes": "변경 요청됨",
             "review": "검토 대기",
             "merge": "병합 가능"
-        }
+        },
+        "waiting": "결정 필요 {{count}}개",
+        "toRead": "읽을 항목 {{count}}개"
     }
 }

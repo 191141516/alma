@@ -247,8 +247,10 @@ final class AppModel {
     }
     /// The chat asked for (`requestedThreadId`) opens over the inbox.
     @ObservationIgnored var requestedOverInbox = false
-    /// The inbox's card is asked for: a tapped notification's.
-    var requestedInbox = false
+    /// The inbox is asked for by a tapped notification: a chat's own card,
+    /// or, by the daily reminder, the list.
+    enum InboxRequest { case card, list }
+    var requestedInbox: InboxRequest?
     #if DEBUG
     @ObservationIgnored var threadCacheForTesting: ThreadCache?
     /// Tests: a tap on the side switch over the chat list (pickSide).
@@ -952,11 +954,11 @@ final class AppModel {
         guard unreadOpensInbox, settings.shows(.inbox), inbox.available, !isAside,
               let computer = mac.map({ m in pairings.first { $0.pushKey == m }?.id }) ?? pairing?.id
         else { return orElse() }
-        if inbox.open(computer: computer, ref: ref) { requestedInbox = true; return }
+        if inbox.open(computer: computer, ref: ref) { requestedInbox = .card; return }
         Task { [weak self] in
             await self?.inbox.feeds[computer]?.refreshed()
             guard let self else { return }
-            if self.inbox.open(computer: computer, ref: ref) { self.requestedInbox = true } else { orElse() }
+            if self.inbox.open(computer: computer, ref: ref) { self.requestedInbox = .card } else { orElse() }
         }
     }
 
@@ -1851,19 +1853,32 @@ final class AppModel {
         settings.unreadOpensInbox = inbox
         settingsFresh = true
         UserDefaults.standard.set(inbox, forKey: Self.unreadOpensKey)
-        unreadOpensEdits += 1
+        saveInboxSetting { try await $0.setUnreadOpens(inbox: inbox) }
+    }
+
+    /// When the computer says once a day what waits ("HH:MM", "" never).
+    func setInboxReminder(_ at: String) {
+        settings.inboxReminder = at
+        settingsFresh = true
+        saveInboxSetting { try await $0.setInboxReminder(at) }
+    }
+
+    /// Sent one after another; only the last one's answer is taken, what was
+    /// picked since would jump back.
+    private func saveInboxSetting(_ send: @escaping @MainActor (AlmaAPI) async throws -> AppSettings) {
+        inboxSettingEdits += 1
         guard let api else { return }
-        let edit = unreadOpensEdits, before = unreadOpensSave
-        unreadOpensSave = Task {
+        let edit = inboxSettingEdits, before = inboxSettingSave
+        inboxSettingSave = Task {
             await before?.value
-            guard edit == unreadOpensEdits, self.api === api else { return }
-            let updated = try? await api.setUnreadOpens(inbox: inbox)
-            guard edit == unreadOpensEdits, self.api === api else { return }
+            guard self.api === api else { return }
+            let updated = try? await send(api)
+            guard edit == inboxSettingEdits, self.api === api else { return }
             if let updated { adoptSettings(updated) } else { await refreshSettings() }
         }
     }
-    @ObservationIgnored private var unreadOpensEdits = 0
-    @ObservationIgnored private var unreadOpensSave: Task<Void, Never>?
+    @ObservationIgnored private var inboxSettingEdits = 0
+    @ObservationIgnored private var inboxSettingSave: Task<Void, Never>?
     @ObservationIgnored private var featureEdits = 0
     @ObservationIgnored private var featureSave: Task<Void, Never>?
 

@@ -14,6 +14,8 @@ struct InboxList: Equatable, Sendable {
     /// Which computer's agents these are: `open.mesh` begins with it. Empty
     /// from an Alma that doesn't say.
     let core: String
+    /// This Alma can say once a day what waits (`AppSettings.inboxReminder`).
+    let daily: Bool
     /// As it came, for the copy on disk (InboxFeed).
     let json: JSONValue
 
@@ -25,10 +27,13 @@ struct InboxList: Equatable, Sendable {
         self.items = items.compactMap(InboxItem.init)
         read = (j["read"]?.array ?? []).compactMap(InboxItem.init)
         core = j["core"]?.string ?? ""
+        daily = j["daily"]?.bool == true
         json = j
     }
 
-    static func == (a: InboxList, b: InboxList) -> Bool { a.rev == b.rev && a.items == b.items && a.read == b.read && a.core == b.core }
+    static func == (a: InboxList, b: InboxList) -> Bool {
+        a.rev == b.rev && a.items == b.items && a.read == b.read && a.core == b.core && a.daily == b.daily
+    }
 }
 
 /// One chat's row.

@@ -129,6 +129,9 @@ func (b *inboxHub) payload(ctx context.Context) *jsonx.Object {
 	if core != "" {
 		o.Set("core", core)
 	}
+	// It can say once a day what waits (inbox_daily.go): a phone that is
+	// newer than its computer has nothing to set there.
+	o.Set("daily", true)
 	if fresh {
 		// Asks one client that keeps its own list of unread chats for it.
 		o.Set("adopt", true)

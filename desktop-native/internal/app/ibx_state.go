@@ -53,6 +53,7 @@ type ibxState struct {
 	err  string
 
 	getting, again bool
+	daily          bool // the daily reminder waits for the list
 
 	// The other computers', and one list of all (ibx_far.go).
 	far    map[string]*ibxFeed
@@ -165,6 +166,9 @@ func (a *App) ibxFetch() {
 			}
 			if again {
 				a.ibxFetch()
+			} else if s.daily {
+				s.daily = false
+				a.ibxDaily()
 			}
 			a.redrawAll()
 		})
@@ -199,7 +203,16 @@ func (a *App) ibxTake(c *api.Client, v *api.Inbox) {
 
 // ibxOnEvent reads the list again when the server says it changed.
 func (a *App) ibxOnEvent(ev api.Event) {
-	if ev.Type != "inbox_changed" || a.rc.parent != nil {
+	if a.rc.parent != nil {
+		return
+	}
+	switch ev.Type {
+	case "inbox_reminder":
+		a.ibx.daily = true // said once the list is in (ibx_daily.go)
+		a.ibxFetch()
+		return
+	case "inbox_changed":
+	default:
 		return
 	}
 	var d struct {

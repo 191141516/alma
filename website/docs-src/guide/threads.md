@@ -61,6 +61,8 @@ You can also ask in any chat what is waiting for you. The agent reads the inbox 
 
 To read unread messages in the inbox from the rest of Alma too, set **Settings → General → Clicking an unread message** to **Shows it in the inbox**.
 
+For a reminder once a day, pick a time in **Settings → General → Daily inbox reminder**. Alma then tells you how much is waiting, on the computer or, when you are away from it, on your phone. When nothing is waiting, it stays quiet.
+
 ## Thread Settings
 
 Each thread has its own settings:

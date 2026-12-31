@@ -115,6 +115,9 @@ shows several has the chat once: when it can reach the computer the terminal
 lives on, what that one says of it counts, a row or none; else the row of
 another that lists it.
 
+`daily: true` says that this computer has the daily reminder (below): a phone
+shows the setting only for one that does.
+
 ```ts
 type Item = {
   key: string;
@@ -244,6 +247,24 @@ is shown and nothing rings. A phone asks for it in its push settings
 
 Android gets the push only when `gone` has something in it: its icon has no
 number of its own to set.
+
+## The daily reminder
+
+Off by default. `general.inboxReminder` is a time of the computer's clock,
+`"HH:MM"`, or empty, set in Settings, General, or on a phone. Once a day, at
+that time, the computer says how many wait for a decision and how many to be
+read, without the replies the lists fold away as old
+(`internal/server/inbox_daily.go`). It says nothing when nothing waits, or
+while the inbox is hidden. A computer that was asleep says it when it wakes, if
+the day isn't over; a time set after it has passed counts from tomorrow.
+
+- The desktop app gets `inbox_reminder` (`{decide, review}`) on `/ws/threads`,
+  adds the inboxes of the computers it is connected to, and shows one
+  notification that stays until it is clicked or the inbox is opened
+  (`ibx_daily.go`).
+- The phones get a push of the kind `reminder` when nobody is at the computer.
+  It is of no chat: a tap opens the list. It isn't held back for a summary, and
+  a phone that turned notifications off gets none.
 
 ## From the command line
 

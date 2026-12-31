@@ -113,6 +113,9 @@ final class InboxModel {
     private(set) var available = UserDefaults.standard.bool(forKey: InboxModel.availableKey)
     /// Computers that can't be reached: their rows can only be looked at.
     private(set) var offline: Set<String> = []
+    /// Computers that can say once a day what waits: older ones have nothing
+    /// to set.
+    private(set) var daily: Set<String> = []
     /// A list came, from a computer or from disk; until then there is no
     /// saying that nothing waits.
     private(set) var loaded = false
@@ -220,6 +223,8 @@ final class InboxModel {
         let now = InboxParts(lists.rows.filter { gone[$0.id] == nil }, past: lists.past.filter { gone[$0.id] == nil },
                              now: clock().timeIntervalSince1970 * 1000)
         if now != parts { parts = now }
+        let says = Set(feeds.filter { $0.value.list?.daily == true }.keys)
+        if says != daily { daily = says }
         let off = Set(feeds.values.filter { $0.offline }.map(\.computer))
         if off != offline { offline = off }
         if !loaded, feeds.values.contains(where: { $0.list != nil }) { loaded = true }

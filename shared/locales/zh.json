@@ -1549,7 +1549,8 @@
             "autoResumeUsageLimit": "触发限流后自动延后并恢复",
             "unreadOpens": "点未读消息时",
             "unreadOpensChat": "打开对话",
-            "unreadOpensInbox": "在收件箱里看"
+            "unreadOpensInbox": "在收件箱里看",
+            "inboxReminder": "每日收件箱提醒"
         },
         "toolModel": {
             "title": "工具模型",
@@ -8400,6 +8401,8 @@
             "changes": "要求修改",
             "review": "等待审查",
             "merge": "可以合并"
-        }
+        },
+        "waiting": "{{count}} 件等你决定",
+        "toRead": "{{count}} 件等你看"
     }
 }

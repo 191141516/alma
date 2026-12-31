@@ -1646,7 +1646,8 @@
             "autoResumeUsageLimit": "利用上限後に自動再開",
             "unreadOpens": "未読メッセージをクリックしたとき",
             "unreadOpensChat": "チャットを開く",
-            "unreadOpensInbox": "受信箱で表示する"
+            "unreadOpensInbox": "受信箱で表示する",
+            "inboxReminder": "受信箱の毎日のリマインダー"
         },
         "toolModel": {
             "title": "ツールモデル",
@@ -8374,6 +8375,8 @@
             "changes": "変更依頼あり",
             "review": "レビュー待ち",
             "merge": "マージ可能"
-        }
+        },
+        "waiting": "あなたの判断待ち {{count}} 件",
+        "toRead": "未読 {{count}} 件"
     }
 }
