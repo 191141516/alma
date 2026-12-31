@@ -163,6 +163,20 @@ func (m *Manager) HasPane(paneID string) bool {
 	return ok
 }
 
+// PanesOf is the panes of a card's run.
+func (m *Manager) PanesOf(cardID string) (panes []string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if r := m.runs[cardID]; r != nil {
+		for _, tr := range r.Tracks {
+			if tr.PaneID != "" {
+				panes = append(panes, tr.PaneID)
+			}
+		}
+	}
+	return panes
+}
+
 // SummaryOf returns the compact RunSummary for cardID, or nil if none.
 func (m *Manager) SummaryOf(cardID string) *RunSummary {
 	m.mu.Lock()

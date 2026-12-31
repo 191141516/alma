@@ -13,7 +13,7 @@ did; it never decides on its own what belongs in it.
 |---|---|
 | One row for each conversation | Three questions in one chat are one thing to go to. What a lead's threads ask is in the lead's row, each ask with the names on the way to it. |
 | `decide` leaves when it is answered, turned down, or the agent moved on | Looking at a question does not answer it. |
-| `review` leaves when it is read | A reply asks for nothing else. |
+| A reply leaves `review` when it is read; a pull request or a board card when it is merged, accepted or marked done | A reply asks for nothing else. Looking at a pull request does not merge it: one only looked at stays, quietly (`seen`), below the news and in no number. |
 | The number on the tab is `decide` alone; `review` alone is a dot | A number that counts everything is soon looked at by nobody. |
 | What the user sees is looked at again before an answer is sent | The agent may have been answered elsewhere, or ask something else by now: 409, with the list as it is. |
 | Worked out when something changes, never on a timer | An idle Alma stays idle. |
@@ -26,8 +26,37 @@ did; it never decides on its own what belongs in it.
 | | `approval` | A tool that waits to be allowed |
 | | `screen` | An agent in herdr that is blocked on a choice in its terminal |
 | | `expired` | A question whose turn is over. The answer goes to that chat as a new message. An approval that ran out can only be looked at |
+| | `legion` | What a [Legion](legion.md) operation's commander asks: a member's question, a budget that ran out |
+| | `run` | A board card's autopilot run that stopped for the user |
 | `review` | `reply` | A reply, or an agent's round, that finished and was not read |
 | | `failed` | A turn that ended in an error |
+| | `pr` | The open pull request of a chat that finished: its checks failed, it conflicts, changes were asked for, or it waits for a review or for the merge |
+| | `card` | A board card in Review that an agent put there |
+
+A chat's pull request and card are in the chat's own row: `kind` is the
+first thing in it that waits (`reply` before `card` before `pr`), `pr` and `card` say the
+rest. A card whose chat is gone has a row of its own, `card:<id>`. One that
+another agent still checks (its run goes on) is not in the inbox yet, nor is
+one that was put in Review by hand. Two chats on one branch: the pull request
+is with the one that finished last.
+
+Pull requests are asked for when a chat finishes, not on a timer of their own:
+again while its checks run (after 1, 2, 4, 8, 15 and 30 minutes), every 15
+minutes while it is open and in the inbox, and when its row is opened.
+Those of an agent on another computer are asked for there, with that
+computer's `gh`: a folder of the same name here is another one.
+
+These rows don't come and go with every small thing. One that is in the list
+stays while its checks run once more, while it can't be read, and while its
+computer is away; and for two minutes after its agent went back to work, since
+a task it left running wakes an agent many times an hour.
+Those of an agent on another computer are asked for there, with that
+computer's `gh`: a folder of the same name here is another one.
+
+These rows don't come and go with every small thing. One that is in the list
+stays while its checks run once more, while it can't be read, and while its
+computer is away; and for two minutes after its agent went back to work, since
+a task it left running wakes an agent many times an hour.
 
 Not in it: what is still running, a lead's threads and a swarm's members that
 finish (their lead tells the user), chats answered in Telegram or Discord, and
@@ -58,7 +87,9 @@ a week under Earlier. Nothing to decide is ever folded away.
 
 ## HTTP API (Go, `inbox_routes.go`)
 
-A chat is named as in [lead.md](lead.md): `alma:<threadId>`, `herdr:<pane>`.
+A chat is named as in [lead.md](lead.md): `alma:<threadId>`, `herdr:<pane>`;
+a board card without one is `card:<id>`. A client leaves a `kind`, `source` or
+`need` it doesn't know to its group: something to answer, or something to read.
 Each computer has its own inbox; a client that shows several puts them
 together. Times are Unix ms.
 
@@ -66,15 +97,19 @@ together. Times are Unix ms.
 type Item = {
   key: string;
   group: 'decide' | 'review';
-  source: 'alma' | 'bot' | 'herdr';
-  kind: 'question' | 'approval' | 'screen' | 'expired' | 'reply' | 'failed';
+  source: 'alma' | 'bot' | 'herdr' | 'board';
+  kind: 'question' | 'approval' | 'screen' | 'expired' | 'legion' | 'run' | 'reply' | 'failed' | 'card' | 'pr';
   title: string; project: string; agent: string;
   preview: string;                 // the ask, or how the reply begins
   at: number;                      // since when it waits
   later?: number;                  // put off until then
   lead?: true;                     // it leads threads
+  seen?: true;                     // looked at, nothing new since
+  card?: { id: string; boardId: string; board: string; title: string };
+  pr?: { number: number; url: string; title: string; need: 'fail' | 'conflict' | 'changes' | 'review' | 'merge' };
   asks: Ask[];
-  open: { threadId?: string; pane?: string; tab?: string; workspace?: string };
+  open: { threadId?: string; pane?: string; tab?: string; workspace?: string;
+          boardId?: string; cardId?: string };  // the last two: a card with no chat of its own
 };
 type Ask = {
   id: string;
@@ -95,7 +130,8 @@ type Inbox = { rev: number; decide: number; review: number; later: number; items
 | `POST /api/inbox/answer` | `{ref, ask, answers}` | One `{selected, text}` for each question, `selected` counting from 1 |
 | `POST /api/inbox/dismiss` | `{ref, ask}` | Won't answer. A question is declined, and its turn goes on; a choice on a screen stays there, out of the inbox. An approval is allowed or denied, so it has none |
 | `POST /api/inbox/later` | `{keys, until}` | Puts chats off, `null` brings them back. The same Later as in the chats' own lists. A new ask brings one back early |
-| `POST /api/inbox/read` | `{keys, unread?, at?}` | Read, or kept as unread. An Alma chat's `readAt` moves with it |
+| `POST /api/inbox/read` | `{keys, unread?, seen?, at?}` | Read, or kept as unread. An Alma chat's `readAt` moves with it. With `seen` it was only looked at: a pull request or a card stays. Without, the user is done with those too, until there is a new commit, another state, or the agent finishes the card again |
+| `POST /api/inbox/card` | `{id, do, text?}` | `do: "done"` accepts the card, `do: "send"` sends it back to its agent with `text` |
 | `POST /api/inbox/adopt` | `{keys}` | Once: the unread chats a client kept for itself before there was an inbox |
 
 Every `POST` answers with the whole `Inbox`. One that failed has `error`

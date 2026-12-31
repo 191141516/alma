@@ -71,8 +71,9 @@ struct InboxParts: Equatable, Sendable {
             }.map(\.element)
         }
         sort(&decide) { $0.at < $1.at }
-        sort(&review) { $0.at > $1.at }
-        sort(&older) { $0.at > $1.at }
+        // What was looked at already comes after what is new.
+        sort(&review) { $0.seen == $1.seen ? $0.at > $1.at : $1.seen }
+        sort(&older) { $0.seen == $1.seen ? $0.at > $1.at : $1.seen }
         sort(&later) { $0.later < $1.later }
     }
 }
@@ -136,6 +137,10 @@ final class InboxModel {
     @ObservationIgnored private(set) var feeds: [String: InboxFeed] = [:]
     @ObservationIgnored private var gone: [String: Int] = [:]
     @ObservationIgnored private var kept: Set<String> = []
+    /// What each row that stays was when it was last looked at.
+    @ObservationIgnored private var looked: [String: String] = [:]
+    /// What is still missing, as typed so far, by card.
+    @ObservationIgnored private var lacks: [String: String] = [:]
     @ObservationIgnored private var place = 0
     @ObservationIgnored private var shownAt = Date.distantPast
     @ObservationIgnored private var want: String?
@@ -207,7 +212,7 @@ final class InboxModel {
         } else if !feeds.isEmpty, feeds.values.allSatisfy({ $0.supported == false }) {
             keep(available: false)
         }
-        let b: InboxBadge = !now.decide.isEmpty ? .count(now.decide.count) : now.review.isEmpty ? .none : .dot
+        let b: InboxBadge = !now.decide.isEmpty ? .count(now.decide.count) : now.review.contains { !$0.item.seen } ? .dot : .none
         if b != badge { badge = b }
         for (id, f) in feeds where f.said {
             let rev = f.list?.rev ?? -1, n = now.decide.count { $0.computer == id }
@@ -228,6 +233,10 @@ final class InboxModel {
     }
 
     // MARK: The rows
+
+    /// How many are new; a card or a pull request that was looked at stays
+    /// in the list, and isn't.
+    func news(_ p: InboxPart) -> Int { parts[p].count { !$0.item.seen } }
 
     func isOpen(_ p: InboxPart) -> Bool { p == .decide || p == .review || unfolded.contains(p) }
 
@@ -328,14 +337,18 @@ final class InboxModel {
 
     /// On to the card now in the place of the one dealt with, else the last;
     /// with none left the list is empty.
-    private func advance() {
+    /// `settled`: a row that may still be in the list, with its card dealt
+    /// with and its pull request left.
+    private func advance(past settled: String = "") {
         let rows = deck
         let at = place
         current = nil
         elsewhere = false
         failure = nil
         guard !rows.isEmpty else { askAt = 0; place = 0; return }
-        show(rows[min(at, rows.count - 1)])
+        var to = min(at, rows.count - 1)
+        if rows[to].id == settled, to + 1 < rows.count { to += 1 }
+        show(rows[to])
     }
 
     /// Goes past a card that was dealt with elsewhere.
@@ -348,7 +361,34 @@ final class InboxModel {
         guard let r = current, !elsewhere, r.item.group == .review, r.item.later == 0, !kept.contains(r.id),
               clock().timeIntervalSince(shownAt) >= Self.seenAfter,
               details[Self.detailID(r, nil)]?.value != nil else { return }
-        read([r])
+        if r.item.stays { look([r]) } else { read([r]) }
+    }
+
+    /// Rows with a card or a pull request were looked at: they stay, quiet,
+    /// until there is something new about them.
+    private func look(_ rows: [InboxRow]) {
+        let fresh = rows.filter { !$0.item.seen && looked[$0.id] != $0.item.sign }
+        guard !fresh.isEmpty else { return }
+        for r in fresh {
+            kept.remove(r.id)
+            looked[r.id] = r.item.sign
+            if !r.item.open.pane.isEmpty { paneRead(r.computer, r.item.open.pane) }
+        }
+        left(fresh)
+        for (computer, mine) in Dictionary(grouping: fresh, by: \.computer) {
+            guard let feed = feeds[computer] else { continue }
+            let at = mine.map(\.item.at).max() ?? 0
+            Task {
+                do {
+                    feed.take(try await feed.api.read(mine.map(\.item.key), seen: true, at: at))
+                } catch {
+                    // Not told: the next look says it again.
+                    for r in mine where looked[r.id] == r.item.sign { looked[r.id] = nil }
+                    feed.take((error as? InboxRefused)?.list)
+                }
+                rebuild()
+            }
+        }
     }
 
     /// Follows the card through a change of the list: nothing moves under
@@ -469,13 +509,18 @@ final class InboxModel {
         let at = rows.map(\.item.at).max() ?? 0
         act(rows) { api, keys in try await api.read(keys, at: at) }
         let title = Self.short(rows[0].item.name)
-        let text = rows.count == 1
-            ? String(localized: "“\(title)” read")
-            : String(localized: "\(rows.count) read")
+        let text = rows.count > 1
+            ? String(localized: "\(rows.count) read")
+            : rows[0].item.stays
+            ? String(localized: "“\(title)” put away")
+            : String(localized: "“\(title)” read")
         let back = current?.id
         say(text) { [weak self] in
             guard let self else { return }
-            for r in rows { self.kept.insert(r.id) }
+            for r in rows {
+                self.kept.insert(r.id)
+                self.looked[r.id] = nil
+            }
             if back != nil, rows.count == 1 { self.want = rows[0].id }
             self.act(rows, hide: false) { api, keys in try await api.read(keys, unread: true) }
         }
@@ -491,12 +536,16 @@ final class InboxModel {
 
     /// Everything there is to read, the older ones too when they are on show.
     func readAll() {
-        read((parts.review + (isOpen(.older) ? parts.older : [])).filter(canAct))
+        let rows = (parts.review + (isOpen(.older) ? parts.older : [])).filter(canAct)
+        look(rows.filter(\.item.stays))
+        read(rows.filter { !$0.item.stays })
     }
 
     /// Leaving the card won't read it.
     func keepUnread(_ r: InboxRow) {
         kept.insert(r.id)
+        looked[r.id] = nil
+        if r.item.seen { act([r], hide: false) { api, keys in try await api.read(keys, unread: true) } }
         if r.id == current?.id, canMove(1) { move(1) }
     }
 
@@ -522,21 +571,38 @@ final class InboxModel {
 
     /// Sends the answer to `k`. The card stays until the computer has it.
     func answer(_ k: InboxAsk, _ answers: [LeadAskAnswer], option: Int) async -> Bool {
-        await settleAsk(k, option) { try await $0.answer(ref: k.ref, ask: k.askID, answers: answers) }
+        await settle(k.id, option) { try await $0.answer(ref: k.ref, ask: k.askID, answers: answers) }
     }
 
     /// Leaves `k` without an answer.
     func dismiss(_ k: InboxAsk) async -> Bool {
-        await settleAsk(k, Self.noAnswer) { try await $0.dismiss(ref: k.ref, ask: k.askID) }
+        await settle(k.id, Self.noAnswer) { try await $0.dismiss(ref: k.ref, ask: k.askID) }
     }
 
-    private func settleAsk(_ k: InboxAsk, _ option: Int, _ send: (InboxAPI) async throws -> InboxList?) async -> Bool {
+    static func work(_ c: InboxBoardCard) -> String { "card:" + c.id }
+
+    /// The card is done.
+    func accept(_ c: InboxBoardCard) async -> Bool {
+        await settle(Self.work(c), 0) { try await $0.accept(card: c.id) }
+    }
+
+    /// Back to its agent, with what is still missing.
+    func sendBack(_ c: InboxBoardCard, _ text: String) async -> Bool {
+        await settle(Self.work(c), 0) { try await $0.sendBack(card: c.id, text) }
+    }
+
+    func missing(on r: InboxRow) -> String { lacks[r.id] ?? "" }
+    func keep(missing text: String, on r: InboxRow) { lacks[r.id] = text.isEmpty ? nil : text }
+
+    /// Sends what was decided about `id`, an ask or a card of the row on show.
+    private func settle(_ id: String, _ option: Int, _ send: (InboxAPI) async throws -> InboxList?) async -> Bool {
         guard sending == nil, let r = current, armed, canAct(r), let feed = feeds[r.computer] else { return false }
-        sending = Sending(ask: k.id, option: option)
+        sending = Sending(ask: id, option: option)
         failure = nil
         do {
             let v = try await send(feed.api)
-            drafts[r.computer + "|" + k.id] = nil
+            drafts[r.computer + "|" + id] = nil
+            if let c = r.item.card, id == Self.work(c) { lacks[r.id] = nil }
             // Still `sending`: the row leaving isn't "elsewhere".
             feed.take(v)
             sending = nil
@@ -545,7 +611,8 @@ final class InboxModel {
             if let now = row(r.id), now.item.group == .decide, now.item.later == 0 {
                 show(now)
             } else {
-                advance()
+                leaveCard()
+                advance(past: r.id)
             }
             return true
         } catch {
@@ -563,6 +630,7 @@ final class InboxModel {
     /// A chat opened on its own page was read there.
     func seen(computer: String, key: String) {
         guard let r = row(computer + "|" + key), r.item.group == .review, gone[r.id] == nil else { return }
+        if r.item.stays { return look([r]) }
         let at = r.item.at
         act([r]) { api, keys in try await api.read(keys, at: at) }
     }

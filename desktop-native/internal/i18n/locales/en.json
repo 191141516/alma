@@ -8356,7 +8356,8 @@
         "about": {
             "approval": "Asks for permission",
             "question": "Asks you something",
-            "failed": "Stopped with an error"
+            "failed": "Stopped with an error",
+            "card": "Waits for you to accept it"
         },
         "openChat": "Open chat",
         "done": "Done",
@@ -8364,7 +8365,8 @@
         "undo": {
             "read": "“{{title}}” read",
             "readCount_one": "{{count}} read",
-            "readCount_other": "{{count}} read"
+            "readCount_other": "{{count}} read",
+            "away": "“{{title}}” put away"
         },
         "silent": "It finished without saying anything.",
         "elsewhere": "No longer in the inbox",
@@ -8372,6 +8374,16 @@
         "tooLate": "That turn is over, so this can no longer be answered.",
         "expired": "That turn is over. Your answer goes out as a new message.",
         "noAnswer": "Don't answer",
-        "send": "Send"
+        "send": "Send",
+        "keepInReview": "Keep in review",
+        "sendBack": "Send back: what's still missing?",
+        "openCard": "Open card",
+        "pr": {
+            "fail": "Checks failed",
+            "conflict": "Has conflicts",
+            "changes": "Changes requested",
+            "review": "Waits for review",
+            "merge": "Ready to merge"
+        }
     }
 }

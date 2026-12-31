@@ -2685,3 +2685,14 @@
 "Tapping an Unread Message" = "點選未讀訊息時";
 "Opens the Chat" = "開啟對話";
 "Shows It in the Inbox" = "在收件匣裡看";
+"Keep in Review" = "留在待驗收";
+"Open Card" = "開啟卡片";
+"Open PR #%@" = "開啟 PR #%@";
+"Waits for you to accept it" = "等你驗收";
+"“%@” put away" = "「%@」已收起";
+"Send back: what’s still missing?" = "退回：還缺什麼？";
+"Checks failed" = "CI 未通過";
+"Has conflicts" = "有衝突";
+"Changes requested" = "要求修改";
+"Waits for review" = "等待審查";
+"Ready to merge" = "可以合併";

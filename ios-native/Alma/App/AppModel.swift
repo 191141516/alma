@@ -881,7 +881,7 @@ final class AppModel {
         inbox.left = { [weak self] rows in
             for (computer, rows) in Dictionary(grouping: rows, by: \.computer) {
                 PushCenter.removeNotifications(
-                    of: rows.map { $0.item.open.pane.isEmpty ? .thread($0.item.open.threadId) : .pane($0.item.open.pane) },
+                    of: rows.filter { !$0.item.open.pane.isEmpty || !$0.item.open.threadId.isEmpty }.map { $0.item.open.pane.isEmpty ? .thread($0.item.open.threadId) : .pane($0.item.open.pane) },
                     mac: self?.pairings.first { $0.id == computer }?.pushKey)
             }
         }
@@ -920,7 +920,21 @@ final class AppModel {
 
     /// A row's own chat, over the inbox: Back returns to it. `ask` is the one
     /// on its card, which may be of a thread the chat leads.
+    /// A card with no chat of its own, on its board, over the inbox.
+    private func openBoardCard(_ o: InboxItem.Open, on computer: String) {
+        let here = computer == pairing?.id
+        requestedOverInbox = true
+        if here || peerAgents[computer] != nil {
+            boards.show(computer: here ? nil : computer, pairing: computer)
+            open(threadId: AgentRoute.boards)
+        } else {
+            open(threadId: AgentRoute.boards, mac: pairings.first { $0.id == computer }?.pushKey)
+        }
+        boards.wanted = .init(board: o.boardId, card: o.cardId)
+    }
+
     func openInboxChat(_ row: InboxRow, ask: InboxAsk? = nil) {
+        if !row.item.open.cardId.isEmpty { return openBoardCard(row.item.open, on: row.computer) }
         let ref = ask?.ref ?? row.item.key
         let pane = ref.hasPrefix("herdr:") ? String(ref.dropFirst(6)) : ref == row.item.key ? row.item.open.pane : ""
         let id = !pane.isEmpty ? AgentRoute.pane(pane) : ref.hasPrefix("alma:") ? String(ref.dropFirst(5)) : row.item.open.threadId

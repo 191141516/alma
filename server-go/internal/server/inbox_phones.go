@@ -74,7 +74,7 @@ func (p *inboxPhones) pushed(frame *jsonx.Object) {
 }
 
 // inboxStands is what each chat in the list is there for: the asks by id, or
-// its reply, and since when.
+// its reply, and since when. No phone was told of a card or a pull request.
 func inboxStands(items []inbox.Item) map[string]map[string]int64 {
 	out := map[string]map[string]int64{}
 	put := func(ref, what string, at int64) {
@@ -88,7 +88,7 @@ func inboxStands(items []inbox.Item) map[string]map[string]int64 {
 		if it.Later > 0 {
 			continue // put off: out of the way on the phone too
 		}
-		if it.Group == inbox.Review {
+		if it.Group == inbox.Review && it.Kind != "card" && it.Kind != "pr" {
 			put(it.Key, "", it.At)
 		}
 		for _, a := range it.Asks {

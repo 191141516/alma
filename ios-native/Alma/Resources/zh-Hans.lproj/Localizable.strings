@@ -2691,3 +2691,14 @@
 "Tapping an Unread Message" = "点未读消息时";
 "Opens the Chat" = "打开对话";
 "Shows It in the Inbox" = "在收件箱里看";
+"Keep in Review" = "留在待验收";
+"Open Card" = "打开卡片";
+"Open PR #%@" = "打开 PR #%@";
+"Waits for you to accept it" = "等你验收";
+"“%@” put away" = "「%@」已收起";
+"Send back: what’s still missing?" = "退回：还缺什么？";
+"Checks failed" = "CI 未通过";
+"Has conflicts" = "有冲突";
+"Changes requested" = "要求修改";
+"Waits for review" = "等待审查";
+"Ready to merge" = "可以合并";

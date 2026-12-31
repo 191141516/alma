@@ -8204,7 +8204,8 @@
         "about": {
             "approval": "Xin cấp quyền",
             "question": "Hỏi bạn",
-            "failed": "Đã dừng vì lỗi"
+            "failed": "Đã dừng vì lỗi",
+            "card": "Chờ bạn chấp nhận"
         },
         "openChat": "Mở cuộc trò chuyện",
         "done": "Xong",
@@ -8212,7 +8213,8 @@
         "undo": {
             "read": "Đã đọc “{{title}}”",
             "readCount_one": "Đã đọc {{count}}",
-            "readCount_other": "Đã đọc {{count}}"
+            "readCount_other": "Đã đọc {{count}}",
+            "away": "Đã cất “{{title}}”"
         },
         "silent": "Đã xong mà không viết gì.",
         "elsewhere": "Không còn trong hộp thư đến",
@@ -8220,6 +8222,16 @@
         "tooLate": "Lượt đó đã kết thúc nên không thể trả lời nữa.",
         "expired": "Lượt đó đã kết thúc. Câu trả lời của bạn sẽ được gửi thành tin nhắn mới.",
         "noAnswer": "Không trả lời",
-        "send": "Gửi"
+        "send": "Gửi",
+        "keepInReview": "Giữ ở mục Duyệt",
+        "sendBack": "Gửi lại: còn thiếu gì?",
+        "openCard": "Mở thẻ",
+        "pr": {
+            "fail": "Kiểm tra thất bại",
+            "conflict": "Có xung đột",
+            "changes": "Yêu cầu chỉnh sửa",
+            "review": "Chờ xem xét",
+            "merge": "Sẵn sàng hợp nhất"
+        }
     }
 }

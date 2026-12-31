@@ -26,8 +26,11 @@ struct InboxList: Equatable, Sendable {
 /// One chat's row.
 struct InboxItem: Equatable, Sendable, Identifiable {
     enum Group: String, Sendable { case decide, review }
-    enum Source: String, Sendable { case alma, bot, herdr }
-    enum Kind: String, Sendable { case question, approval, screen, expired, reply, failed }
+    enum Source: String, Sendable { case alma, bot, herdr, board }
+    enum Kind: String, Sendable {
+        case question, approval, screen, expired, legion, run
+        case reply, failed, card, pr
+    }
 
     /// `alma:<thread>` or `herdr:<pane>`.
     let key: String
@@ -46,6 +49,13 @@ struct InboxItem: Equatable, Sendable, Identifiable {
     /// It leads threads: theirs are in `asks` too.
     let lead: Bool
     let asks: [InboxAsk]
+    /// Its board card, which waits to be accepted.
+    let card: InboxBoardCard?
+    /// Its pull request, and what that needs.
+    let pr: InboxPR?
+    /// Looked at, and nothing new since: only a card or a pull request stays
+    /// in the list for that.
+    let seen: Bool
     let open: Open
 
     struct Open: Equatable, Sendable {
@@ -53,6 +63,22 @@ struct InboxItem: Equatable, Sendable, Identifiable {
         var pane = ""
         var tab = ""
         var workspace = ""
+        var boardId = ""
+        var cardId = ""
+    }
+
+    /// Done with it: a board card is only put away, still to be accepted.
+    var doneTitle: String { card == nil ? String(localized: "Done") : String(localized: "Keep in Review") }
+
+    /// A card with no chat of its own opens on its board.
+    var openTitle: String { open.cardId.isEmpty ? String(localized: "Open Chat") : String(localized: "Open Card") }
+
+    /// Looking at it doesn't deal with it.
+    var stays: Bool { card != nil || pr != nil }
+
+    /// What there is to look at: once this is another, it is news again.
+    var sign: String {
+        "\(kind)@\(at)|\(card?.id ?? "")|\(pr.map { $0.url + " " + $0.need.rawValue } ?? "")"
     }
 
     var id: String { key }
@@ -84,9 +110,13 @@ struct InboxItem: Equatable, Sendable, Identifiable {
         later = j["later"]?.double ?? 0
         lead = j["lead"]?.bool ?? false
         asks = (j["asks"]?.array ?? []).compactMap(InboxAsk.init)
+        card = j["card"].flatMap(InboxBoardCard.init)
+        pr = j["pr"].flatMap(InboxPR.init)
+        seen = j["seen"]?.bool ?? false
         let o = j["open"]
         open = Open(threadId: o?["threadId"]?.string ?? "", pane: o?["pane"]?.string ?? "",
-                    tab: o?["tab"]?.string ?? "", workspace: o?["workspace"]?.string ?? "")
+                    tab: o?["tab"]?.string ?? "", workspace: o?["workspace"]?.string ?? "",
+                    boardId: o?["boardId"]?.string ?? "", cardId: o?["cardId"]?.string ?? "")
     }
 
     var date: Date { Date(timeIntervalSince1970: at / 1000) }
@@ -179,12 +209,25 @@ struct InboxAPI: Sendable {
         try await write("later", ["keys": .array(keys.map { .string($0) }), "until": until.map { .number(($0.timeIntervalSince1970 * 1000).rounded()) } ?? .null])
     }
 
-    /// `at`: read up to then, Unix ms; what came after stays unread.
-    func read(_ keys: [String], unread: Bool = false, at: Double? = nil) async throws -> InboxList? {
+    /// `at`: read up to then, Unix ms; what came after stays unread. `seen`:
+    /// only looked at, so a card or a pull request stays; without it the user
+    /// is done with those too, until there is something new about them.
+    func read(_ keys: [String], unread: Bool = false, seen: Bool = false, at: Double? = nil) async throws -> InboxList? {
         var body: [String: JSONValue] = ["keys": .array(keys.map { .string($0) })]
         if unread { body["unread"] = true }
+        if seen { body["seen"] = true }
         if let at, at > 0 { body["at"] = .number(at) }
         return try await write("read", .object(body))
+    }
+
+    /// Accepts a card in Review.
+    func accept(card id: String) async throws -> InboxList? {
+        try await write("card", ["id": .string(id), "do": "done"])
+    }
+
+    /// Back to its agent, with what is still missing.
+    func sendBack(card id: String, _ text: String) async throws -> InboxList? {
+        try await write("card", ["id": .string(id), "do": "send", "text": .string(text)])
     }
 
     private func write(_ what: String, _ body: JSONValue) async throws -> InboxList? {
@@ -195,4 +238,56 @@ struct InboxAPI: Sendable {
         }
         return list
     }
+}
+
+/// A board card in Review.
+struct InboxBoardCard: Equatable, Sendable, Identifiable {
+    let id: String
+    let boardId: String
+    let board: String
+    let title: String
+
+    init?(_ j: JSONValue) {
+        guard let id = j["id"]?.string, !id.isEmpty else { return nil }
+        self.id = id
+        boardId = j["boardId"]?.string ?? ""
+        board = j["board"]?.string ?? ""
+        title = j["title"]?.string ?? ""
+    }
+}
+
+/// A pull request that waits for someone.
+struct InboxPR: Equatable, Sendable {
+    enum Need: String, Sendable {
+        case fail, conflict, changes, review, merge
+
+        var title: String {
+            switch self {
+            case .fail: String(localized: "Checks failed")
+            case .conflict: String(localized: "Has conflicts")
+            case .changes: String(localized: "Changes requested")
+            case .review: String(localized: "Waits for review")
+            case .merge: String(localized: "Ready to merge")
+            }
+        }
+
+        /// Nothing moves until it is put right.
+        var broken: Bool { self == .fail || self == .conflict }
+    }
+
+    let number: Int
+    let url: String
+    let title: String
+    let need: Need
+
+    init?(_ j: JSONValue) {
+        guard let url = j["url"]?.string, !url.isEmpty else { return nil }
+        self.url = url
+        number = Int(j["number"]?.double ?? 0)
+        title = j["title"]?.string ?? ""
+        need = j["need"]?.string.flatMap(Need.init(rawValue:)) ?? .review
+    }
+
+    /// `#209 Keep the last tab`.
+    var line: String { "#\(number) \(title)" }
 }

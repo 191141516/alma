@@ -8306,7 +8306,8 @@
         "about": {
             "approval": "許可を求めています",
             "question": "質問があります",
-            "failed": "エラーで停止しました"
+            "failed": "エラーで停止しました",
+            "card": "承認待ちです"
         },
         "openChat": "チャットを開く",
         "done": "完了",
@@ -8314,7 +8315,8 @@
         "undo": {
             "read": "「{{title}}」を既読にしました",
             "readCount_one": "{{count}} 件を既読にしました",
-            "readCount_other": "{{count}} 件を既読にしました"
+            "readCount_other": "{{count}} 件を既読にしました",
+            "away": "「{{title}}」を片付けました"
         },
         "silent": "何も書かずに終了しました。",
         "elsewhere": "もう受信箱にありません",
@@ -8322,6 +8324,16 @@
         "tooLate": "そのターンは終了したため、回答できません。",
         "expired": "そのターンは終了しました。回答は新しいメッセージとして送信されます。",
         "noAnswer": "回答しない",
-        "send": "送信"
+        "send": "送信",
+        "keepInReview": "レビューに残す",
+        "sendBack": "差し戻し：まだ足りないものは？",
+        "openCard": "カードを開く",
+        "pr": {
+            "fail": "チェック失敗",
+            "conflict": "コンフリクトあり",
+            "changes": "変更依頼あり",
+            "review": "レビュー待ち",
+            "merge": "マージ可能"
+        }
     }
 }

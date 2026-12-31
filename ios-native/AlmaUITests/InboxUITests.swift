@@ -204,6 +204,55 @@ final class InboxUITests: XCTestCase {
         XCTAssertTrue(keys().contains("herdr:w1:p3"), "Undo didn't bring it back")
     }
 
+    func testABoardCardIsDealtWithHere() throws {
+        fixture("work")
+        launch()
+        toTheInbox()
+        shot("inbox-20-work")
+        let r = row("herdr:w1:p9")
+        XCTAssertTrue(r.label.contains("The export is in"), r.label)
+        r.tap()
+        wait(any("inboxPR"), "its pull request isn't there")
+        let accept = app.buttons["inboxAccept"].firstMatch
+        wait(accept, "nothing to accept it with")
+        XCTAssertEqual(accept.label, "Accept")
+        sleep(1)
+        shot("inbox-21-card")
+        let field = any("inboxSendBack")
+        field.tap()
+        field.typeText("Dark mode")
+        XCTAssertEqual(accept.label, "Send Back")
+        sleep(1)
+        shot("inbox-22-back")
+        accept.tap()
+        // Its pull request is still to be seen to, and the next is on show.
+        wait(any("inboxCardName"), "the card is still on show", gone: true)
+        sleep(1)
+        shot("inbox-23-next")
+        XCTAssertTrue(keys().contains("herdr:w1:p9"))
+        app.buttons["Back"].firstMatch.tap()
+        wait(row("alma:mig"), "the list isn't back")
+        // Looked at, it is below the news.
+        app.swipeUp()
+        let left = row("herdr:w1:p9")
+        wait(left, "its row is gone")
+        XCTAssertTrue(left.label.contains("Waits for review · #209"), left.label)
+    }
+
+    func testACardWithNoChatOpensOnItsBoard() throws {
+        fixture("work")
+        launch()
+        toTheInbox()
+        row("card:c2").tap()
+        let open = app.buttons["inboxOpenChat"].firstMatch
+        wait(open, "no way to its board")
+        XCTAssertEqual(open.label, "Open Card")
+        open.tap()
+        wait(app.navigationBars["Review"].firstMatch, "the card didn't open")
+        sleep(1)
+        shot("inbox-24-board")
+    }
+
     func testSwipes() throws {
         launch()
         toTheInbox()

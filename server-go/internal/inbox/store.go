@@ -18,9 +18,10 @@ import (
 // Event is a chat's last turn. State is "working" or "blocked" while a coding
 // agent is in one: kept, so a round that ends while Alma is not running is
 // still told, and a question keeps the time it was asked. "old" is a round that
-// had ended long before the inbox first heard of it.
+// had ended long before the inbox first heard of it, "read" one of an agent in
+// a terminal the user has looked at since: its pull request may still wait.
 type Event struct {
-	Key, State         string // working, blocked, finished, failed, old
+	Key, State         string // working, blocked, finished, failed, read, old
 	At                 int64  // Unix ms
 	MessageID, Preview string
 	// HeldAt and HeldPreview are the reply that was still unread as the next
@@ -47,6 +48,12 @@ func (e Event) Unread() (at int64, preview string) {
 type Mark struct {
 	Read, Kept int64
 	Dismissed  string
+	// Done and Seen are the Sign of the card or the pull request the user is
+	// done with here, or only looked at.
+	Done, Seen string
+	// Put is when the row was put off, Later until when: a chat's own list
+	// keeps the second for it, a card's row has only this.
+	Put, Later int64
 }
 
 // Asked is a question or an approval as it was asked. Expired is one that
@@ -83,7 +90,11 @@ var tables = []string{
 		key TEXT PRIMARY KEY,
 		read_at INTEGER NOT NULL DEFAULT 0,
 		kept INTEGER NOT NULL DEFAULT 0,
-		dismissed TEXT NOT NULL DEFAULT ''
+		dismissed TEXT NOT NULL DEFAULT '',
+		done TEXT NOT NULL DEFAULT '',
+		seen TEXT NOT NULL DEFAULT '',
+		later INTEGER NOT NULL DEFAULT 0,
+		put INTEGER NOT NULL DEFAULT 0
 	)`,
 	`CREATE TABLE IF NOT EXISTS attention_asks (
 		request_id TEXT PRIMARY KEY,
@@ -115,6 +126,10 @@ func (s *Store) db(ctx context.Context) (*sql.DB, error) {
 	// that has them.
 	for _, c := range []string{`held_at INTEGER NOT NULL DEFAULT 0`, `held_preview TEXT NOT NULL DEFAULT ''`} {
 		_, _ = db.ExecContext(ctx, `ALTER TABLE attention_events ADD COLUMN `+c)
+	}
+	for _, c := range []string{`done TEXT NOT NULL DEFAULT ''`, `seen TEXT NOT NULL DEFAULT ''`,
+		`later INTEGER NOT NULL DEFAULT 0`, `put INTEGER NOT NULL DEFAULT 0`} {
+		_, _ = db.ExecContext(ctx, `ALTER TABLE attention_marks ADD COLUMN `+c)
 	}
 	// What was asked before this start waits for nobody. An approval's
 	// command is gone with its turn, so there is nothing left to allow.
@@ -215,7 +230,7 @@ func (s *Store) Marks(ctx context.Context) (map[string]Mark, error) {
 	if err != nil {
 		return nil, err
 	}
-	rows, err := db.QueryContext(ctx, `SELECT key, read_at, kept, dismissed FROM attention_marks`)
+	rows, err := db.QueryContext(ctx, `SELECT key, read_at, kept, dismissed, done, seen, later, put FROM attention_marks`)
 	if err != nil {
 		return nil, err
 	}
@@ -224,7 +239,7 @@ func (s *Store) Marks(ctx context.Context) (map[string]Mark, error) {
 	for rows.Next() {
 		var k string
 		var m Mark
-		if err := rows.Scan(&k, &m.Read, &m.Kept, &m.Dismissed); err != nil {
+		if err := rows.Scan(&k, &m.Read, &m.Kept, &m.Dismissed, &m.Done, &m.Seen, &m.Later, &m.Put); err != nil {
 			return nil, err
 		}
 		out[k] = m
@@ -241,8 +256,8 @@ func (s *Store) SetMark(ctx context.Context, key string, change func(*Mark)) err
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	var m Mark
-	err = db.QueryRowContext(ctx, `SELECT read_at, kept, dismissed FROM attention_marks WHERE key = ?`, key).
-		Scan(&m.Read, &m.Kept, &m.Dismissed)
+	err = db.QueryRowContext(ctx, `SELECT read_at, kept, dismissed, done, seen, later, put FROM attention_marks WHERE key = ?`, key).
+		Scan(&m.Read, &m.Kept, &m.Dismissed, &m.Done, &m.Seen, &m.Later, &m.Put)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
@@ -251,9 +266,10 @@ func (s *Store) SetMark(ctx context.Context, key string, change func(*Mark)) err
 	if m == was {
 		return nil
 	}
-	_, err = db.ExecContext(ctx, `INSERT INTO attention_marks (key, read_at, kept, dismissed) VALUES (?, ?, ?, ?)
-		ON CONFLICT(key) DO UPDATE SET read_at = excluded.read_at, kept = excluded.kept, dismissed = excluded.dismissed`,
-		key, m.Read, m.Kept, m.Dismissed)
+	_, err = db.ExecContext(ctx, `INSERT INTO attention_marks (key, read_at, kept, dismissed, done, seen, later, put) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT(key) DO UPDATE SET read_at = excluded.read_at, kept = excluded.kept, dismissed = excluded.dismissed,
+			done = excluded.done, seen = excluded.seen, later = excluded.later, put = excluded.put`,
+		key, m.Read, m.Kept, m.Dismissed, m.Done, m.Seen, m.Later, m.Put)
 	return err
 }
 

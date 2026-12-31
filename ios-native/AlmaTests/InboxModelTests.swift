@@ -46,6 +46,14 @@ final class InboxModelTests: XCTestCase {
                 }
                 let keys = Set((b["keys"]?.array ?? []).compactMap(\.string))
                 switch path {
+                case "/api/inbox/read" where b["seen"]?.bool == true: _rows = _rows.map { keys.contains($0["key"]?.string ?? "") ? $0.with("seen", true) : $0 }
+                case "/api/inbox/read" where b["unread"]?.bool == true: _rows = _rows.map { keys.contains($0["key"]?.string ?? "") ? $0.with("seen", false) : $0 }
+                case "/api/inbox/card":
+                    // The card goes; a pull request in the same row doesn't.
+                    _rows = _rows.compactMap { row in
+                        guard row["card"]?["id"]?.string == b["id"]?.string else { return row }
+                        return row["pr"]?["number"] == nil ? nil : row.with("card", .null).with("kind", "pr")
+                    }
                 case "/api/inbox/read" where b["unread"]?.bool != true: _rows.removeAll { keys.contains($0["key"]?.string ?? "") }
                 case "/api/inbox/answer", "/api/inbox/dismiss": _rows.removeAll { $0["key"]?.string == b["ref"]?.string }
                 default: break
@@ -82,6 +90,15 @@ final class InboxModelTests: XCTestCase {
     private static func item(_ key: String, _ group: String = "review", at: Double, later: Double = 0, asks: [JSONValue] = []) -> JSONValue {
         ["key": .string(key), "group": .string(group), "title": .string(key), "at": .number(at), "later": .number(later),
          "asks": .array(asks.isEmpty && group == "decide" ? [ask("a-" + key, ref: key)] : asks)]
+    }
+
+    /// A row with work in it: a card waiting to be accepted, a pull request,
+    /// or both.
+    private static func work(_ key: String, at: Double, card: String = "", pr: Int = 0, seen: Bool = false) -> JSONValue {
+        var row = item(key, at: at).with("kind", .string(card.isEmpty ? "pr" : "card")).with("seen", .bool(seen))
+        if !card.isEmpty { row = row.with("card", ["id": .string(card), "boardId": "b1", "board": "Release", "title": .string(key)]) }
+        if pr > 0 { row = row.with("pr", ["number": .number(Double(pr)), "url": "https://github.com/x/y/pull/1", "title": "Title", "need": "review"]) }
+        return row
     }
 
     /// "There is an inbox" is kept: left behind, the next test's phone would
@@ -321,5 +338,132 @@ final class InboxModelTests: XCTestCase {
         XCTAssertEqual(left, ["alma:q1"], "answered on the computer")
         m.use([])
         XCTAssertEqual(left, ["alma:q1"], "a computer that left answered nothing")
+    }
+
+    // MARK: Cards and pull requests
+
+    func testWorkThatWasLookedAtStaysAndIsQuiet() async {
+        let mac = Mac([Self.work("alma:c", at: ms, card: "k1"), Self.item("alma:r", at: ms - 1)])
+        let m = await model([("a", mac)])
+        XCTAssertEqual(m.news(.review), 2)
+        m.open(m.parts.review[0])
+        await wait { m.detail?.value != nil }
+        now += 2
+        m.move(1)
+        XCTAssertEqual(m.current?.item.key, "alma:r")
+        await wait { m.parts.review.contains { $0.item.seen } }
+        XCTAssertEqual(mac.sent.map(\.path), ["/api/inbox/read"])
+        XCTAssertEqual(mac.sent[0].body["seen"]?.bool, true)
+        XCTAssertEqual(keys(m.parts.review), ["alma:r", "alma:c"], "what is new comes first")
+        XCTAssertEqual(m.news(.review), 1)
+        XCTAssertEqual(m.badge, .dot)
+        XCTAssertNil(m.undo, "nothing left, so there is nothing to take back")
+    }
+
+    func testOnlyLookedAtWorkIsNoDot() async {
+        let m = await model([("a", Mac([Self.work("alma:p", at: ms, pr: 7, seen: true)]))])
+        XCTAssertEqual(keys(m.parts.review), ["alma:p"])
+        XCTAssertEqual(m.badge, .none)
+        XCTAssertEqual(m.news(.review), 0)
+    }
+
+    func testMarkAllReadLeavesTheWork() async {
+        let mac = Mac([Self.work("alma:p", at: ms, pr: 7), Self.item("alma:r", at: ms - 1)])
+        let m = await model([("a", mac)])
+        m.readAll()
+        await wait { mac.sent.count == 2 && m.parts.review.count == 1 && m.parts.review[0].item.seen }
+        XCTAssertEqual(keys(m.parts.review), ["alma:p"])
+        m.readAll()
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(mac.sent.count, 2, "told once")
+    }
+
+    func testALookThatDidNotArriveIsToldAgain() async {
+        let mac = Mac([Self.work("alma:p", at: ms, pr: 7)])
+        let m = await model([("a", mac)])
+        mac.refuse(500)
+        m.seen(computer: "a", key: "alma:p")
+        await wait { mac.sent.count == 1 }
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertFalse(m.parts.review[0].item.seen)
+        m.seen(computer: "a", key: "alma:p")
+        await wait { m.parts.review[0].item.seen }
+        XCTAssertEqual(mac.sent.count, 2)
+    }
+
+    func testPuttingWorkAwayTakesItOut() async {
+        let mac = Mac([Self.work("alma:c", at: ms, card: "k1")])
+        let m = await model([("a", mac)])
+        m.done(m.parts.review[0])
+        XCTAssertTrue(m.parts.review.isEmpty)
+        await wait { mac.sent.count == 1 }
+        XCTAssertNil(mac.sent[0].body["seen"], "not only looked at")
+        XCTAssertNotNil(m.undo)
+    }
+
+    func testKeptUnreadIsNewAgain() async {
+        let mac = Mac([Self.work("alma:c", at: ms, card: "k1", seen: true)])
+        let m = await model([("a", mac)])
+        m.keepUnread(m.parts.review[0])
+        await wait { m.parts.review.first?.item.seen == false }
+        XCTAssertEqual(mac.sent[0].body["unread"]?.bool, true)
+    }
+
+    func testAcceptingACardGoesOnToTheNext() async throws {
+        let mac = Mac([Self.work("alma:c", at: ms, card: "k1"), Self.item("alma:r", at: ms - 1)])
+        let m = await model([("a", mac)])
+        m.open(m.parts.review[0])
+        let card = try XCTUnwrap(m.current?.item.card)
+        let early = await m.accept(card)
+        XCTAssertFalse(early, "a tap meant for the card before")
+        now += 1
+        let ok = await m.accept(card)
+        XCTAssertTrue(ok)
+        XCTAssertEqual(mac.sent.map(\.path), ["/api/inbox/card"])
+        XCTAssertEqual(mac.sent[0].body["do"]?.string, "done")
+        XCTAssertEqual(m.current?.item.key, "alma:r")
+        XCTAssertNil(m.sending)
+    }
+
+    func testSentBackWithWordsItsPullRequestStays() async throws {
+        let mac = Mac([Self.work("alma:c", at: ms, card: "k1", pr: 7), Self.item("alma:r", at: ms - 1)])
+        let m = await model([("a", mac)])
+        let r = m.parts.review[0]
+        m.open(r)
+        now += 1
+        let card = try XCTUnwrap(r.item.card)
+        m.keep(missing: "Dark mode", on: r)
+        XCTAssertEqual(m.missing(on: r), "Dark mode")
+        mac.refuse(409)
+        let refused = await m.sendBack(card, "Dark mode")
+        XCTAssertFalse(refused)
+        XCTAssertNotNil(m.failure)
+        XCTAssertEqual(m.missing(on: r), "Dark mode", "not lost")
+        XCTAssertEqual(m.current?.id, r.id)
+        let ok = await m.sendBack(card, "Dark mode")
+        XCTAssertTrue(ok)
+        XCTAssertEqual(mac.sent[1].body["do"]?.string, "send")
+        XCTAssertEqual(mac.sent[1].body["text"]?.string, "Dark mode")
+        XCTAssertEqual(m.missing(on: r), "")
+        XCTAssertEqual(m.current?.item.key, "alma:r", "on to the next, though the row is still there")
+        XCTAssertTrue(keys(m.parts.review).contains("alma:c"))
+        XCTAssertNil(m.parts.review.first { $0.item.key == "alma:c" }?.item.card)
+    }
+
+    func testTheLastCardAcceptedGoesBackToTheList() async throws {
+        let m = await model([("a", Mac([Self.work("card:k1", at: ms, card: "k1")]))])
+        m.open(m.parts.review[0])
+        now += 1
+        let ok = await m.accept(try XCTUnwrap(m.current?.item.card))
+        XCTAssertTrue(ok)
+        XCTAssertNil(m.current)
+    }
+}
+
+private extension JSONValue {
+    func with(_ key: String, _ value: JSONValue) -> JSONValue {
+        guard case .object(var o) = self else { return self }
+        o[key] = value
+        return .object(o)
     }
 }

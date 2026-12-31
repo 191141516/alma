@@ -119,4 +119,10 @@ func TestSortAndCounts(t *testing.T) {
 	if d, r, l := Counts(items); d != 2 || r != 2 || l != 1 {
 		t.Fatal(d, r, l)
 	}
+	// One only looked at stays, below the news and in no number.
+	items = []Item{{Key: "old", Group: Review, At: 9, Seen: true}, {Key: "new", Group: Review, At: 1}}
+	Sort(items)
+	if d, r, l := Counts(items); items[0].Key != "new" || d != 0 || r != 1 || l != 0 {
+		t.Fatal(items[0].Key, d, r, l)
+	}
 }

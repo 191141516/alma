@@ -31,6 +31,7 @@ type ibxRig struct {
 	mu     sync.Mutex
 	rev    float64
 	items  []api.InboxItem
+	all    []api.InboxItem // as they came, for an undo
 	says   map[string]api.InboxDetail
 	calls  []string // "answer herdr:w1:p2 [{[2] }]"
 	refuse int      // the status the next write fails with
@@ -112,11 +113,17 @@ func ibxPlain() ([]api.InboxItem, map[string]api.InboxDetail) {
 	}
 }
 
-func newIbxRig(t *testing.T) *ibxRig {
+func newIbxRig(t *testing.T) *ibxRig { return newIbxRigOf(t, nil) }
+
+func newIbxRigOf(t *testing.T, fix func() ([]api.InboxItem, map[string]api.InboxDetail)) *ibxRig {
 	t.Helper()
 	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	g := &ibxRig{t: t, post: make(chan func(), 1024), rev: 1}
 	g.items, g.says = ibxFixture()
+	if fix != nil {
+		g.items, g.says = fix()
+	}
+	g.all = g.items
 	srv := httptest.NewServer(http.HandlerFunc(g.serve))
 	t.Cleanup(srv.Close)
 	a, _ := liveApp()
@@ -167,6 +174,9 @@ func (g *ibxRig) serve(w http.ResponseWriter, r *http.Request) {
 			Keys     []string
 			Until    float64
 			Unread   bool
+			Seen     bool
+			ID, Do   string
+			Text     string
 		}
 		_ = json.NewDecoder(r.Body).Decode(&in)
 		call := strings.TrimPrefix(what, "/") + " " + in.Ref + strings.Join(in.Keys, ",")
@@ -175,6 +185,12 @@ func (g *ibxRig) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		if in.Unread {
 			call += " unread"
+		}
+		if in.Seen {
+			call += " seen"
+		}
+		if what == "/card" {
+			call = strings.TrimSpace("card " + in.ID + " " + in.Do + " " + in.Text)
 		}
 		g.calls = append(g.calls, call)
 		if g.refuse != 0 {
@@ -199,15 +215,23 @@ func (g *ibxRig) serve(w http.ResponseWriter, r *http.Request) {
 			}
 		case "/read":
 			if in.Unread {
-				all, _ := ibxFixture()
-				for _, it := range all {
+				items = slices.DeleteFunc(items, func(it api.InboxItem) bool { return slices.Contains(in.Keys, it.Key) })
+				for _, it := range g.all {
 					if slices.Contains(in.Keys, it.Key) {
 						items = append(items, it)
+					}
+				}
+			} else if in.Seen {
+				for i := range items {
+					if slices.Contains(in.Keys, items[i].Key) {
+						items[i].Seen = true
 					}
 				}
 			} else {
 				items = slices.DeleteFunc(items, func(it api.InboxItem) bool { return slices.Contains(in.Keys, it.Key) })
 			}
+		case "/card":
+			items = slices.DeleteFunc(items, func(it api.InboxItem) bool { return it.Card != nil && it.Card.ID == in.ID })
 		}
 		g.items = items
 	}

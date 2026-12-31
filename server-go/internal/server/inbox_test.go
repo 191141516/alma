@@ -192,6 +192,15 @@ func (g *inboxRig) want(rows string) {
 	g.t.Fatalf("got\n%s\nwant\n%s", got, rows)
 }
 
+// later is after the moment a terminal that can't be seen keeps its rows.
+func (g *inboxRig) later() {
+	g.b.looking.Lock()
+	defer g.b.looking.Unlock()
+	for id := range g.b.missed {
+		g.b.missed[id] -= inboxMissing.Milliseconds()
+	}
+}
+
 func (g *inboxRig) first() *jsonx.Object {
 	g.t.Helper()
 	list, _ := routetest.Obj(g.t, g.reg, "GET", "/api/inbox", "", 200).Val("items").([]any)
@@ -600,13 +609,6 @@ func TestInboxHerdrAway(t *testing.T) {
 		return []herdr.Computer{{Name: "hq", Up: up}}, true
 	}
 	far, near := "hc:hq/t1", "p1"
-	later := func() { // the moment is over
-		g.b.looking.Lock()
-		defer g.b.looking.Unlock()
-		for id := range g.b.missed {
-			g.b.missed[id] -= inboxMissing.Milliseconds()
-		}
-	}
 	g.herdr(inboxPane(near, "working") + "," + inboxPane(far, "working"))
 	g.want("")
 	g.now(inboxPane(near, "done") + "," + inboxPane(far, "done"))
@@ -616,8 +618,8 @@ func TestInboxHerdrAway(t *testing.T) {
 		down()
 		g.now(inboxPane(near, "done"))
 		g.want(both)
-		later()
-		later()
+		g.later()
+		g.later()
 		g.want(both)
 		up, known = true, true
 		g.now(inboxPane(near, "done") + "," + inboxPane(far, "done"))
@@ -626,7 +628,7 @@ func TestInboxHerdrAway(t *testing.T) {
 	// Connected, with nothing of it listed: for a moment it may only be late.
 	g.now(inboxPane(near, "done"))
 	g.want(both)
-	later()
+	g.later()
 	g.want("review herdr:p1 reply")
 	// An agent that isn't recognised for a moment.
 	g.now(strings.Replace(inboxPane(near, "idle"), `"agent":"claude",`, "", 1) + "," + inboxPane("p2", "idle"))

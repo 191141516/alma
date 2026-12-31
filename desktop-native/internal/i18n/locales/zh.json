@@ -8332,7 +8332,8 @@
         "about": {
             "approval": "请求你的许可",
             "question": "有问题要问你",
-            "failed": "出错停下了"
+            "failed": "出错停下了",
+            "card": "等你验收"
         },
         "openChat": "打开对话",
         "done": "完成",
@@ -8340,7 +8341,8 @@
         "undo": {
             "read": "「{{title}}」已读",
             "readCount_one": "{{count}} 条已读",
-            "readCount_other": "{{count}} 条已读"
+            "readCount_other": "{{count}} 条已读",
+            "away": "“{{title}}” 已收起"
         },
         "silent": "这一轮没有留下文字。",
         "elsewhere": "已经不在收件箱里了",
@@ -8348,6 +8350,16 @@
         "tooLate": "那一轮已经结束，不能再回答了。",
         "expired": "那一轮已经结束，你的回答会作为新消息发过去。",
         "noAnswer": "不回答",
-        "send": "发送"
+        "send": "发送",
+        "keepInReview": "留在待验收",
+        "sendBack": "退回：还缺什么？",
+        "openCard": "打开卡片",
+        "pr": {
+            "fail": "CI 未通过",
+            "conflict": "有冲突",
+            "changes": "要求修改",
+            "review": "等待审查",
+            "merge": "可以合并"
+        }
     }
 }

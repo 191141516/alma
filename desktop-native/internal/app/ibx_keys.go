@@ -56,6 +56,8 @@ func (a *App) ibxShortcuts(c *ui.Context) {
 	case once(ui.KeyEnter):
 		if s.elsewhere {
 			a.ibxAdvance()
+		} else if pr := a.ibxPR(); pr != nil && a.ibxAsk() == nil {
+			openExternalWeb(pr.URL)
 		} else {
 			a.ibxSubmit()
 		}

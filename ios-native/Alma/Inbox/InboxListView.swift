@@ -38,6 +38,7 @@ struct InboxListPage: View {
     /// A card was picked: its page comes up.
     let open: () -> Void
     @Environment(\.sidebarSettings) private var settings
+    @Environment(\.openURL) private var openURL
     @State private var putOff: InboxRow?
 
     init(headerInPage: Bool, onBack: (() -> Void)?, beside: Bool = false, open: @escaping () -> Void) {
@@ -194,7 +195,8 @@ struct InboxListPage: View {
         }
         for p in InboxPart.allCases where !inbox.parts[p].isEmpty {
             let open = inbox.isOpen(p)
-            out.append(.head(p, count: inbox.parts[p].count, open: open, first: out.isEmpty))
+            let count = p == .review ? inbox.news(p) : inbox.parts[p].count
+            out.append(.head(p, count: count, open: open, first: out.isEmpty))
             if open { out += inbox.parts[p].map { .row($0, p) } }
         }
         return out
@@ -265,15 +267,18 @@ struct InboxListPage: View {
                 Button {
                     Haptics.selection()
                     withAnimation(Motion.snappy) { inbox.done(r) }
-                } label: { Label("Done", systemImage: "checkmark") }
+                } label: { Label(r.item.doneTitle, systemImage: "checkmark") }
                     .tint(Theme.Swipe.neutral)
             }
         }
         .contextMenu {
-            Button { app.openInboxChat(r) } label: { Label("Open Chat", systemImage: "arrow.up.right") }
+            Button { app.openInboxChat(r) } label: { Label(r.item.openTitle, systemImage: "arrow.up.right") }
+            if let pr = r.item.pr, let url = URL(string: pr.url) {
+                Button { openURL(url) } label: { Label("Open PR #\(String(pr.number))", systemImage: "arrow.triangle.pull") }
+            }
             if inbox.canAct(r) {
                 if r.item.group == .review {
-                    Button { withAnimation(Motion.snappy) { inbox.done(r) } } label: { Label("Done", systemImage: "checkmark") }
+                    Button { withAnimation(Motion.snappy) { inbox.done(r) } } label: { Label(r.item.doneTitle, systemImage: "checkmark") }
                 }
                 if p == .later {
                     Button { withAnimation(Motion.snappy) { inbox.wake(r) } } label: { Label("Back to List", systemImage: "arrow.uturn.backward") }
@@ -358,7 +363,7 @@ private struct InboxHead<End: View>: View {
     var body: some View {
         HStack(spacing: 6) {
             name
-            Text(count, format: .number).monospacedDigit().fontWeight(.regular)
+            if count > 0 { Text(count, format: .number).monospacedDigit().fontWeight(.regular) }
             if folded {
                 Image(systemName: "chevron.right").font(.system(size: size * 0.72, weight: .semibold))
                     .accessibilityHidden(true)
@@ -401,7 +406,7 @@ struct InboxChatRow: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 11) {
                 Text(row.item.name)
-                    .font(.system(size: titleSize, weight: .medium))
+                    .font(.system(size: titleSize, weight: row.item.seen ? .regular : .medium))
                     .foregroundStyle(Theme.Text.primary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 end
@@ -419,7 +424,7 @@ struct InboxChatRow: View {
         }
         .lineLimit(1)
         .padding(.vertical, 9)
-        .opacity(offline || row.item.later > 0 ? 0.6 : 1)
+        .opacity(offline || row.item.later > 0 || row.item.seen ? 0.6 : 1)
         .accessibilityElement(children: .combine)
     }
 
@@ -446,12 +451,14 @@ struct InboxChatRow: View {
 
     /// The words it has, or what it wants, or where it is from.
     static func about(_ row: InboxRow, _ app: AppModel) -> String {
+        if row.item.kind == .pr, let pr = row.item.pr { return pr.need.title + " · " + pr.line }
         if !row.item.preview.isEmpty { return flat(row.item.preview) }
         return switch row.item.kind {
         case .approval: String(localized: "Asks for permission")
-        case .question, .screen, .expired: String(localized: "Asks you something")
+        case .question, .screen, .expired, .legion, .run: String(localized: "Asks you something")
+        case .card: String(localized: "Waits for you to accept it")
         case .failed: String(localized: "Stopped with an error")
-        case .reply: from(row, app)
+        case .reply, .pr: from(row, app)
         }
     }
 
@@ -467,6 +474,7 @@ struct InboxChatRow: View {
         case .alma:
             parts = ["Alma"]
             if row.item.scheduled { parts.append(String(localized: "Routine")) }
+        case .board: parts = [String(localized: "Boards")]
         }
         if row.item.lead { parts.append("Lead") }
         if row.item.project != row.item.title { parts.append(row.item.project) }
@@ -492,6 +500,12 @@ struct InboxMark: View {
                 .foregroundStyle(Theme.Text.tertiary)
                 .frame(width: size, height: size)
                 .accessibilityLabel("Routine")
+        } else if row.item.source == .board {
+            Image(systemName: "rectangle.split.3x1")
+                .font(.system(size: size * 0.72, weight: .medium))
+                .foregroundStyle(Theme.Text.tertiary)
+                .frame(width: size, height: size)
+                .accessibilityLabel("Boards")
         } else {
             LeadAgentMark(agent: row.item.source == .herdr ? row.item.agent : "alma", size: size * 0.8)
                 .frame(width: size, height: size)

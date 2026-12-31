@@ -8257,7 +8257,8 @@
     "about": {
       "approval": "İzin istiyor",
       "question": "Sana bir şey soruyor",
-      "failed": "Hata vererek durdu"
+      "failed": "Hata vererek durdu",
+      "card": "Kabul etmeni bekliyor"
     },
     "openChat": "Sohbeti aç",
     "done": "Bitti",
@@ -8265,7 +8266,8 @@
     "undo": {
       "read": "“{{title}}” okundu",
       "readCount_one": "{{count}} okundu",
-      "readCount_other": "{{count}} okundu"
+      "readCount_other": "{{count}} okundu",
+      "away": "“{{title}}” kaldırıldı"
     },
     "silent": "Hiçbir şey yazmadan bitirdi.",
     "elsewhere": "Artık gelen kutusunda değil",
@@ -8273,6 +8275,16 @@
     "tooLate": "O tur bitti, artık yanıtlanamaz.",
     "expired": "O tur bitti. Yanıtın yeni bir mesaj olarak gider.",
     "noAnswer": "Yanıtlama",
-    "send": "Gönder"
+    "send": "Gönder",
+    "keepInReview": "İncelemede bırak",
+    "sendBack": "Geri gönder: hâlâ ne eksik?",
+    "openCard": "Kartı aç",
+    "pr": {
+      "fail": "Kontroller başarısız",
+      "conflict": "Çakışma var",
+      "changes": "Değişiklik istendi",
+      "review": "İnceleme bekliyor",
+      "merge": "Birleştirmeye hazır"
+    }
   }
 }

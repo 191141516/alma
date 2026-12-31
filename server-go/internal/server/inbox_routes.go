@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/yetone/alma/server-go/internal/board"
 	"github.com/yetone/alma/server-go/internal/dbrow"
 	"github.com/yetone/alma/server-go/internal/httpx"
 	"github.com/yetone/alma/server-go/internal/inbox"
@@ -88,6 +89,7 @@ func (b *inboxHub) register(r *router.Registry) {
 	h(http.MethodPost, "/api/inbox/dismiss", b.dismiss)
 	h(http.MethodPost, "/api/inbox/later", b.later)
 	h(http.MethodPost, "/api/inbox/read", b.read)
+	h(http.MethodPost, "/api/inbox/card", b.card)
 	h(http.MethodPost, "/api/inbox/adopt", b.adopt)
 }
 
@@ -119,7 +121,7 @@ func (b *inboxHub) payload(ctx context.Context) *jsonx.Object {
 
 func refOf(v any) (string, *lead.Ref, error) {
 	s, _ := v.(string)
-	p := lead.ParseRef(s)
+	p := inboxRef(s)
 	if p == nil || p.ComputerID != "" {
 		return "", nil, inboxErr(http.StatusBadRequest, "no such chat")
 	}
@@ -173,6 +175,9 @@ func (b *inboxHub) answer(ctx context.Context, o *jsonx.Object) error {
 		return err
 	}
 	id, _ := o.Val("ask").(string)
+	if mine, err := b.answerWork(ctx, id, o.Val("answers")); mine {
+		return err
+	}
 	a, err := b.kept(ctx, id)
 	if err != nil {
 		return err
@@ -281,6 +286,9 @@ func (b *inboxHub) dismiss(ctx context.Context, o *jsonx.Object) error {
 	if id == "" {
 		return inboxErr(http.StatusBadRequest, "ask is required")
 	}
+	if mine, err := b.dismissWork(ctx, id); mine {
+		return err
+	}
 	a, err := b.kept(ctx, id)
 	if err != nil {
 		return err
@@ -315,7 +323,22 @@ func (b *inboxHub) later(ctx context.Context, o *jsonx.Object) error {
 	until := time.UnixMilli(int64(f))
 	back := f <= 0 || !until.After(now)
 	for _, k := range keys {
-		p := lead.ParseRef(k)
+		p := inboxRef(k)
+		err := b.store.SetMark(ctx, k, func(m *inbox.Mark) {
+			m.Put, m.Later = 0, 0
+			if !back {
+				m.Put = now.UnixMilli()
+				if p.Kind == "card" {
+					m.Later = until.UnixMilli()
+				}
+			}
+		})
+		if err != nil {
+			return err
+		}
+		if p.Kind == "card" {
+			continue
+		}
 		body := jsonx.NewObject()
 		var status int
 		if p.Kind == "alma" {
@@ -365,8 +388,9 @@ func (b *inboxHub) tabOf(pane string) string {
 	return ""
 }
 
-// read marks chats as read, or with unread as not: {keys, unread?, at?}. An
-// Alma chat's own readAt moves with it, so every list agrees.
+// read marks chats as read, or with unread as not: {keys, seen?, unread?, at?}.
+// An Alma chat's own readAt moves with it, so every list agrees. A card or a
+// pull request in the row is done with here too, unless it was only seen.
 func (b *inboxHub) read(ctx context.Context, o *jsonx.Object) error {
 	keys, err := inboxKeys(o)
 	if err != nil {
@@ -397,7 +421,10 @@ func (b *inboxHub) read(ctx context.Context, o *jsonx.Object) error {
 		if err != nil {
 			return err
 		}
-		if p := lead.ParseRef(k); p.Kind == "alma" && !unread {
+		if err := b.markWork(ctx, k, unread, o.Val("seen") == true); err != nil {
+			return err
+		}
+		if p := inboxRef(k); p.Kind == "alma" && !unread {
 			body := jsonx.NewObject()
 			body.Set("at", float64(at))
 			if status, _ := b.s.selfCall(ctx, http.MethodPost, threadPath(p.ThreadID, "/read"), body); status/100 != 2 && status != http.StatusNotFound {
@@ -476,7 +503,14 @@ func (b *inboxHub) detail(ctx context.Context, key, ref string) (*jsonx.Object, 
 		return nil, err
 	}
 	var you, says string
-	if p.Kind == "alma" {
+	if p.Kind == "card" {
+		cards := b.cards()
+		i := slices.IndexFunc(cards, func(w board.Waiting) bool { return w.ID == p.ThreadID })
+		if i < 0 {
+			return nil, inboxErr(http.StatusNotFound, "no such card")
+		}
+		you, says = cards[i].Body, cards[i].Reply
+	} else if p.Kind == "alma" {
 		you, says = lastExchange(b.h.AlmaMessages(ctx, p.ThreadID, inboxDetailMessages))
 	} else {
 		if you, says, err = b.h.herdrExchange(ctx, p.Pane); err != nil {
@@ -490,8 +524,11 @@ func (b *inboxHub) detail(ctx context.Context, key, ref string) (*jsonx.Object, 
 	o.Set("ref", ref)
 	o.Set("you", clipRunes(you, inboxYouMax))
 	o.Set("says", clipRunes(says, inboxSaysMax))
-	if pr := b.h.ChildPR(ctx, p); pr != nil {
-		o.Set("pr", pr)
+	if p.Kind != "card" {
+		if pr := b.h.ChildPR(ctx, p); pr != nil {
+			o.Set("pr", pr)
+		}
+		b.prAgain(key)
 	}
 	return o, nil
 }

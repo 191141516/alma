@@ -8248,7 +8248,8 @@
         "about": {
             "approval": "請求你的許可",
             "question": "有問題要問你",
-            "failed": "出錯停下了"
+            "failed": "出錯停下了",
+            "card": "等你驗收"
         },
         "openChat": "開啟對話",
         "done": "完成",
@@ -8256,7 +8257,8 @@
         "undo": {
             "read": "「{{title}}」已讀",
             "readCount_one": "{{count}} 則已讀",
-            "readCount_other": "{{count}} 則已讀"
+            "readCount_other": "{{count}} 則已讀",
+            "away": "「{{title}}」已收起"
         },
         "silent": "這一輪沒有留下文字。",
         "elsewhere": "已經不在收件匣裡了",
@@ -8264,6 +8266,16 @@
         "tooLate": "那一輪已經結束，不能再回答了。",
         "expired": "那一輪已經結束，你的回答會作為新訊息送出。",
         "noAnswer": "不回答",
-        "send": "傳送"
+        "send": "傳送",
+        "keepInReview": "留在待驗收",
+        "sendBack": "退回：還缺什麼？",
+        "openCard": "開啟卡片",
+        "pr": {
+            "fail": "CI 未通過",
+            "conflict": "有衝突",
+            "changes": "要求修改",
+            "review": "等待審查",
+            "merge": "可以合併"
+        }
     }
 }
