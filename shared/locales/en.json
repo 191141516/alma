@@ -2189,17 +2189,12 @@
         },
         "permissions": {
             "title": "Permissions",
-            "heading": "System permissions",
             "intro": "What Alma is allowed to see on this Mac. Each one can be changed any time in System Settings.",
-            "onboardingIntro": "Alma needs a couple of system permissions to do its best work. Grant them now, or later in Settings.",
-            "local": "Everything stays on your machine. Alma only reads what it needs to answer your current question.",
-            "activityRecorderHint": "Records your screen and analyzes it with your chat model in the background. Off until you turn it on, here or later in Settings.",
             "checking": "Checking permissions…",
             "unknown": "Could not determine permission status.",
             "noneRequired": "No permissions are needed on {{platform}}.",
             "grant": "Grant",
             "pending": "Pending",
-            "continue": "Continue",
             "back": "Back",
             "toastTitle": "Permissions granted",
             "toastDesc": "Alma can now read your focused window and capture screen context.",
@@ -2210,7 +2205,7 @@
                 },
                 "screen_recording": {
                     "label": "Screen recording",
-                    "description": "Lets Alma capture the screen for tools that look at a page or an app"
+                    "description": "Lets Alma capture the screen, for Remote Screen on your phone, the activity recorder, and tools that look at an app"
                 }
             }
         },

@@ -2176,17 +2176,12 @@
         },
         "permissions": {
             "title": "Quyền",
-            "heading": "Quyền hệ thống",
             "intro": "Những gì Alma được phép xem trên máy Mac này. Mỗi quyền có thể thay đổi bất cứ lúc nào trong Cài đặt hệ thống.",
-            "onboardingIntro": "Alma cần một vài quyền hệ thống để hoạt động tốt nhất. Cấp ngay bây giờ, hoặc sau này trong Cài đặt.",
-            "local": "Mọi thứ đều ở lại trên máy của bạn. Alma chỉ đọc những gì cần để trả lời câu hỏi hiện tại của bạn.",
-            "activityRecorderHint": "Ghi lại màn hình và phân tích với mô hình trò chuyện của bạn ở chế độ nền. Mặc định tắt cho đến khi bạn bật, tại đây hoặc sau này trong Cài đặt.",
             "checking": "Đang kiểm tra quyền…",
             "unknown": "Không thể xác định trạng thái quyền.",
             "noneRequired": "Không cần quyền nào trên {{platform}}.",
             "grant": "Cấp quyền",
             "pending": "Đang chờ",
-            "continue": "Tiếp tục",
             "back": "Quay lại",
             "toastTitle": "Đã cấp quyền",
             "toastDesc": "Alma giờ có thể đọc cửa sổ đang hoạt động và chụp ngữ cảnh màn hình.",
@@ -2197,7 +2192,7 @@
                 },
                 "screen_recording": {
                     "label": "Ghi màn hình",
-                    "description": "Alma chụp màn hình cho các công cụ cần nhìn trang hoặc ứng dụng"
+                    "description": "Alma chụp màn hình cho Màn hình từ xa trên điện thoại, Ghi hoạt động và các công cụ cần nhìn ứng dụng"
                 }
             }
         },

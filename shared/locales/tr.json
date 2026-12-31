@@ -2177,17 +2177,12 @@
     },
     "permissions": {
       "title": "İzinler",
-      "heading": "Sistem izinleri",
       "intro": "Alma'nın bu Mac'te neleri görebileceği. Her biri Sistem Ayarları'ndan istediğiniz zaman değiştirilebilir.",
-      "onboardingIntro": "Alma'nın en iyi şekilde çalışması için birkaç sistem iznine ihtiyacı var. Şimdi ya da daha sonra Ayarlar'dan verebilirsiniz.",
-      "local": "Her şey kendi makinenizde kalır. Alma yalnızca mevcut sorunuzu yanıtlamak için gerekeni okur.",
-      "activityRecorderHint": "Ekranınızı kaydeder ve arka planda sohbet modelinizle analiz eder. Buradan veya sonra Ayarlar'dan açana kadar kapalıdır.",
       "checking": "İzinler denetleniyor…",
       "unknown": "İzin durumu belirlenemedi.",
       "noneRequired": "{{platform}} üzerinde izin gerekmez.",
       "grant": "İzin ver",
       "pending": "Bekliyor",
-      "continue": "Devam",
       "back": "Geri",
       "toastTitle": "İzinler verildi",
       "toastDesc": "Alma artık etkin pencerenizi okuyabilir ve ekran bağlamını yakalayabilir.",
@@ -2198,7 +2193,7 @@
         },
         "screen_recording": {
           "label": "Ekran kaydı",
-          "description": "Sayfayı veya uygulamayı görmesi gereken araçlar için Alma ekranı yakalar"
+          "description": "Telefondaki Uzak Ekran, Etkinlik Kaydedici ve uygulamayı görmesi gereken araçlar için Alma ekranı yakalar"
         }
       }
     },

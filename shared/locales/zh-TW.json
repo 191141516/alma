@@ -2181,17 +2181,12 @@
         },
         "permissions": {
             "title": "權限",
-            "heading": "系統權限",
             "intro": "Alma 在這台 Mac 上可以看到什麼。每一項都可以隨時在系統設定裡更改。",
-            "onboardingIntro": "Alma 需要幾項系統權限才能發揮全部能力。現在授予，或稍後在設定裡授予都可以。",
-            "local": "一切都留在你的電腦上。Alma 只讀取回答目前問題所需的內容。",
-            "activityRecorderHint": "記錄螢幕，並在背景用對話模型分析。預設關閉，可在這裡或稍後在設定裡開啟。",
             "checking": "正在檢查權限…",
             "unknown": "無法取得權限狀態。",
             "noneRequired": "{{platform}} 上不需要任何權限。",
             "grant": "授權",
             "pending": "待授權",
-            "continue": "繼續",
             "back": "返回",
             "toastTitle": "權限已授予",
             "toastDesc": "Alma 現在可以讀取目前視窗並取得螢幕上下文。",
@@ -2202,7 +2197,7 @@
                 },
                 "screen_recording": {
                     "label": "螢幕錄製",
-                    "description": "讓 Alma 擷取螢幕，供需要檢視頁面或應用程式畫面的工具使用"
+                    "description": "讓 Alma 擷取螢幕，用於手機上的遠端螢幕、活動記錄器，以及需要檢視應用程式畫面的工具"
                 }
             }
         },
