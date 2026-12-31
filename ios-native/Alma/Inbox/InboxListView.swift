@@ -62,7 +62,6 @@ struct InboxListPage: View {
         }
         .listStyle(.plain)
         .listSectionSpacing(0)
-        .noTopEdge()
         .environment(\.defaultMinListRowHeight, 0)
         .environment(\.defaultMinListHeaderHeight, 0)
         .scrollContentBackground(.hidden)

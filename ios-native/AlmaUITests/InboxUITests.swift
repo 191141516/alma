@@ -330,6 +330,21 @@ final class InboxUITests: XCTestCase {
         XCTAssertTrue(keys().contains("herdr:w9:p3"))
     }
 
+    /// The rows go under the title and the clock, and must not be read through
+    /// them.
+    func testRowsFadeUnderTheTop() throws {
+        fixture("past")
+        launch()
+        toTheInbox()
+        let head = app.buttons["inboxPart-past"].firstMatch
+        for _ in 0 ..< 4 where !(head.exists && head.isHittable) { app.swipeUp() }
+        wait(head, "nothing says where what was read is")
+        head.tap()
+        app.swipeUp()
+        sleep(1)
+        shot("inbox-30-scrolled")
+    }
+
     func testAllDoneStillHasWhatWasRead() throws {
         fixture("past")
         fixture("clear")
