@@ -72,6 +72,9 @@ type Item struct {
 	// Where it opens.
 	ThreadID, Pane, Tab, Workspace string
 	BoardID, CardID                string // a card with no chat of its own
+	// Mesh is the same for this terminal in the inbox of every computer that
+	// lists it, so a client that shows several has the chat once.
+	Mesh string
 }
 
 // JSON is the item as the clients get it.
@@ -133,7 +136,7 @@ func (it *Item) JSON() *jsonx.Object {
 		o.Set("seen", true)
 	}
 	open := jsonx.NewObject()
-	for _, kv := range [][2]string{{"threadId", it.ThreadID}, {"pane", it.Pane}, {"tab", it.Tab}, {"workspace", it.Workspace}, {"boardId", it.BoardID}, {"cardId", it.CardID}} {
+	for _, kv := range [][2]string{{"threadId", it.ThreadID}, {"pane", it.Pane}, {"tab", it.Tab}, {"workspace", it.Workspace}, {"mesh", it.Mesh}, {"boardId", it.BoardID}, {"cardId", it.CardID}} {
 		if kv[1] != "" {
 			open.Set(kv[0], kv[1])
 		}

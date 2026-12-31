@@ -103,7 +103,10 @@ func inboxErr(status int, msg string) error { return &lead.Error{Status: status,
 
 // payload is GET /api/inbox.
 func (b *inboxHub) payload(ctx context.Context) *jsonx.Object {
-	fresh := b.store.Meta(ctx, inboxAdopted) == ""
+	fresh, core := b.store.Meta(ctx, inboxAdopted) == "", ""
+	if b.s.herdrSvc != nil {
+		core = b.s.herdrSvc.CoreID()
+	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	o := b.countsLocked()
@@ -112,6 +115,9 @@ func (b *inboxHub) payload(ctx context.Context) *jsonx.Object {
 		list[i] = b.items[i].JSON()
 	}
 	o.Set("items", list)
+	if core != "" {
+		o.Set("core", core)
+	}
 	if fresh {
 		// Asks one client that keeps its own list of unread chats for it.
 		o.Set("adopt", true)

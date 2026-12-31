@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -550,6 +551,44 @@ func TestInboxHerdrRounds(t *testing.T) {
 	// Looked at in its terminal.
 	g.now(inboxPane("p1", "idle") + "," + inboxPane("p2", "idle"))
 	g.want("")
+}
+
+// A terminal two computers list has one name in the inbox of both.
+func TestInboxHerdrMesh(t *testing.T) {
+	g := newInboxRig(t)
+	on := func(id, core, status string) string {
+		return strings.Replace(inboxPane(id, status), `{`, `{"machine_id":"`+core+`",`, 1)
+	}
+	g.herdr(on("hc:t7", "c1", "working") + "," + on("hc:box/t9", "c2", "working") + "," + on("p1", "", "working"))
+	g.want("")
+	g.now(on("hc:t7", "", "done") + "," + on("hc:box/t9", "c2", "done") + "," + on("p1", "", "done"))
+	mesh := func() string {
+		g.b.look(context.Background())
+		var out []string
+		list, _ := routetest.Obj(t, g.reg, "GET", "/api/inbox", "", 200).Val("items").([]any)
+		for _, v := range list {
+			it := v.(*jsonx.Object)
+			m, _ := it.Val("open").(*jsonx.Object).Val("mesh").(string)
+			out = append(out, it.Val("key").(string)+"="+m)
+		}
+		slices.Sort(out)
+		return strings.Join(out, " ")
+	}
+	want := func(rows string) {
+		t.Helper()
+		got := ""
+		for end := time.Now().Add(8 * time.Second); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+			if got = mesh(); got == rows {
+				return
+			}
+		}
+		t.Fatalf("got\n%s\nwant\n%s", got, rows)
+	}
+	// One is of a computer that isn't known yet.
+	want("herdr:hc:box/t9=c2|t9 herdr:hc:t7= herdr:p1=")
+	// Its computer is told: the clients hear of it.
+	g.now(on("hc:t7", "c1", "done") + "," + on("hc:box/t9", "c2", "done") + "," + on("p1", "", "done"))
+	want("herdr:hc:box/t9=c2|t9 herdr:hc:t7=c1|t7 herdr:p1=")
 }
 
 // Muting stops the notifications of a chat. What it finished and what it asks

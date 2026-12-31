@@ -855,7 +855,7 @@ func (b *inboxHub) collect(ctx context.Context) (items []inbox.Item, wake int64,
 			if x == nil {
 				return nil
 			}
-			it.Source, it.Pane, it.Tab, it.Workspace = "herdr", x.ID, x.Tab, x.Workspace
+			it.Source, it.Pane, it.Tab, it.Workspace, it.Mesh = "herdr", x.ID, x.Tab, x.Workspace, x.Mesh
 			it.Title, it.Project, it.Agent = x.Title, x.Project, x.Agent
 			if x.Later > now {
 				it.Later = x.Later

@@ -108,6 +108,13 @@ a board card without one is `card:<id>`. A client leaves a `kind`, `source` or
 Each computer has its own inbox; a client that shows several puts them
 together. Times are Unix ms.
 
+Computers whose hc's are connected list each other's terminals, so one Herdr
+chat can be in the inbox of each. `open.mesh`, `<core>|<terminal>`, is the same
+in all of them, and `core` in the answer is the computer's own. A client that
+shows several has the chat once: when it can reach the computer the terminal
+lives on, what that one says of it counts, a row or none; else the row of
+another that lists it.
+
 ```ts
 type Item = {
   key: string;
@@ -123,7 +130,7 @@ type Item = {
   card?: { id: string; boardId: string; board: string; title: string };
   pr?: { number: number; url: string; title: string; need: 'fail' | 'conflict' | 'changes' | 'review' | 'merge' };
   asks: Ask[];
-  open: { threadId?: string; pane?: string; tab?: string; workspace?: string;
+  open: { threadId?: string; pane?: string; tab?: string; workspace?: string; mesh?: string;
           boardId?: string; cardId?: string };  // the last two: a card with no chat of its own
 };
 type Ask = {
@@ -135,7 +142,7 @@ type Ask = {
   readOnly?: true;                 // can't be answered from here
   ask: LeadAsk | null;             // as in lead.md; null for a screen that could not be read
 };
-type Inbox = { rev: number; decide: number; review: number; later: number; items: Item[]; adopt?: true };
+type Inbox = { rev: number; decide: number; review: number; later: number; items: Item[]; core?: string; adopt?: true };
 ```
 
 | Request | Body | |
