@@ -92,6 +92,10 @@ type CoreSource struct {
 	Far *FarSleep
 	// FarTitles is the titles of their chats.
 	FarTitles *FarTitles
+	// MainChats is Service.MainChats, set before the first Snapshot (nil:
+	// none).
+	MainChats func() map[string]string
+	mains     mainChats
 
 	mu sync.Mutex
 	// machines: the other machines hc is connected to, in the order first seen.
@@ -659,6 +663,7 @@ func (s *CoreSource) Snapshot() (*jsonx.Object, error) {
 	if doc != nil {
 		layout = doc.Val("value")
 	}
+	s.noteMainChats(terminals)
 	all := make([]any, len(terminals))
 	for i, t := range terminals {
 		all[i] = t
