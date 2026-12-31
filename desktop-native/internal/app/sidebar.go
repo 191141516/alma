@@ -23,7 +23,11 @@ func (a *App) sidebar(c *ui.Context, p *theme.Palette, op float32) {
 		a.rcRoot().hdsSidebar(c, p, op)
 		return
 	}
-	switch a.sidebarMode {
+	mode := a.sidebarMode
+	if a.rcAllOn() {
+		mode = "" // every computer's chats have one layout (rc_allhosts.go)
+	}
+	switch mode {
 	case "project":
 		a.sbProjectCard(c, p, op)
 	case "gtd":
@@ -62,7 +66,11 @@ func (a *App) sbSimpleCard(c *ui.Context, p *theme.Palette, op float32) {
 		if !collapsed {
 			a.hdsToggle(c, p, 0) // Alma/Herdr (hds_toggle.go)
 		}
-		a.threadListView(c, p, collapsed)
+		if a.rcAllOn() {
+			a.rcAllList(c, p) // rc_allhosts.go
+		} else {
+			a.threadListView(c, p, collapsed)
+		}
 		if !collapsed {
 			a.sbFooter(c, p)
 		}

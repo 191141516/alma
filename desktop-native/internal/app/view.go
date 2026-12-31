@@ -150,6 +150,7 @@ func (a *App) View(c *ui.Context) {
 	a.shortcuts(c)
 	a.sbShortcuts(c)
 	a.rcSideFrame(c, p)   // another computer's sidebar beside an agent (rc_side.go)
+	a.rcAllFrame(c, p)    // the other computers of All computers (rc_allhosts.go)
 	a.sbNarrowCollapse(c) // sidebar_narrow.go
 	a.hdsBadgeSync()      // hds_state.go: the Dock badge counts threads that need you
 	a.qwNtRouteSync()     // nt_route.go: the thread on screen puts its notification away
@@ -201,6 +202,7 @@ func (a *App) View(c *ui.Context) {
 	a.qwPlOverlays(c, p) // plugin input box, quick pick, confirm (qw_pl_dialogs.go)
 	a.qwPaOverlays(c, p) // prompt apps manager, editor, history (qw_pa_hooks.go)
 	a.rcSideOverlays(c, p)
+	a.rcAllOverlays(c, p)    // rc_allhosts.go
 	a.ux34DockOverlays(c, p) // ux34_side_home.go
 	a.rcOverlays(c, p)       // this computer's dialogs over the Alma side (rc_host.go)
 	if !a.gwcHideChrome() {

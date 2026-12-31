@@ -576,6 +576,9 @@ func (a *App) sbSubMenu(c *ui.Context, p *theme.Palette, t *api.Thread, x, y flo
 
 // sbEnterSelect starts Select Mode with id picked, anchored at key.
 func (a *App) sbEnterSelect(id string, key any) {
+	if a.rcAllShown() { // one computer's chats are picked at a time
+		a.rcShowHost(a.rcHostID())
+	}
 	a.ux21OwnMove()
 	a.selectMode, a.selected = true, map[string]bool{id: true}
 	a.sb.selAnchor, a.sb.selFromAt = key, time.Time{}

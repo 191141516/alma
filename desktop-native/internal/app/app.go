@@ -709,6 +709,9 @@ func (a *App) loadSettingsRun(c *api.Client, seq uint64, reqCtx context.Context,
 // lives in this computer's settings and rcSync copies it from the parent
 // every frame, so the parent switches it.
 func (a *App) setSidebarMode(mode string) {
+	if a.rcAllShown() {
+		a.rcShowHost(a.rcHostID()) // rc_allhosts.go: All computers has one layout
+	}
 	a.sidebarMode = mode
 	if mode == "smart" {
 		a.sb.smart.autoTriggered = false

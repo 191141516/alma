@@ -26,7 +26,8 @@ func (a *App) navigate(id string) {
 		ux34DockNavHook(a, id) // ux34_side_home.go
 		return
 	}
-	a.rcSideLeave() // rc_side.go
+	a.rcSideLeave()  // rc_side.go
+	a.rcAllLeave(id) // rc_allhosts.go
 	if ux34NavHook != nil && ux34NavHook(a, id) {
 		return
 	}
@@ -39,7 +40,8 @@ func (a *App) navigate(id string) {
 
 // pushNav records the current route before leaving it for id.
 func (a *App) pushNav(id string) {
-	a.rcSideLeave() // rc_side.go
+	a.rcSideLeave()  // rc_side.go
+	a.rcAllLeave(id) // rc_allhosts.go
 	if id == a.cvRoute() {
 		return
 	}
