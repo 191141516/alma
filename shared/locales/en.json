@@ -7590,7 +7590,12 @@
             "enableDesc": "Iterate unattended until verification passes",
             "keepOrRevertShort": "Keep or revert",
             "reviewGateDesc": "Independent reviewer checks each diff",
-            "tracksDesc": "Explore ideas simultaneously in separate worktrees"
+            "tracksDesc": "Explore ideas simultaneously in separate worktrees",
+            "limits": "Limits",
+            "limitAttempts": "Attempts",
+            "limitMinutes": "Time (minutes)",
+            "limitCost": "Cost (USD)",
+            "limitCostDesc": "Estimated at API prices. 0 for no limit"
         },
         "runs": {
             "emptyTitle": "No Autopilot runs yet",

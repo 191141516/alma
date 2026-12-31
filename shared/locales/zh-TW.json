@@ -7504,7 +7504,12 @@
             "enableDesc": "無人值守循環迭代直至驗證通過",
             "keepOrRevertShort": "保優回退",
             "reviewGateDesc": "由獨立模型把關每次改動的邏輯與品質",
-            "tracksDesc": "在獨立工作樹中並行探索思路"
+            "tracksDesc": "在獨立工作樹中並行探索思路",
+            "limits": "上限",
+            "limitAttempts": "嘗試次數",
+            "limitMinutes": "時長（分鐘）",
+            "limitCost": "花費（美元）",
+            "limitCostDesc": "依 API 價格估算，填 0 則不限"
         },
         "runs": {
             "emptyTitle": "尚無自動駕駛執行紀錄",

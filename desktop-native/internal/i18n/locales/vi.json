@@ -7510,7 +7510,12 @@
             "enableDesc": "Lặp tự động cho đến khi vượt qua xác minh",
             "keepOrRevertShort": "Giữ tốt, hoàn tác xấu",
             "reviewGateDesc": "Trình duyệt độc lập kiểm tra từng diff",
-            "tracksDesc": "Thử nghiệm song song trên các worktree riêng"
+            "tracksDesc": "Thử nghiệm song song trên các worktree riêng",
+            "limits": "Giới hạn",
+            "limitAttempts": "Số lần thử",
+            "limitMinutes": "Thời gian (phút)",
+            "limitCost": "Chi phí (USD)",
+            "limitCostDesc": "Ước tính theo giá API. 0 là không giới hạn"
         },
         "runs": {
             "emptyTitle": "Chưa có lượt chạy tự lái nào",

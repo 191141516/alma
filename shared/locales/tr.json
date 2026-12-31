@@ -7542,7 +7542,12 @@
       "enableDesc": "Doğrulama geçene kadar otonom yinele",
       "keepOrRevertShort": "İyileştirmeyi tut",
       "reviewGateDesc": "Bağımsız inceleyici her diffi denetler",
-      "tracksDesc": "Ayrı worktreelerde paralel fikir dene"
+      "tracksDesc": "Ayrı worktreelerde paralel fikir dene",
+      "limits": "Sınırlar",
+      "limitAttempts": "Deneme sayısı",
+      "limitMinutes": "Süre (dakika)",
+      "limitCost": "Maliyet (USD)",
+      "limitCostDesc": "API fiyatlarıyla tahmin edilir. Sınırsız için 0"
     },
     "runs": {
       "emptyTitle": "Henüz otopilot çalıştırması yok",

@@ -7543,7 +7543,12 @@
             "enableDesc": "検証に通るまで自動で反復",
             "keepOrRevertShort": "改善を保持・悪化を戻す",
             "reviewGateDesc": "独立レビュアーが差分を検査",
-            "tracksDesc": "別々の worktree で並行探索"
+            "tracksDesc": "別々の worktree で並行探索",
+            "limits": "上限",
+            "limitAttempts": "試行回数",
+            "limitMinutes": "時間（分）",
+            "limitCost": "費用（USD）",
+            "limitCostDesc": "API 価格での見積もり。0 で無制限"
         },
         "runs": {
             "emptyTitle": "オートパイロットの実行はまだありません",

@@ -7566,7 +7566,12 @@
             "enableDesc": "无人值守循环迭代直至验证通过",
             "keepOrRevertShort": "保优回退",
             "reviewGateDesc": "由独立模型把关每次改动的逻辑与代码质量",
-            "tracksDesc": "在独立工作树中并行探索不同思路"
+            "tracksDesc": "在独立工作树中并行探索不同思路",
+            "limits": "上限",
+            "limitAttempts": "尝试次数",
+            "limitMinutes": "时长（分钟）",
+            "limitCost": "花费（美元）",
+            "limitCostDesc": "按 API 价格估算，填 0 则不限"
         },
         "runs": {
             "emptyTitle": "暂无自动驾驶运行",

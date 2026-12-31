@@ -7588,7 +7588,12 @@
             "enableDesc": "검증 통과까지 무인 반복",
             "keepOrRevertShort": "개선 유지 · 악화 복원",
             "reviewGateDesc": "독립 리뷰어가 변경 품질 검토",
-            "tracksDesc": "별도 worktree에서 아이디어 병렬 탐색"
+            "tracksDesc": "별도 worktree에서 아이디어 병렬 탐색",
+            "limits": "한도",
+            "limitAttempts": "시도 횟수",
+            "limitMinutes": "시간(분)",
+            "limitCost": "비용(USD)",
+            "limitCostDesc": "API 가격 기준 추정치. 0이면 제한 없음"
         },
         "runs": {
             "emptyTitle": "아직 오토파일럿 실행이 없습니다",

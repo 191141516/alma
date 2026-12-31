@@ -7640,7 +7640,12 @@
             "enableDesc": "Автономные итерации до прохождения проверки",
             "keepOrRevertShort": "Сохранять лучшее",
             "reviewGateDesc": "Независимое ревью каждого diff",
-            "tracksDesc": "Параллельный поиск решений в отдельных worktree"
+            "tracksDesc": "Параллельный поиск решений в отдельных worktree",
+            "limits": "Лимиты",
+            "limitAttempts": "Попытки",
+            "limitMinutes": "Время (мин)",
+            "limitCost": "Стоимость (USD)",
+            "limitCostDesc": "Оценка по ценам API. 0 — без лимита"
         },
         "runs": {
             "emptyTitle": "Запусков автопилота пока нет",
