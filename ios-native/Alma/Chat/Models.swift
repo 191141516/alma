@@ -45,7 +45,7 @@ private struct ChatThreadFields: Sendable, Equatable {
     /// The bot this is (or was) the 1:1 chat of (metadata.botDm).
     var botDmId: String?
     /// The desktop GTD sidebar's status (`metadata.gtdStatus`): inbox,
-    /// todo, in_progress, done or archived. Inbox when unset.
+    /// todo, in_progress, done or archived. Unsorted when unset.
     var gtdStatus: String
     /// Thread labels it carries (`metadata.labelIds`).
     var labelIds: [String]

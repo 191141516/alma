@@ -55,6 +55,9 @@ struct AppSettings: Sendable, Equatable {
     /// Settings → General → Features to show: the ids unchecked there
     /// (general.hiddenFeatures; Settings/Features.swift).
     var hiddenFeatures: [String]
+    /// Where an unread message opens: its chat, or its card in the inbox
+    /// (general.unreadOpens, "chat" | "inbox").
+    var unreadOpensInbox: Bool
     /// The model for titles, memory and the other background tasks, and the
     /// one agents' replies are translated with, as "providerId:modelId"; nil:
     /// none set (Settings/BackgroundModel.swift).
@@ -86,6 +89,7 @@ struct AppSettings: Sendable, Equatable {
         herdrEnabled = json?["general"]?["herdrEnabled"]?.bool ?? true
         almaEnabled = (json?["general"]?["almaEnabled"]?.bool ?? true) || !herdrEnabled
         hiddenFeatures = json?["general"]?["hiddenFeatures"]?.array?.compactMap(\.string) ?? []
+        unreadOpensInbox = json?["general"]?["unreadOpens"]?.string == "inbox"
         toolModel = json?[BackgroundModel.tool.group]?["model"]?.string.flatMap { $0.isEmpty ? nil : $0 }
         translationModel = json?[BackgroundModel.translation.group]?["model"]?.string.flatMap { $0.isEmpty ? nil : $0 }
     }
