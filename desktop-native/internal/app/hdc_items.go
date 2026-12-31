@@ -102,7 +102,7 @@ func (a *App) hdcMarkdown(p *theme.Palette) *hdcMd {
 	}
 	derive := func(o *markdown.Options, size, lh float32, fg ui.Color) {
 		msgCopyOptions(o, &s.prose)
-		o.LinkIcon, o.LinkLabel = s.prose.LinkIcon, s.prose.LinkLabel
+		o.LinkIcon, o.LinkLabel = hdcFileLinkIcon(p.MutedForeground, s.prose.LinkIcon), hdcFileLinkLabel // hdc_filename.go
 		o.OnLinkClick = click
 		o.CodeLink = codeLink
 		// Emoji draw as Twemoji, as Alma's messages do (pol_twemoji.go),
@@ -557,7 +557,7 @@ func hdcImageVersioned(url, src, home string) string {
 	if strings.HasPrefix(p, "~/") && home != "" {
 		p = home + p[1:]
 	}
-	if !filepath.IsAbs(p) || strings.Contains(url, "://") && !strings.Contains(url, "/api/herdr/file?") && !strings.Contains(url, "/api/herdr/sent?") {
+	if !filepath.IsAbs(p) || strings.Contains(url, "://") && !strings.Contains(url, "/api/herdr/file?") && !strings.Contains(url, "/api/herdr/sent?") && !strings.Contains(url, "/api/files-abs") {
 		return url
 	}
 	if v := hdcFileVer(p); v != 0 {
@@ -1160,22 +1160,24 @@ func (a *App) hdcNotice(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, it *herd
 	id := "notice:" + it.ID
 	open := ps.open[id]
 	long := strings.Count(body, "\n") >= 4 || len([]rune(body)) > 240
-	replySurface(c.Key("long"), p).Children(func() {
-		b := ui.ButtonBase(c.Key("btn")).FillWidth().MinWidth(0).Justify(ui.Start).AlignItems(ui.Start).Gap(replyRowGap).Padding(12, replyRowPad).Transition(colorFade(hoverDuration))
-		if long && b.Hovered() {
-			b.Background(p.Foreground.Alpha(.035))
-		}
+	replyAside(c.Key("long"), p, nil, "", func() {
+		b := ui.ButtonBase(c.Key("btn")).AlignSelf(ui.Start).MaxWidthPercent(100).MinWidth(0).Justify(ui.Start).AlignItems(ui.Start).Gap(replyRowGap)
 		if !long {
 			b.Cursor(ui.CursorDefault)
 		}
+		fg, chev := p.MutedForeground, p.Foreground.Alpha(.4)
+		if long && b.Hovered() {
+			fg, chev = p.Foreground.Alpha(.86), p.Foreground.Alpha(.85)
+		}
+		fg, chev = fadeColor(b, "fg", fg, hoverDuration), fadeColor(b, "chev", chev, hoverDuration)
 		b.Children(func() {
-			t := ui.Text(c, body).FontSize(12.5).LineHeight(1.6).TextColor(p.MutedForeground).TextAlign(ui.Start).MinWidth(0).Grow(1).Shrink(1).Selectable()
+			t := ui.Text(c, body).FontSize(12.5).LineHeight(1.6).TextColor(fg).TextAlign(ui.Start).MinWidth(0).Shrink(1).Selectable()
 			if !open {
 				t.MaxLines(4).Ellipsis("…")
 			}
 			if long {
 				ui.Box(c).Margin(4, 0, 0, 0).Shrink(0).Children(func() {
-					hdcChevron(c, "chev", open, 12, p.Foreground.Alpha(.4))
+					hdcChevron(c, "chev", open, 12, chev)
 				})
 			}
 		})
@@ -1210,10 +1212,9 @@ func (a *App) hdcCompacted(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, itemI
 		}
 		hdcReveal(c, "reveal", open, func() {
 			md := a.hdcMarkdown(p)
-			// Room for the surface's hairline, which the fold would cut off.
-			ui.Column(c).FillWidth().Padding(8, 1, 1, 1).Children(func() {
-				replySurface(c, p).Padding(12, replyRowPad).Selectable().Children(func() {
-					markdown.View(c, summary, &md.note)
+			ui.Column(c).FillWidth().Padding(8, 0, 0, 0).Children(func() {
+				replyAside(c, p, nil, "", func() {
+					ui.Column(c).FillWidth().Selectable().Children(func() { markdown.View(c, summary, &md.note) })
 				})
 			})
 		})
@@ -1313,7 +1314,7 @@ func (a *App) hdcNoticeEvent(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, it 
 	}
 	filled := func(ss ...string) []string { return slices.DeleteFunc(ss, func(s string) bool { return s == "" }) }
 
-	replySurface(c.Key("event"), p).Children(func() {
+	replyList(c.Key("event")).Children(func() {
 		if replyRowView(c.Key("btn"), p, replyItem{
 			mark: func() {
 				ui.Icon(c, hdcNoticeSubjectIcon(ev.Subject)).Size(replyMark, replyMark).TextColor(p.MutedForeground)
@@ -1323,6 +1324,7 @@ func (a *App) hdcNoticeEvent(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, it 
 			place: strings.Join(filled(append([]string{note}, who...)...), " · "),
 			label: ev.Name,
 			about: strings.Join(filled(append([]string{said, subject, when}, who...)...), ", "),
+			quiet: true,
 			state: func() {
 				ui.Icon(c, icon).Size(12, 12).Shrink(0).TextColor(tint)
 				if when != "" {
@@ -1453,12 +1455,8 @@ func hdcCommandOutput(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, it *herdr.
 
 func (a *App) hdcRecap(c *ui.Context, p *theme.Palette, text, ask string) {
 	md := a.hdcMarkdown(p)
-	replySurface(c.Key("recap"), p).Padding(12, replyRowPad).Children(func() {
-		ui.Row(c).Gap(4.875).AlignItems(ui.Center).Margin(0, 0, 3.25, 0).Children(func() {
-			ui.Icon(c, hdciHistory).Size(11.375, 11.375).TextColor(p.MutedForeground)
-			ui.Text(c, i18n.T("herdr.chat.recap", "Recap")).FontSize(11).FontWeight(500).TextColor(p.MutedForeground)
-		})
-		ui.Column(c).Selectable().Children(func() {
+	replyAside(c.Key("recap"), p, hdciHistory, i18n.T("herdr.chat.recap", "Recap"), func() {
+		ui.Column(c).FillWidth().Selectable().Children(func() {
 			if ask != "" {
 				ui.Text(c, i18n.T("herdr.chat.recapAsk", "Original request: {{ask}}", "ask", ask)).FontSize(12.5).LineHeight(1.55).TextColor(p.MutedForeground).TextAlign(ui.Start).FillWidth().Margin(0, 0, 4.875, 0)
 			}
@@ -1484,7 +1482,7 @@ func (a *App) hdcTeammate(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, it *he
 		preview = ""
 	}
 	name := i18n.T("herdr.chat.teammateMessage", "Message from @{{name}}", "name", from)
-	replySurface(c.Key("mate"), p).Children(func() {
+	replyList(c.Key("mate")).Children(func() {
 		if replyRowView(c.Key("btn"), p, replyItem{
 			mark:  func() { ui.Icon(c, hdciMessageSquare).Size(replyMark, replyMark).TextColor(p.MutedForeground) },
 			title: name,
