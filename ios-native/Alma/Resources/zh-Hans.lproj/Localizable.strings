@@ -2665,6 +2665,8 @@
 "Another workspace needs you" = "其他工作区在等你";
 "inbox.decide" = "等你决定";
 "inbox.review" = "等你看";
+"inbox.read" = "已读";
+"inbox.putBack" = "放回收件箱";
 "inbox.previous" = "上一条";
 "inbox.next" = "下一条";
 "Congrats, you're all done" = "恭喜，没有待办了";

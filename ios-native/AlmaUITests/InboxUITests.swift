@@ -80,10 +80,11 @@ final class InboxUITests: XCTestCase {
         XCTAssertTrue(e.waitForExistence(timeout: 12), "the card isn't \(place)", line: line)
     }
 
-    private func toTheInbox() {
+    private func toTheInbox(rows: Bool = true) {
         let home = app.buttons["Inbox"].firstMatch
         wait(home, "no way to the inbox")
         home.tap()
+        guard rows else { return }
         wait(row("alma:mig"), "the inbox's rows didn't come")
     }
 
@@ -288,5 +289,59 @@ final class InboxUITests: XCTestCase {
         shot("inbox-13-elsewhere")
         app.buttons["inboxNext"].firstMatch.tap()
         at("1 / 4")
+    }
+
+    /// What was read is under the list, folded: it can be read again there,
+    /// and go back.
+    func testWhatWasReadCanBeReadAgain() throws {
+        fixture("past")
+        launch()
+        toTheInbox()
+        let head = app.buttons["inboxPart-past"].firstMatch
+        for _ in 0 ..< 4 where !(head.exists && head.isHittable) { app.swipeUp() }
+        wait(head, "nothing says where what was read is")
+        XCTAssertFalse(app.descendants(matching: .any)["inboxRow-alma:pa1"].exists, "it is folded")
+        shot("inbox-14-read-folded")
+        head.tap()
+        let one = row("alma:pa1")
+        for _ in 0 ..< 4 where !one.isHittable { app.swipeUp() }
+        sleep(1)
+        shot("inbox-15-read")
+        one.tap()
+        wait(app.buttons["inboxPutBack"].firstMatch, "no way back from the page")
+        XCTAssertFalse(app.buttons["inboxDone"].exists)
+        sleep(1)
+        shot("inbox-16-read-page")
+        app.buttons["inboxPutBack"].firstMatch.tap()
+        wait(app.buttons["inboxDone"].firstMatch, "it didn't become one that waits")
+        XCTAssertTrue(keys().contains("alma:pa1"))
+        sleep(1)
+        shot("inbox-17-put-back")
+        app.buttons["Back"].firstMatch.tap()
+        wait(row("alma:pa1"), "it isn't in the list")
+        sleep(1)
+        XCTAssertTrue(keys().contains("alma:pa1"), "leaving the page read it again")
+        let web = row("herdr:w9:p3")
+        for _ in 0 ..< 4 where !web.isHittable { app.swipeUp() }
+        web.swipeLeft()
+        let back = app.buttons["Put Back in Inbox"].firstMatch
+        if back.waitForExistence(timeout: 2), back.isHittable { shot("inbox-18-swipe"); back.tap() }
+        sleep(1)
+        XCTAssertTrue(keys().contains("herdr:w9:p3"))
+    }
+
+    func testAllDoneStillHasWhatWasRead() throws {
+        fixture("past")
+        fixture("clear")
+        launch()
+        toTheInbox(rows: false)
+        wait(app.descendants(matching: .any)["inboxEmpty"].firstMatch, "nothing says it is all done")
+        let head = app.buttons["inboxPart-past"].firstMatch
+        wait(head, "what was read is out of reach")
+        shot("inbox-19-all-done")
+        head.tap()
+        wait(row("alma:pa1"), "it doesn't open")
+        sleep(1)
+        shot("inbox-20-all-done-open")
     }
 }

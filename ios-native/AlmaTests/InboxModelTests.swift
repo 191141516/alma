@@ -12,13 +12,18 @@ final class InboxModelTests: XCTestCase {
         let isEncrypted = true
         private let lock = NSLock()
         private var _rows: [JSONValue]
+        /// What was read, the newest first; nil on an Alma that keeps none.
+        private var _past: [JSONValue]?
         private var _rev = 1.0
         private var _sent: [(path: String, body: JSONValue)] = []
         private var _refuse: Int?
         private var _none = false
         private var _deaf = false
 
-        init(_ rows: [JSONValue]) { _rows = rows }
+        init(_ rows: [JSONValue], past: [JSONValue]? = nil) {
+            _rows = rows
+            _past = past
+        }
 
         var sent: [(path: String, body: JSONValue)] { lock.withLock { _sent } }
         /// The next write is refused with this status.
@@ -29,7 +34,21 @@ final class InboxModelTests: XCTestCase {
         func hangsUp() { lock.withLock { _deaf = true } }
         func set(_ rows: [JSONValue]) { lock.withLock { _rows = rows; _rev += 1 } }
 
-        private var list: JSONValue { ["rev": .number(_rev), "items": .array(_rows)] }
+        private var list: JSONValue {
+            let j: JSONValue = ["rev": .number(_rev), "items": .array(_rows)]
+            return _past.map { j.with("read", .array($0)) } ?? j
+        }
+
+        /// Between what waits and what was read.
+        private func putBack(_ keys: Set<String>) {
+            guard let past = _past else { return }
+            _rows += past.filter { keys.contains($0["key"]?.string ?? "") }.map { $0.with("group", "review") }
+            _past = past.filter { !keys.contains($0["key"]?.string ?? "") }
+        }
+        private func putAway(_ keys: Set<String>) {
+            guard let past = _past else { return }
+            _past = _rows.filter { keys.contains($0["key"]?.string ?? "") }.map(InboxModelTests.past) + past
+        }
 
         func request(_ method: String, _ path: String, headers: [String: String], body: Data?) async throws -> HTTPResponse {
             lock.withLock {
@@ -47,14 +66,18 @@ final class InboxModelTests: XCTestCase {
                 let keys = Set((b["keys"]?.array ?? []).compactMap(\.string))
                 switch path {
                 case "/api/inbox/read" where b["seen"]?.bool == true: _rows = _rows.map { keys.contains($0["key"]?.string ?? "") ? $0.with("seen", true) : $0 }
-                case "/api/inbox/read" where b["unread"]?.bool == true: _rows = _rows.map { keys.contains($0["key"]?.string ?? "") ? $0.with("seen", false) : $0 }
+                case "/api/inbox/read" where b["unread"]?.bool == true:
+                    _rows = _rows.map { keys.contains($0["key"]?.string ?? "") ? $0.with("seen", false) : $0 }
+                    putBack(keys)
                 case "/api/inbox/card":
                     // The card goes; a pull request in the same row doesn't.
                     _rows = _rows.compactMap { row in
                         guard row["card"]?["id"]?.string == b["id"]?.string else { return row }
                         return row["pr"]?["number"] == nil ? nil : row.with("card", .null).with("kind", "pr")
                     }
-                case "/api/inbox/read" where b["unread"]?.bool != true: _rows.removeAll { keys.contains($0["key"]?.string ?? "") }
+                case "/api/inbox/read" where b["unread"]?.bool != true:
+                    putAway(keys)
+                    _rows.removeAll { keys.contains($0["key"]?.string ?? "") }
                 case "/api/inbox/answer", "/api/inbox/dismiss": _rows.removeAll { $0["key"]?.string == b["ref"]?.string }
                 default: break
                 }
@@ -99,6 +122,12 @@ final class InboxModelTests: XCTestCase {
         if !card.isEmpty { row = row.with("card", ["id": .string(card), "boardId": "b1", "board": "Release", "title": .string(key)]) }
         if pr > 0 { row = row.with("pr", ["number": .number(Double(pr)), "url": "https://github.com/x/y/pull/1", "title": "Title", "need": "review"]) }
         return row
+    }
+
+    /// The same row, read.
+    private nonisolated static func past(_ row: JSONValue) -> JSONValue { read(row, at: 5000) }
+    private nonisolated static func read(_ row: JSONValue, at: Double, back: Bool = true) -> JSONValue {
+        row.with("group", "read").with("asks", .array([])).with("readAt", .number(at)).with("back", .bool(back))
     }
 
     /// "There is an inbox" is kept: left behind, the next test's phone would
@@ -456,6 +485,64 @@ final class InboxModelTests: XCTestCase {
         now += 1
         let ok = await m.accept(try XCTUnwrap(m.current?.item.card))
         XCTAssertTrue(ok)
+        XCTAssertNil(m.current)
+    }
+
+    // MARK: What was read
+
+    func testWhatWasReadIsKeptUnderTheList() async {
+        let mac = Mac([Self.item("alma:r1", at: ms)], past: [Self.read(Self.item("alma:p1", at: ms), at: 1), Self.read(Self.item("alma:p2", at: 1), at: 2)])
+        let m = await model([("a", mac), ("b", Mac([], past: [Self.read(Self.item("alma:p3", at: 1), at: 3)]))])
+        XCTAssertEqual(keys(m.parts.past), ["alma:p3", "alma:p2", "alma:p1"], "of every computer, the last read first")
+        XCTAssertEqual(keys(m.parts.all), ["alma:r1"], "none of it waits")
+        XCTAssertFalse(m.isOpen(.past))
+        XCTAssertEqual(keys(m.deck), ["alma:r1"])
+        XCTAssertEqual(m.news(.past), 0)
+        m.done(m.parts.review[0])
+        await wait { m.parts.past.count == 4 }
+        XCTAssertEqual(m.badge, .none)
+        XCTAssertTrue(m.parts.isEmpty)
+    }
+
+    func testReadAgainAndPutBack() async {
+        let mac = Mac([Self.item("alma:r1", at: ms)], past: [Self.read(Self.item("alma:p1", at: ms), at: 2), Self.read(Self.item("alma:p2", at: ms), at: 1, back: false)])
+        let m = await model([("a", mac)])
+        m.fold(.past)
+        m.open(m.parts.past[0])
+        await wait { m.detail?.value != nil }
+        XCTAssertEqual(m.position?.at, 1)
+        XCTAssertFalse(m.canMove(-1), "what waits isn't come upon from here")
+        XCTAssertTrue(m.canMove(1))
+        now += 5
+        m.later(m.parts.past[0], until: now)
+        m.done(m.parts.past[0])
+        m.putBack(m.parts.past[1])
+        m.move(1)
+        XCTAssertEqual(m.current?.item.key, "alma:p2")
+        XCTAssertTrue(mac.sent.isEmpty, "looking at it again changes nothing")
+        m.open(m.parts.past[0])
+        m.putBack(m.parts.past[0])
+        await wait { m.parts.review.count == 2 }
+        XCTAssertEqual(mac.sent.map(\.path), ["/api/inbox/read"])
+        XCTAssertEqual(mac.sent.last?.body["unread"]?.bool, true)
+        XCTAssertEqual(m.current?.item.key, "alma:p1", "the card stays")
+        XCTAssertEqual(m.current?.item.group, .review, "as one that waits")
+        XCTAssertFalse(m.elsewhere)
+        now += 5
+        m.close()
+        XCTAssertEqual(mac.sent.count, 1, "and leaving it doesn't read it again")
+    }
+
+    func testAReadChatDoesNotComeUpByItself() async {
+        let mac = Mac([Self.item("alma:r1", at: ms), Self.item("alma:r2", at: ms - 1)], past: [Self.read(Self.item("alma:p1", at: ms), at: 2)])
+        let m = await model([("a", mac)])
+        m.fold(.past)
+        m.open(m.parts.review[1])
+        XCTAssertFalse(m.canMove(1), "the last that waits is the last")
+        m.done(m.parts.review[1])
+        XCTAssertEqual(m.current?.item.key, "alma:r1")
+        XCTAssertFalse(m.hasMore)
+        m.done(m.parts.review[0])
         XCTAssertNil(m.current)
     }
 }

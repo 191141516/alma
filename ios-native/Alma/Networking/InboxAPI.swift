@@ -8,6 +8,9 @@ import Foundation
 struct InboxList: Equatable, Sendable {
     let rev: Double
     let items: [InboxItem]
+    /// What was read or dealt with in the last days, the newest first: none
+    /// from an Alma that doesn't keep it.
+    let read: [InboxItem]
     /// As it came, for the copy on disk (InboxFeed).
     let json: JSONValue
 
@@ -17,15 +20,18 @@ struct InboxList: Equatable, Sendable {
         guard let j, let items = j["items"]?.array, let rev = j["rev"]?.double else { return nil }
         self.rev = rev
         self.items = items.compactMap(InboxItem.init)
+        read = (j["read"]?.array ?? []).compactMap(InboxItem.init)
         json = j
     }
 
-    static func == (a: InboxList, b: InboxList) -> Bool { a.rev == b.rev && a.items == b.items }
+    static func == (a: InboxList, b: InboxList) -> Bool { a.rev == b.rev && a.items == b.items && a.read == b.read }
 }
 
 /// One chat's row.
 struct InboxItem: Equatable, Sendable, Identifiable {
-    enum Group: String, Sendable { case decide, review }
+    /// `past`: read, or dealt with. It waits for nobody and is only there to
+    /// be looked up.
+    enum Group: String, Sendable { case decide, review, past = "read" }
     enum Source: String, Sendable { case alma, bot, herdr, board }
     enum Kind: String, Sendable {
         case question, approval, screen, expired, legion, run
@@ -56,6 +62,9 @@ struct InboxItem: Equatable, Sendable, Identifiable {
     /// Looked at, and nothing new since: only a card or a pull request stays
     /// in the list for that.
     let seen: Bool
+    /// A past row: when it was read, Unix ms, and whether it can go back.
+    let readAt: Double
+    let back: Bool
     let open: Open
 
     struct Open: Equatable, Sendable {
@@ -113,6 +122,8 @@ struct InboxItem: Equatable, Sendable, Identifiable {
         card = j["card"].flatMap(InboxBoardCard.init)
         pr = j["pr"].flatMap(InboxPR.init)
         seen = j["seen"]?.bool ?? false
+        readAt = j["readAt"]?.double ?? 0
+        back = j["back"]?.bool ?? false
         let o = j["open"]
         open = Open(threadId: o?["threadId"]?.string ?? "", pane: o?["pane"]?.string ?? "",
                     tab: o?["tab"]?.string ?? "", workspace: o?["workspace"]?.string ?? "",
@@ -120,6 +131,7 @@ struct InboxItem: Equatable, Sendable, Identifiable {
     }
 
     var date: Date { Date(timeIntervalSince1970: at / 1000) }
+    var readDate: Date { Date(timeIntervalSince1970: readAt / 1000) }
 }
 
 /// One thing a row's chat, or a thread of its lead's, waits for.

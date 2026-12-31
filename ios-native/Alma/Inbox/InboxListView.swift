@@ -84,7 +84,7 @@ struct InboxListPage: View {
         return !beside ? Theme.Surface.background : OrientationLock.isDuo ? Theme.Surface.grouped : .clear
     }
 
-    /// `alone`: nothing under it, put off or older.
+    /// `alone`: nothing under it, put off, older or read.
     private func nothing(_ alone: Bool) -> some View {
         VStack(spacing: 12) {
             Image(systemName: "cup.and.saucer")
@@ -169,8 +169,8 @@ struct InboxListPage: View {
     enum Line: Equatable, Identifiable {
         case head(InboxPart, count: Int, open: Bool, first: Bool)
         case row(InboxRow, InboxPart)
-        /// Nothing waits and there is nothing new to read. What was put off
-        /// or is old goes under it.
+        /// Nothing waits and there is nothing new to read. What was put off,
+        /// is old or was read goes under it.
         case empty(alone: Bool)
         case skeleton(Int)
 
@@ -191,11 +191,12 @@ struct InboxListPage: View {
         guard inbox.loaded else { return (0 ..< 5).map(Line.skeleton) }
         var out: [Line] = []
         if inbox.parts[.decide].isEmpty, inbox.parts[.review].isEmpty {
-            out.append(.empty(alone: inbox.parts[.older].isEmpty && inbox.parts[.later].isEmpty))
+            out.append(.empty(alone: [.older, .later, .past].allSatisfy { inbox.parts[$0].isEmpty }))
         }
         for p in InboxPart.allCases where !inbox.parts[p].isEmpty {
             let open = inbox.isOpen(p)
-            let count = p == .review ? inbox.news(p) : inbox.parts[p].count
+            // How much was read is of no use to anyone.
+            let count = p == .review || p == .past ? inbox.news(p) : inbox.parts[p].count
             out.append(.head(p, count: count, open: open, first: out.isEmpty))
             if open { out += inbox.parts[p].map { .row($0, p) } }
         }
@@ -214,7 +215,7 @@ struct InboxListPage: View {
 
     @ViewBuilder
     private func head(_ p: InboxPart, _ count: Int, _ open: Bool, _ first: Bool) -> some View {
-        let folds = p == .older || p == .later
+        let folds = p == .older || p == .later || p == .past
         let label = InboxHead(part: p, count: count, folded: !open, first: first) {
             if p == .review, count > 1 {
                 Button("Mark All Read") {
@@ -231,6 +232,7 @@ struct InboxListPage: View {
                 withAnimation(Motion.snappy) { inbox.fold(p) }
             } label: { label }
                 .buttonStyle(.pressableRow)
+                .accessibilityIdentifier("inboxPart-\(p)")
         } else {
             label
         }
@@ -248,7 +250,15 @@ struct InboxListPage: View {
         .buttonStyle(.pressableRow)
         .background { if beside { InboxPicked(id: r.id) } }
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            if inbox.canAct(r) {
+            if p == .past {
+                if r.item.back, inbox.canAct(r) {
+                    Button {
+                        Haptics.selection()
+                        withAnimation(Motion.snappy) { inbox.putBack(r) }
+                    } label: { putBack }
+                        .tint(Theme.Swipe.neutral)
+                }
+            } else if inbox.canAct(r) {
                 Button {
                     Haptics.selection()
                     if p == .later { withAnimation(Motion.snappy) { inbox.wake(r) } } else { putOff = r }
@@ -282,6 +292,10 @@ struct InboxListPage: View {
                 }
                 if p == .later {
                     Button { withAnimation(Motion.snappy) { inbox.wake(r) } } label: { Label("Back to List", systemImage: "arrow.uturn.backward") }
+                } else if p == .past {
+                    if r.item.back {
+                        Button { withAnimation(Motion.snappy) { inbox.putBack(r) } } label: { putBack }
+                    }
                 } else {
                     InboxLaterMenu(row: r)
                 }
@@ -289,6 +303,11 @@ struct InboxListPage: View {
         }
         .accessibilityIdentifier("inboxRow-\(r.item.key)")
     }
+}
+
+@MainActor
+private var putBack: some View {
+    Label(String(localized: "inbox.putBack", defaultValue: "Put Back in Inbox"), systemImage: "arrow.uturn.backward")
 }
 
 /// "Later", and until when.
@@ -387,6 +406,7 @@ private struct InboxHead<End: View>: View {
         case .review: Text(String(localized: "inbox.review", defaultValue: "To read"))
         case .older: Text("Earlier")
         case .later: Text("Later")
+        case .past: Text(String(localized: "inbox.read", defaultValue: "Read"))
         }
     }
 }
@@ -402,12 +422,15 @@ struct InboxChatRow: View {
     @ScaledMetric(relativeTo: .footnote) private var timeSize: CGFloat = 12.5
     @ScaledMetric(relativeTo: .footnote) private var markSize: CGFloat = 16
 
+    /// Read: it is there to be found, and leaves the eye to what waits.
+    private var past: Bool { row.item.group == .past }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 11) {
                 Text(row.item.name)
-                    .font(.system(size: titleSize, weight: row.item.seen ? .regular : .medium))
-                    .foregroundStyle(Theme.Text.primary)
+                    .font(.system(size: titleSize, weight: row.item.seen || past ? .regular : .medium))
+                    .foregroundStyle(past ? Theme.Text.secondary : Theme.Text.primary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 end
                     .font(.system(size: timeSize))
@@ -417,9 +440,9 @@ struct InboxChatRow: View {
             HStack(spacing: 11) {
                 Text(line)
                     .font(.system(size: smallSize))
-                    .foregroundStyle(Theme.Text.secondary)
+                    .foregroundStyle(past ? Theme.Text.tertiary : Theme.Text.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                InboxMark(row: row, size: markSize)
+                InboxMark(row: row, size: markSize).opacity(past ? 0.6 : 1)
             }
         }
         .lineLimit(1)
@@ -434,7 +457,7 @@ struct InboxChatRow: View {
             Text(LaterChoice.when(Date(timeIntervalSince1970: row.item.later / 1000)))
         } else {
             TimelineView(.periodic(from: .now, by: 30)) { tl in
-                Text(Lead.ago(row.item.date, now: tl.date)).monospacedDigit()
+                Text(Lead.ago(past ? row.item.readDate : row.item.date, now: tl.date)).monospacedDigit()
             }
         }
     }
