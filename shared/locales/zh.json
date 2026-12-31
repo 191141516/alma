@@ -6820,8 +6820,8 @@
         },
         "onboard": {
             "title": "设置编程助手",
-            "idleDetail": "Alma 会为你安装 Herdr Core 和一个编程助手，大约需要一两分钟。",
-            "start": "开始设置",
+            "idleDetail": "它们在 Herdr Core 里运行，关掉 Alma 也不会停。",
+            "start": "安装",
             "stoppedDetail": "启动后即可在这里查看和运行你的编程助手。",
             "working": "正在设置…",
             "workingDetail": "大约需要一两分钟，你可以继续使用 Alma。",

@@ -6835,8 +6835,8 @@
         },
         "onboard": {
             "title": "Set up coding agents",
-            "idleDetail": "Alma installs Herdr Core and a coding agent for you. It takes a minute or two.",
-            "start": "Set up",
+            "idleDetail": "Agents run in Herdr Core, so they keep going when you close Alma.",
+            "start": "Install",
             "stoppedDetail": "Start it to see and run your coding agents here.",
             "working": "Setting things up…",
             "workingDetail": "This takes a minute or two. You can keep using Alma.",

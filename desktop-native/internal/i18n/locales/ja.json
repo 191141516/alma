@@ -6797,8 +6797,8 @@
         },
         "onboard": {
             "title": "コーディングエージェントを設定",
-            "idleDetail": "Alma が Herdr Core とコーディングエージェントをインストールします。1〜2 分ほどかかります。",
-            "start": "設定する",
+            "idleDetail": "エージェントは Herdr Core の中で動くので、Alma を閉じても止まりません。",
+            "start": "インストール",
             "stoppedDetail": "起動すると、ここでコーディングエージェントを表示・実行できます。",
             "working": "設定しています…",
             "workingDetail": "1〜2 分ほどかかります。その間も Alma を使えます。",

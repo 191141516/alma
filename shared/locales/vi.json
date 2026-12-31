@@ -6767,8 +6767,8 @@
         },
         "onboard": {
             "title": "Thiết lập agent lập trình",
-            "idleDetail": "Alma cài đặt Herdr Core và một agent lập trình cho bạn. Việc này mất một hai phút.",
-            "start": "Thiết lập",
+            "idleDetail": "Agent chạy trong Herdr Core nên vẫn tiếp tục khi bạn đóng Alma.",
+            "start": "Cài đặt",
             "stoppedDetail": "Khởi động để xem và chạy các agent lập trình tại đây.",
             "working": "Đang thiết lập…",
             "workingDetail": "Việc này mất một hai phút. Bạn vẫn có thể tiếp tục dùng Alma.",

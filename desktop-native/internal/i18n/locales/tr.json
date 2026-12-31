@@ -6789,8 +6789,8 @@
     },
     "onboard": {
       "title": "Kodlama ajanlarını ayarlayın",
-      "idleDetail": "Alma sizin için Herdr Core ve bir kodlama ajanı yükler. Bir veya iki dakika sürer.",
-      "start": "Ayarlamaya başla",
+      "idleDetail": "Ajanlar Herdr Core içinde çalışır; Alma'yı kapatsanız da durmaz.",
+      "start": "Yükle",
       "stoppedDetail": "Burada kodlama ajanlarınızı görmek ve çalıştırmak için başlatın.",
       "working": "Ayarlanıyor…",
       "workingDetail": "Bir veya iki dakika sürer. Alma'yı kullanmaya devam edebilirsiniz.",

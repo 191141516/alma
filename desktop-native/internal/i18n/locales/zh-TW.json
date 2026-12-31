@@ -6760,8 +6760,8 @@
         },
         "onboard": {
             "title": "設定程式設計助手",
-            "idleDetail": "Alma 會為你安裝 Herdr Core 和一個程式設計助手，大約需要一兩分鐘。",
-            "start": "開始設定",
+            "idleDetail": "它們在 Herdr Core 裡執行，關掉 Alma 也不會停。",
+            "start": "安裝",
             "stoppedDetail": "啟動後即可在這裡檢視和執行你的程式設計助手。",
             "working": "正在設定…",
             "workingDetail": "大約需要一兩分鐘，你可以繼續使用 Alma。",

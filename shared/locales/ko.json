@@ -6833,8 +6833,8 @@
         },
         "onboard": {
             "title": "코딩 에이전트 설정",
-            "idleDetail": "Alma가 Herdr Core와 코딩 에이전트를 설치해 드려요. 1~2분 정도 걸려요.",
-            "start": "설정",
+            "idleDetail": "에이전트는 Herdr Core에서 실행되므로 Alma를 닫아도 멈추지 않아요.",
+            "start": "설치",
             "stoppedDetail": "시작하면 여기에서 코딩 에이전트를 보고 실행할 수 있어요.",
             "working": "설정하는 중…",
             "workingDetail": "1~2분 정도 걸려요. 그동안 Alma를 계속 쓸 수 있어요.",
