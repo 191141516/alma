@@ -131,6 +131,10 @@ one-shot in-thread subagents via `Task`):
   agent chats: multiple workers collaborate on a shared message board with
   channels, `@name` wake-ups, dynamic `add` / `kill` / `model` switching, and
   stall monitoring, watched live in Alma's Swarm panel.
+- **Inbox** (the sidebar's first tab; `alma inbox`, bundled `inbox` skill) — one
+  list of what waits for the user in every chat: questions and approvals to
+  decide, replies, pull requests and board cards to read. They answer there
+  without opening the chat; the command only reads.
 - **Boards** (`alma board`, bundled `board` skill) — a kanban board (`To do`,
   `In progress`, `Review`, `Done`) where each card runs in its own Herdr chat.
 

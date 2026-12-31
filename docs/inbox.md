@@ -214,3 +214,10 @@ is shown and nothing rings. A phone asks for it in its push settings
 
 Android gets the push only when `gone` has something in it: its icon has no
 number of its own to set.
+
+## From the command line
+
+`alma inbox` lists it and `alma inbox show <key>` prints one in full, both with
+`--json`. The bundled `inbox` skill tells agents when to use them. They only
+read, and there is no command that answers: what is asked in the inbox is the
+user's to decide, and an agent that could answer would decide for them.

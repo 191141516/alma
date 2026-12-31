@@ -53,6 +53,8 @@ The conversation opens on the right, where you can read and answer it without le
 
 A question waits for a day. After that its turn is over, and your answer goes to the chat as a new message.
 
+You can also ask in any chat what is waiting for you. The agent reads the inbox with `alma inbox` and tells you; the answers stay yours to give.
+
 To read unread messages in the inbox from the rest of Alma too, set **Settings → General → Clicking an unread message** to **Shows it in the inbox**.
 
 ## Thread Settings
