@@ -81,7 +81,7 @@ final class DemoUITests: XCTestCase {
         XCTAssertTrue(demo.waitForExistence(timeout: 30))
         demo.tap()
         if wide(app) { app.buttons[t("Alma, your conversation", "Alma，你的对话")].firstMatch.tap() }
-        store(app, "4-today") { app.buttons[self.t("Today", "今天")].firstMatch.tap() }
+        store(app, "4-today") { app.buttons[self.t("Today", "今日")].firstMatch.tap() }
         if !wide(app) { app.buttons[t("Chats and search", "对话和搜索")].firstMatch.tap() }
         store(app, "3-chat") { app.staticTexts[self.t("Two days in Kyoto", "京都两日行程")].firstMatch.tap() }
         back(app)
@@ -95,7 +95,7 @@ final class DemoUITests: XCTestCase {
         store(app, "5-boards") {
             self.boards(app)
             // An iPad has room for every column. A phone shows one: the one with the most to read.
-            if self.wide(app) { app.buttons[self.t("Hide Sidebar", "隐藏侧边栏")].firstMatch.tap() } else { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", self.t("Review", "待验收"))).firstMatch.tap() }
+            if self.wide(app) { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", self.t("Hide", "隐藏"))).firstMatch.tap() } else { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", self.t("Review", "待验收"))).firstMatch.tap() }
         }
     }
 
