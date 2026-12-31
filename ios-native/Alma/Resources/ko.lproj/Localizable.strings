@@ -63,7 +63,7 @@
 "Allow the camera in Settings, or paste the pairing link instead." = "설정에서 카메라를 허용하거나, 페어링 링크를 붙여넣으세요.";
 "Alma can't read %@'s chat on the computer it runs on. Use the screen view instead." = "%@ 에이전트가 실행 중인 컴퓨터에서 Alma가 채팅을 읽을 수 없어요. 대신 화면 보기를 사용하세요.";
 "Alma decides whether to tell you, and hands real work to a thread." = "알릴지 말지는 Alma가 판단하고, 본격적인 작업은 별도 채팅에 넘겨요.";
-"Alma didn't finish opening the last two times, so it opened on the chat list without restoring the last page. Updating Alma in TestFlight usually fixes this." = "최근 두 번 Alma가 끝까지 열리지 않아서, 마지막 페이지를 복원하지 않고 채팅 목록을 열었어요. 보통 TestFlight에서 Alma를 업데이트하면 해결돼요.";
+"Alma didn't finish opening the last two times, so it opened on the chat list without restoring the last page. Updating Alma usually fixes this." = "최근 두 번 Alma가 끝까지 열리지 않아서, 마지막 페이지를 복원하지 않고 채팅 목록을 열었어요. 보통 Alma를 업데이트하면 해결돼요.";
 "Alma couldn’t connect to the desktop D-Bus session bus on your computer." = "Alma가 컴퓨터의 데스크톱 D-Bus 세션 버스에 연결하지 못했어요.";
 "Alma on your Mac couldn’t read notifications. It will keep trying." = "Mac의 Alma가 알림을 읽지 못했어요. 계속 다시 시도할게요.";
 "Alma on your Mac needs Full Disk Access to read notifications. Turn it on in System Settings → Privacy & Security → Full Disk Access." = "Mac의 Alma가 알림을 읽으려면 전체 디스크 접근 권한이 필요해요. 시스템 설정 → 개인정보 보호 및 보안 → 전체 디스크 접근 권한에서 켜세요.";
@@ -2713,3 +2713,9 @@
 "Changes requested" = "변경 요청됨";
 "Waits for review" = "검토 대기";
 "Ready to merge" = "병합 가능";
+
+/* Demo */
+"Try the demo" = "데모 체험하기";
+"Leave the demo" = "데모 종료";
+"Demo" = "데모";
+"Not available in the demo." = "데모에서는 사용할 수 없어요.";
