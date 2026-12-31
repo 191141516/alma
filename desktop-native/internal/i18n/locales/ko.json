@@ -844,6 +844,7 @@
             "title": "Skill",
             "auto": "자동",
             "autoDesc": "메시지에 가장 알맞은 skill을 Alma가 자동으로 선택해요.",
+            "pickedDesc": "이 대화에서는 선택한 Skill만 사용합니다. 한 번만 쓰려면 메시지에 /를 입력하세요.",
             "selectAll": "모두 선택",
             "clearAll": "모두 해제",
             "bundled": "내장 Skill",

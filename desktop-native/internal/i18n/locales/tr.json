@@ -842,6 +842,7 @@
       "title": "Yetenekler",
       "auto": "Oto",
       "autoDesc": "Mesajınıza göre en ilgili yetenekleri Alma'nın otomatik seçmesine izin verin.",
+      "pickedDesc": "Bu sohbet yalnızca işaretlediğiniz yetenekleri kullanır. Birini tek seferlik kullanmak için mesajınıza / yazın.",
       "selectAll": "Tümünü seç",
       "clearAll": "Tümünü temizle",
       "bundled": "Yerleşik yetenekler",

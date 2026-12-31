@@ -841,6 +841,7 @@
             "title": "Kỹ năng",
             "auto": "Tự động",
             "autoDesc": "Để Alma tự chọn những kỹ năng phù hợp nhất theo tin nhắn của bạn.",
+            "pickedDesc": "Cuộc trò chuyện này chỉ dùng các kỹ năng bạn chọn. Để dùng một kỹ năng một lần, hãy gõ / trong tin nhắn.",
             "selectAll": "Chọn tất cả",
             "clearAll": "Bỏ chọn tất cả",
             "bundled": "Kỹ năng tích hợp",

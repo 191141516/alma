@@ -844,6 +844,7 @@
             "title": "Skills",
             "auto": "Auto",
             "autoDesc": "Let Alma automatically select the most relevant skills based on your message.",
+            "pickedDesc": "This chat uses only the skills you check. To use one just once, type / in your message.",
             "selectAll": "Select all",
             "clearAll": "Clear all",
             "bundled": "Built-in skills",

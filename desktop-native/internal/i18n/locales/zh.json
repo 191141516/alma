@@ -843,6 +843,7 @@
             "title": "技能",
             "auto": "自动",
             "autoDesc": "让 Alma 根据你的消息自动选择最相关的技能。",
+            "pickedDesc": "整个对话只用勾选的技能。只想用一次，就在消息里输入 / 点名。",
             "selectAll": "全选",
             "clearAll": "全不选",
             "bundled": "内置技能",
