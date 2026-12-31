@@ -8409,6 +8409,7 @@
         },
         "silent": "It finished without saying anything.",
         "elsewhere": "No longer in the inbox",
+        "away": "{{name}} can't be reached. You can answer once it's back.",
         "blind": "This one can only be answered in its chat.",
         "tooLate": "That turn is over, so this can no longer be answered.",
         "expired": "That turn is over. Your answer goes out as a new message.",

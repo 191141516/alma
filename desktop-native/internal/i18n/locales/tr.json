@@ -8282,6 +8282,7 @@
     },
     "silent": "Hiçbir şey yazmadan bitirdi.",
     "elsewhere": "Artık gelen kutusunda değil",
+    "away": "{{name}} bilgisayarına ulaşılamıyor. Geri gelince yanıtlayabilirsiniz.",
     "blind": "Bu yalnızca kendi sohbetinde yanıtlanabilir.",
     "tooLate": "O tur bitti, artık yanıtlanamaz.",
     "expired": "O tur bitti. Yanıtın yeni bir mesaj olarak gider.",

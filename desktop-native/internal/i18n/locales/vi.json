@@ -8229,6 +8229,7 @@
         },
         "silent": "Đã xong mà không viết gì.",
         "elsewhere": "Không còn trong hộp thư đến",
+        "away": "Không kết nối được với {{name}}. Bạn có thể trả lời khi máy có lại kết nối.",
         "blind": "Mục này chỉ trả lời được trong cuộc trò chuyện của nó.",
         "tooLate": "Lượt đó đã kết thúc nên không thể trả lời nữa.",
         "expired": "Lượt đó đã kết thúc. Câu trả lời của bạn sẽ được gửi thành tin nhắn mới.",

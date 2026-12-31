@@ -195,6 +195,12 @@ message goes (`ibx_open.go`, the setting `general.unreadOpens`: `chat` or
 `inbox`). In the inbox, reading never leaves it: only the right side changes.
 It can be hidden in Settings, "Features to show" (`inbox`).
 
+Every remembered computer that is connected has its inbox in the same list
+(`ibx_far.go`), through the connection its chats already use. A row says which
+computer it is on, and is read and answered there. One that drops out for a
+moment changes nothing; after 15 seconds its rows say it is offline, and can
+only be read.
+
 ## On the phones
 
 iOS `ios-native/Alma/Inbox/`, Android `android-native/.../inbox/`: the first
@@ -205,8 +211,12 @@ On every client `read` is a folded group at the end of the list. It never opens
 by itself, and a card of it brings up no other when it is put back.
 
 - **Every paired computer** keeps its own inbox. The phone follows
-  `/ws/inbox` of each and puts the lists together; what was last seen of a
-  computer that is away stays in the list, and can only be read.
+  `/ws/inbox` of each and puts the lists together, a Herdr chat that several
+  of them list once (`InboxMerge`, the same rule as on the desktop). What was
+  last seen of a computer that is away stays in the list, and can only be read.
+- **Done, Later and seen** go to every computer in reach that lists the chat,
+  an answer only to the one its row is from. When that changes, with the card
+  open, what was begun on the card stays.
 - **The number** on the tab and on the app's icon is `decide`, added up over
   the computers.
 - **A click on an unread message** (a notification, a row under Unread) opens
@@ -220,13 +230,15 @@ is shown and nothing rings. A phone asks for it in its push settings
 (`inbox`: `count` or `wake`); one that turned notifications off gets none.
 
 ```json
-{"kind": "inbox", "count": "2", "gone": "alma:t1@1767190000000 herdr:w1:p2@1767190000000", "mac": "mac1"}
+{"kind": "inbox", "count": "2", "far": "core2:1", "gone": "alma:t1@1767190000000 herdr:w1:p2@1767190000000", "mac": "mac1"}
 ```
 
 - `count`: how many wait for a decision on that computer. A phone paired with
   this computer alone asks for `count`, and iOS sets it as the icon's number
   (`aps.badge`) without starting the app; one with several asks for `wake`
   and adds them up itself.
+- `far`: how many of those live on which other computer, by its `core`. That
+  one tells of them too, so a phone paired with both leaves them out here.
 - `gone`: chats that left the inbox, and when. Their notifications leave the
   phone, except those that came later. At most 40.
 

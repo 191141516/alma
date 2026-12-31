@@ -41,6 +41,8 @@ With several chats and agents at work, the first tab of the sidebar, **Inbox**, 
 
 The conversation opens on the right, where you can read and answer it without leaving the inbox. **Open chat** takes you to it. Chats with muted notifications are in the inbox too; they just don't alert you.
 
+[Other computers](/features/herdr#other-computers) you added have their inbox in the same list while they are connected. A row says which computer it is on.
+
 | Key | Action |
 |-----|--------|
 | `↑` / `↓` | Previous / next |
