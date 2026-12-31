@@ -2667,7 +2667,8 @@
 "inbox.review" = "等你看";
 "inbox.previous" = "上一条";
 "inbox.next" = "下一条";
-"Nothing waits for you" = "没有等你处理的事";
+"Congrats, you're all done" = "恭喜，没有待办了";
+"Time for a cup of tea" = "可以轻松地喝杯茶了";
 "Mark All Read" = "全部已读";
 "Asks for permission" = "请求你的许可";
 "Asks you something" = "有问题要问你";

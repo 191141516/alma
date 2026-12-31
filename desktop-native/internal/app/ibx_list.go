@@ -160,19 +160,17 @@ func (a *App) ibxList(c *ui.Context, p *theme.Palette) {
 	})
 }
 
-// ibxNone is the list with no rows, said quietly: the page beside it has the
-// loud words, and what to do when the inbox can't be read.
+// ibxNone is the list with no rows: all of it was dealt with, which is good
+// news and is said as such. What to do when the inbox can't be read is on the
+// page beside it.
 func (a *App) ibxNone(c *ui.Context, p *theme.Palette) {
-	says := ""
-	switch {
-	case a.ibx.data != nil:
-		says = i18n.T("inbox.none", "Inbox is empty")
-	case a.ibx.err != "" && !a.ibx.getting:
-		says = i18n.T("personal.today.loadFailed", "Couldn't load")
-	}
 	ui.Column(c.Key("ibx-none")).Grow(1).MinHeight(0).Padding(0, 13).AlignItems(ui.Center).Justify(ui.Center).Children(func() {
-		if says != "" {
-			ui.Text(c, says).FontSize(13).LineHeight(1.5).TextColor(p.MutedForeground).TextAlign(ui.Center)
+		switch {
+		case a.ibx.data != nil:
+			ui.Text(c, i18n.T("inbox.none", "Congrats, you're all done")).FontSize(13).LineHeight(1.5).FontWeight(500).TextColor(p.Foreground).TextAlign(ui.Center)
+			ui.Text(c, i18n.T("inbox.tea", "Time for a cup of tea")).FontSize(12.5).LineHeight(1.5).TextColor(p.MutedForeground).TextAlign(ui.Center).Margin(2, 0, 0, 0)
+		case a.ibx.err != "" && !a.ibx.getting:
+			ui.Text(c, i18n.T("personal.today.loadFailed", "Couldn't load")).FontSize(13).LineHeight(1.5).TextColor(p.MutedForeground).TextAlign(ui.Center)
 		}
 	})
 }

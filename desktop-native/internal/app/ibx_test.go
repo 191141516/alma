@@ -736,9 +736,10 @@ func TestInboxListIsNeverBlank(t *testing.T) {
 	g.until("no rows", func() bool { return len(g.a.ibx.data.Items) == 0 })
 	g.a.navigate(ibxRoute)
 	g.settle()
-	side := g.tt.FindAll("Inbox is empty")
-	if len(side) == 0 || side[0].X+side[0].W > g.a.sb.width {
-		t.Errorf("the sidebar does not say that it is empty; texts %q", g.tt.Texts())
+	for _, says := range []string{"Congrats, you're all done", "Time for a cup of tea"} {
+		if side := g.tt.FindAll(says); len(side) != 1 || side[0].X+side[0].W > g.a.sb.width {
+			t.Errorf("the sidebar does not say %q; texts %q", says, g.tt.Texts())
+		}
 	}
 	if page := g.tt.FindAll("Nothing waits for you"); len(page) == 0 || page[0].X < g.a.sb.width {
 		t.Errorf("the page does not say that nothing waits; texts %q", g.tt.Texts())
@@ -747,7 +748,7 @@ func TestInboxListIsNeverBlank(t *testing.T) {
 	g.a.ibx.data, g.a.ibx.err, g.a.ibx.getting = nil, "The server did not answer.", false
 	g.a.redrawAll()
 	g.settle()
-	if !g.tt.HasText("Couldn't load") {
+	if !g.tt.HasText("Couldn't load") || g.tt.HasText("Congrats, you're all done") {
 		t.Errorf("the sidebar is blank when the inbox can't be read; texts %q", g.tt.Texts())
 	}
 
@@ -758,8 +759,44 @@ func TestInboxListIsNeverBlank(t *testing.T) {
 	g.a.ibxFetch()
 	g.until("the plain rows", func() bool { return g.a.ibx.data != nil && len(g.a.ibx.data.Items) == 2 })
 	g.settle()
-	if g.tt.HasText("Inbox is empty") || !g.tt.HasText("每日总结") {
+	if g.tt.HasText("Congrats, you're all done") || !g.tt.HasText("每日总结") {
 		t.Errorf("rows came and the list still says it is empty; texts %q", g.tt.Texts())
+	}
+}
+
+// An empty inbox is good news in every language, whole in the narrowest
+// sidebar. ALMA_E2E_SHOTS keeps the window, light and dark.
+func TestInboxEmptyCongratulates(t *testing.T) {
+	g := newIbxRig(t)
+	t.Cleanup(func() { i18n.SetLanguage("en") })
+	g.mu.Lock()
+	g.items = []api.InboxItem{}
+	g.rev++
+	g.mu.Unlock()
+	g.a.ibxFetch()
+	g.until("no rows", func() bool { return len(g.a.ibx.data.Items) == 0 })
+	g.a.navigate(ibxRoute)
+	g.tt.SetScale(2)
+	wide := g.a.sb.width
+	for _, lang := range []string{"en", "zh", "zh-TW", "ja", "ko", "ru", "tr", "vi"} {
+		i18n.SetLanguage(lang)
+		none, tea := i18n.T("inbox.none", ""), i18n.T("inbox.tea", "")
+		for _, w := range []float32{sbMinW(), wide} {
+			g.a.sb.width = w
+			g.a.redrawAll()
+			g.settle()
+			for _, says := range []string{none, tea} {
+				at := g.tt.FindAll(says)
+				if says == "" || len(at) != 1 || at[0].X < sidebarMargin || at[0].X+at[0].W > sidebarMargin+w {
+					t.Errorf("%s at %.0f: %q is at %v", lang, w, says, at)
+				}
+			}
+		}
+		for _, dark := range []bool{false, true} {
+			g.tt.SetDark(dark)
+			g.settle()
+			botIMShot(t, g.tt, fmt.Sprintf("inbox-empty-%s-dark=%v.png", lang, dark))
+		}
 	}
 }
 

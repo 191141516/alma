@@ -86,14 +86,20 @@ struct InboxListPage: View {
     /// `alone`: nothing under it, put off or older.
     private func nothing(_ alone: Bool) -> some View {
         VStack(spacing: 12) {
-            Image(systemName: "tray")
+            Image(systemName: "cup.and.saucer")
                 .font(.system(size: 30, weight: .regular))
                 .foregroundStyle(Theme.Text.tertiary)
                 .accessibilityHidden(true)
-            Text("Nothing waits for you")
-                .font(.subheadline)
-                .foregroundStyle(Theme.Text.secondary)
-                .lineLimit(1)
+            VStack(spacing: 3) {
+                Text("Congrats, you're all done")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Theme.Text.primary)
+                Text("Time for a cup of tea")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.Text.secondary)
+            }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 24)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, alone ? 180 : 96)

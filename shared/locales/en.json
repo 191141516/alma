@@ -8351,7 +8351,8 @@
         "later": "Later",
         "allRead": "Mark all read",
         "empty": "Nothing waits for you",
-        "none": "Inbox is empty",
+        "none": "Congrats, you're all done",
+        "tea": "Time for a cup of tea",
         "about": {
             "approval": "Asks for permission",
             "question": "Asks you something",

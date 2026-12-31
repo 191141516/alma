@@ -19,6 +19,10 @@ const ibxColW = 720
 // buttons and a readable title.
 const ibxBarMinW = 420
 
+// ibxCup is a cup on its saucer, for when nothing waits; the phones have the
+// same one.
+var ibxCup = lucide(`<path d="M4.5 5h12v6.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"></path><path d="M16.5 7H18a2.5 2.5 0 0 1 0 5h-1.5"></path><path d="M3 20h15"></path>`)
+
 // ibxPage is the open row: who it is from, what was asked, the last answer,
 // and under it what it waits for.
 func (a *App) ibxPage(c *ui.Context, p *theme.Palette) {
@@ -39,7 +43,7 @@ func (a *App) ibxPage(c *ui.Context, p *theme.Palette) {
 	rows := a.ibxRows()
 	a.ibxSettle(rows)
 	if s.sel == "" {
-		hdsEmpty(c, p, sbIInbox, false, i18n.T("inbox.empty", "Nothing waits for you"), "")
+		hdsEmpty(c, p, ibxCup, false, i18n.T("inbox.empty", "Nothing waits for you"), "")
 		return
 	}
 	k := a.ibxAsk()
