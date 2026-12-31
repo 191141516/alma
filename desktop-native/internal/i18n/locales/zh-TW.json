@@ -8224,8 +8224,7 @@
         "about": {
             "approval": "請求你的許可",
             "question": "有問題要問你",
-            "failed": "出錯停下了",
-            "reply": "回覆了你"
+            "failed": "出錯停下了"
         },
         "openChat": "開啟對話",
         "done": "完成",
@@ -8235,6 +8234,7 @@
             "readCount_one": "{{count}} 則已讀",
             "readCount_other": "{{count}} 則已讀"
         },
+        "silent": "這一輪沒有留下文字。",
         "elsewhere": "已經不在收件匣裡了",
         "blind": "這一則只能到原對話裡回答。",
         "tooLate": "那一輪已經結束，不能再回答了。",

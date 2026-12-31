@@ -1,6 +1,7 @@
 package app
 
 import (
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -133,7 +134,7 @@ func (a *App) ibxList(c *ui.Context, p *theme.Palette) {
 		}
 		return lines[i].key()
 	}
-	s.list.Estimate = ibxRowH + 1
+	s.list.Estimate = ibxRowH + ibxRowGap
 	ui.Column(c.Key("ibx-list")).Grow(1).MinHeight(0).Padding(6.5).Children(func() {
 		more := a.ibxFolds().slide()
 		list := ui.List(c, &s.list, len(lines)+more, func(i int) {
@@ -155,26 +156,48 @@ func (a *App) ibxList(c *ui.Context, p *theme.Palette) {
 	})
 }
 
-// ibxHead is a part's header. The reply part's has Mark all read at its end,
-// under the pointer.
+// ibxHead is a part's name, small and quiet over its rows, on the line their
+// marks start on. Its arrow comes after it, under the pointer or while the
+// part is shut; Mark all read at its end, for what is only to be read.
 func (a *App) ibxHead(c *ui.Context, p *theme.Palette, l ibxLine, first bool) {
 	s := &a.ibx
 	name, open := ibxSecName(l.sec), !s.folded(l.sec)
-	top := sbHeadUnder() * 2
+	top := float32(10)
 	if first {
 		top = 0
 	}
 	row := sbHeadRow(ui.ButtonBase(c.Key("head")).FillWidth().Label(name)).Margin(top, 0, 1, 0)
-	if row.Hovered() {
-		row.Background(sbHoverFill(p))
+	hovered := row.Hovered()
+	if w3On() {
+		if hovered {
+			row.Background(sbHoverFill(p))
+		}
+	} else {
+		row.PaddingStart(ibxRowIn)
 	}
 	row.Transition(colorFade(rowDuration))
+	fg := p.MutedForeground
+	if hovered {
+		fg = p.Foreground
+	}
+	fg = fadeColor(row, ibxRowFgKey{}, fg, rowDuration)
 	acted := false
 	row.Children(func() {
-		sbHeadLeadBare(c, p, open)
-		sbHeadName(c, p, name)
+		if w3On() {
+			sbHeadLeadBare(c, p, open)
+			sbHeadName(c, p, name)
+		} else {
+			ui.Text(c.Key("name"), name).FontSize(12).LineHeight(1.4).FontWeight(500).TextColor(fg).
+				Shrink(1).MinWidth(0).TextAlign(ui.Start).MaxLines(1).Ellipsis("…")
+			v := float32(0)
+			if hovered || !open {
+				v = 1
+			}
+			ch := sbHeadChev(c, p, open).MarginStart(3)
+			ch.Opacity(ch.AnimateWith(ibxChevKey{}, v, rowDuration, twDefault))
+		}
 		ui.Spacer(c).Grow(1)
-		if row.Hovered() && (l.sec == ibxSecReview || l.sec == ibxSecOlder) {
+		if hovered && (l.sec == ibxSecReview || l.sec == ibxSecOlder) {
 			if sbHeadAction(c, p, "all", i18n.T("inbox.allRead", "Mark all read"), nil).Clicked() {
 				acted = true
 				a.ibxReadAll(l.sec)
@@ -208,40 +231,50 @@ func (a *App) ibxReadAll(sec int) {
 
 const (
 	// ibxRowH is a row's height: its title and a line of what it is about.
-	ibxRowH = 42
-	// ibxWordsH is its two lines and the 1 between them.
-	ibxWordsH = mgText*lhSm + 1 + textXs*lhXs
+	ibxRowH   = 46
+	ibxRowGap = 2
+	// ibxRowIn is from a row's edge to its mark: X 16, where the first tab's
+	// word and the part's name start too.
+	ibxRowIn   = 9.5
+	ibxMarkW   = 16
+	ibxLineGap = 2
+	// ibxWordsH is its two lines and the room between them.
+	ibxWordsH = mgText*lhSm + ibxLineGap + textXs*lhXs
 )
 
-type ibxRowFgKey struct{}
+type (
+	ibxRowFgKey struct{}
+	ibxChevKey  struct{}
+)
 
 func (a *App) ibxRow(c *ui.Context, p *theme.Palette, it *api.InboxItem) {
 	s := &a.ibx
 	active := s.sel == it.Key
-	row := ui.ButtonBase(c.Key("row")).FillWidth().Height(ibxRowH).Radius(mgRowRadius).PaddingStart(sbHeadIconX).PaddingEnd(sbHeadEnd).
-		AlignItems(ui.Center).Label(it.Title).KeepFocus().Margin(0, 0, 1, 0)
+	title, _ := ibxTitle(it)
+	row := ui.ButtonBase(c.Key("row")).FillWidth().Height(ibxRowH).Radius(mgRowRadius).PaddingStart(w3Num(ibxRowIn, sbHeadIconX)).PaddingEnd(sbHeadEnd).
+		AlignItems(ui.Center).Label(title).KeepFocus().Margin(0, 0, ibxRowGap, 0)
 	switch {
 	case active:
-		sbOnLook(row, p)
+		// Flat: two lines high, a lifted card stood off the list (the user:
+		// 「巨丑」).
+		row.Background(hdsThumbFill(p))
 	case row.Hovered(), s.ctx != nil && s.ctx.key == it.Key:
-		row.Background(sbHoverFill(p))
+		row.Background(p.Foreground.Alpha(.035))
 	}
-	fg := p.SidebarForeground
+	fg := p.Foreground.Alpha(.88)
 	if active {
-		fg = p.SidebarAccFg
+		fg = p.Foreground
 	}
 	fg = w3SideRow(c, row, active, fg)
 	row.Transition(colorFade(rowDuration))
 	fg = fadeColor(row, ibxRowFgKey{}, fg, rowDuration)
 	row.Children(func() {
 		// On the title's line, as the time is, not between the two.
-		ui.Row(c.Key("mark")).Shrink(0).Height(mgText*lhSm).AlignSelf(ui.Start).Margin((ibxRowH-ibxWordsH)/2, 0, 0, 0).
-			AlignItems(ui.Center).Children(func() {
-			sbHeadMark(c, 0, func() { a.ibxMark(c, p, it, "ibx-row", 14) })
-		})
-		ui.Column(c.Key("words")).Grow(1).Shrink(1).MinWidth(0).Gap(1).Children(func() {
-			ui.Row(c.Key("top")).FillWidth().AlignItems(ui.Center).Gap(6).Children(func() {
-				ui.Text(c.Key("title"), it.Title).FontSize(mgText).LineHeight(lhSm).FontWeight(sbRowWeight(active)).TextColor(fg).
+		ui.Row(c.Key("mark")).Size(ibxMarkW, mgText*lhSm).Shrink(0).AlignSelf(ui.Start).Margin((ibxRowH-ibxWordsH)/2, 0, 0, 0).MarginEnd(8).
+			AlignItems(ui.Center).Justify(ui.Center).Children(func() { a.ibxMark(c, p, it, "ibx-row", 15) })
+		ui.Column(c.Key("words")).Grow(1).Shrink(1).MinWidth(0).Gap(ibxLineGap).Children(func() {
+			ui.Row(c.Key("top")).FillWidth().AlignItems(ui.Center).Gap(8).Children(func() {
+				ui.Text(c.Key("title"), title).FontSize(mgText).LineHeight(lhSm).TextColor(fg).
 					TextAlign(ui.Start).MaxLines(1).Ellipsis("…").Grow(1).Shrink(1).MinWidth(0)
 				when := sbShortAgo(time.UnixMilli(int64(it.At)), time.UnixMilli(nowMs()))
 				if it.Later > 0 {
@@ -250,7 +283,7 @@ func (a *App) ibxRow(c *ui.Context, p *theme.Palette, it *api.InboxItem) {
 				ui.Text(c.Key("when"), when).FontSize(mgTextLabel).LineHeight(lhXs).FontFeatures("tnum").
 					TextColor(p.MutedForeground.Alpha(.8)).Shrink(0).NoWrap()
 			})
-			ui.Text(c.Key("about"), ibxAbout(it)).FontSize(textXs).LineHeight(lhXs).TextColor(p.MutedForeground).
+			ui.Text(c.Key("about"), a.ibxAbout(it)).FontSize(textXs).LineHeight(lhXs).TextColor(p.MutedForeground).
 				TextAlign(ui.Start).MaxLines(1).Ellipsis("…").FillWidth().MinWidth(0)
 		})
 	})
@@ -264,8 +297,23 @@ func (a *App) ibxRow(c *ui.Context, p *theme.Palette, it *api.InboxItem) {
 	}
 }
 
-// ibxAbout is a row's second line.
-func ibxAbout(it *api.InboxItem) string {
+// ibxCronPrefix is how the server names a scheduled task's own chat.
+const ibxCronPrefix = "⏰ Cron:"
+
+// ibxTitle is a row's title, and whether a scheduled task ran in it: the
+// clock is the row's mark, not two more things before the name.
+func ibxTitle(it *api.InboxItem) (title string, cron bool) {
+	if rest, ok := strings.CutPrefix(it.Title, ibxCronPrefix); ok {
+		if rest = strings.TrimSpace(rest); rest != "" {
+			return rest, true
+		}
+	}
+	return it.Title, false
+}
+
+// ibxAbout is a row's second line: the words it has, or what it wants, or
+// where it is from.
+func (a *App) ibxAbout(it *api.InboxItem) string {
 	if it.Preview != "" {
 		return it.Preview
 	}
@@ -277,7 +325,7 @@ func ibxAbout(it *api.InboxItem) string {
 	case "failed":
 		return i18n.T("inbox.about.failed", "Stopped with an error")
 	}
-	return i18n.T("inbox.about.reply", "Replied")
+	return a.ibxFrom(it)
 }
 
 // ibxMark is who the row is from: Alma, the agent, or the bot's face.
@@ -287,6 +335,10 @@ func (a *App) ibxMark(c *ui.Context, p *theme.Palette, it *api.InboxItem, slot s
 			botTitleFace(c, p, bot, box+1, slot+":"+it.Key)
 			return
 		}
+	}
+	if _, cron := ibxTitle(it); cron {
+		ui.Icon(c, pjiAlarmClock).Size(box-1, box-1).Shrink(0).TextColor(p.Foreground.Alpha(.45))
+		return
 	}
 	agent := it.Agent
 	if it.Source != "herdr" {

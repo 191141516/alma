@@ -8284,8 +8284,7 @@
         "about": {
             "approval": "권한을 요청했어요",
             "question": "질문이 있어요",
-            "failed": "오류로 멈췄어요",
-            "reply": "답장했어요"
+            "failed": "오류로 멈췄어요"
         },
         "openChat": "채팅 열기",
         "done": "완료",
@@ -8295,6 +8294,7 @@
             "readCount_one": "{{count}}개 읽음",
             "readCount_other": "{{count}}개 읽음"
         },
+        "silent": "아무 말 없이 끝났어요.",
         "elsewhere": "더 이상 Inbox에 없어요",
         "blind": "이 항목은 원래 채팅에서만 답할 수 있어요.",
         "tooLate": "해당 턴이 끝나서 더 이상 답할 수 없어요.",

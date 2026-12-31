@@ -91,8 +91,10 @@ type inboxHub struct {
 	rev     int64
 	screens map[string]*inboxScreen
 	ended   map[string]int64 // thread -> when its turn was told to the clients
-	wake    *time.Timer
-	wakeAt  int64
+	// wordless is the rounds looked at again for their words (wordsWanted).
+	wordless map[string]int64
+	wake     *time.Timer
+	wakeAt   int64
 
 	closing atomic.Bool
 }
@@ -952,7 +954,14 @@ func (b *inboxHub) rounds(ctx context.Context, panes map[string]*herdr.InboxPane
 				set = append(set, inbox.Event{Key: key, State: x.Status, At: now})
 			}
 		case "done":
-			if e.State == "finished" || e.State == "old" {
+			if e.State == "old" {
+				continue
+			}
+			if e.State == "finished" {
+				// Its words weren't found when it ended: once more.
+				if e.Preview == "" && x.Up == "" && b.wordsWanted(key, e.At) {
+					set = append(set, e)
+				}
 				continue
 			}
 			n := inbox.Event{Key: key, State: "finished", At: now}
@@ -1012,17 +1021,25 @@ func (b *inboxHub) rounds(ctx context.Context, panes map[string]*herdr.InboxPane
 	return nil
 }
 
+// wordsWanted is whether nothing looked for the words of the round key ended at
+// yet, since Alma started.
+func (b *inboxHub) wordsWanted(key string, at int64) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.wordless[key] == at {
+		return false
+	}
+	if b.wordless == nil {
+		b.wordless = map[string]int64{}
+	}
+	b.wordless[key] = at
+	return true
+}
+
+// lastSaid is an agent's last words in its latest round, "" for none.
 func (b *inboxHub) lastSaid(ctx context.Context, pane string) string {
-	msgs, err := b.h.HerdrMessages(ctx, pane, 6)
-	if err != nil {
-		return ""
-	}
-	for i := len(msgs) - 1; i >= 0; i-- {
-		if msgs[i].Role == "assistant" && strings.TrimSpace(msgs[i].Text) != "" {
-			return msgs[i].Text
-		}
-	}
-	return ""
+	_, says, _ := b.h.herdrExchange(ctx, pane)
+	return says
 }
 
 func (b *inboxHub) screenOf(pane string) *inboxScreen {

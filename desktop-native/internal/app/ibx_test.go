@@ -1,6 +1,7 @@
 package app
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -95,6 +96,20 @@ func ibxFixture() ([]api.InboxItem, map[string]api.InboxDetail) {
 		Says: "The test waited for a toast that had moved to the top of the window. It now waits for the signed-in name.\n\n40 runs, no failure.",
 		PR:   &api.LeadPR{Number: 214, Title: "Wait for the signed-in name in the login test", State: "OPEN", Checks: "success", URL: "https://example.com/pull/214"}}
 	return items, says
+}
+
+// ibxPlain are rows as a day of agents leaves them: long names, a turn that
+// ended without a word, a scheduled task's chat.
+func ibxPlain() ([]api.InboxItem, map[string]api.InboxDetail) {
+	items := []api.InboxItem{
+		{Key: "herdr:w1:p9", Group: "review", Source: "herdr", Kind: "reply", Title: "Implement cross-platform ichor UI framework", Project: "ichor", Agent: "agy", At: ibxAgo(time.Minute),
+			Open: api.InboxOpen{Pane: "w1:p9", Tab: "w1:t9", Workspace: "w1"}},
+		{Key: "alma:cron", Group: "review", Source: "alma", Kind: "reply", Title: "⏰ Cron: 每日总结", At: ibxAgo(50 * time.Hour), Preview: "今天的打工日记居然是空白的！", Open: api.InboxOpen{ThreadID: "cron"}},
+	}
+	return items, map[string]api.InboxDetail{
+		"herdr:w1:p9|": {Key: "herdr:w1:p9"},
+		"alma:cron|":   {Key: "alma:cron", You: "Sum the day up.", Says: "今天的打工日记居然是空白的！"},
+	}
 }
 
 func newIbxRig(t *testing.T) *ibxRig {
@@ -530,7 +545,7 @@ func TestInboxPartsFold(t *testing.T) {
 		g.tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
 	}
 	name := func(sec int) string { return ibxSecName(sec) }
-	const rows = 3 * (ibxRowH + 1)
+	const rows = 3 * (ibxRowH + ibxRowGap)
 	click(name(ibxSecReview))
 	ys := f.watch(name(ibxSecOlder), time.Second)
 	f.smooth("shut", ys, -rows)
@@ -668,6 +683,49 @@ func TestInboxKeepsTheChatMarkedUnread(t *testing.T) {
 
 // ALMA_E2E_SHOTS keeps the whole window: the list with an ask, a reply, the
 // narrow window, and the empty page.
+// A turn that ended without a word opened to an empty page (the user: 「这个
+// 还是白屏，为啥？」): it says so, and one still being read shows it is.
+func TestInboxPageIsNeverBlank(t *testing.T) {
+	g := newIbxRig(t)
+	g.mu.Lock()
+	g.items, g.says = ibxPlain()
+	g.rev++
+	g.mu.Unlock()
+	g.a.ibxFetch()
+	g.until("the plain rows", func() bool { return len(g.a.ibx.data.Items) == 2 })
+	g.open()
+	g.read()
+	if g.a.ibx.sel != "herdr:w1:p9" {
+		t.Fatalf("%q is open", g.a.ibx.sel)
+	}
+	if !g.tt.HasText("It finished without saying anything.") {
+		t.Errorf("nothing on the page of a turn without words; texts %q", g.tt.Texts())
+	}
+	if !g.tt.HasText("Herdr · Antigravity · ichor") || g.tt.HasText("Replied") {
+		t.Errorf("the row does not say where it is from; texts %q", g.tt.Texts())
+	}
+	d := g.a.ibx.det["herdr:w1:p9|"]
+	d.d.You = "Go on."
+	g.settle()
+	if !g.tt.HasText("Go on.") || !g.tt.HasText("It finished without saying anything.") {
+		t.Errorf("an ask with no answer: texts %q", g.tt.Texts())
+	}
+	d.d, d.busy = nil, true // still being read
+	before := g.tt.Image()
+	for range 40 {
+		g.tt.Advance(16e6)
+		g.tt.Frame()
+	}
+	if after := g.tt.Image(); bytes.Equal(before.Pix, after.Pix) {
+		t.Error("nothing turns while the chat is read")
+	}
+	d.busy = false
+	// The clock is a scheduled task's mark; its name stands alone.
+	if !g.tt.HasText("每日总结") || g.tt.HasText("⏰ Cron: 每日总结") {
+		t.Errorf("a scheduled task's title: texts %q", g.tt.Texts())
+	}
+}
+
 func TestInboxShots(t *testing.T) {
 	for _, lang := range []string{"en", "zh"} {
 		for _, dark := range []bool{false, true} {
@@ -723,6 +781,16 @@ func TestInboxShots(t *testing.T) {
 			g.a.ibxAdvance()
 			g.settle()
 			botIMShot(t, g.tt, name("empty"))
+			g.mu.Lock()
+			g.items, g.says = ibxPlain()
+			g.rev++
+			g.mu.Unlock()
+			g.a.ibxFetch()
+			g.until("the plain rows", func() bool { return len(g.a.ibx.data.Items) == 2 })
+			g.a.sb.width = 244 // the user's own
+			g.a.ibxPick("herdr:w1:p9")
+			g.read()
+			botIMShot(t, g.tt, name("plain"))
 		}
 	}
 }

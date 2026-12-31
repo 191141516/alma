@@ -8180,8 +8180,7 @@
         "about": {
             "approval": "Xin cấp quyền",
             "question": "Hỏi bạn",
-            "failed": "Đã dừng vì lỗi",
-            "reply": "Đã trả lời"
+            "failed": "Đã dừng vì lỗi"
         },
         "openChat": "Mở cuộc trò chuyện",
         "done": "Xong",
@@ -8191,6 +8190,7 @@
             "readCount_one": "Đã đọc {{count}}",
             "readCount_other": "Đã đọc {{count}}"
         },
+        "silent": "Đã xong mà không viết gì.",
         "elsewhere": "Không còn trong hộp thư đến",
         "blind": "Mục này chỉ trả lời được trong cuộc trò chuyện của nó.",
         "tooLate": "Lượt đó đã kết thúc nên không thể trả lời nữa.",

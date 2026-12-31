@@ -61,6 +61,9 @@ func (a *App) ibxFrom(it *api.InboxItem) string {
 		}
 	default:
 		words = append(words, "Alma")
+		if _, cron := ibxTitle(it); cron {
+			words = append(words, i18n.T("settings.personal.kind.routine", "Routine"))
+		}
 	}
 	if it.Lead {
 		words = append(words, "Lead")
@@ -79,6 +82,7 @@ func (a *App) ibxFrom(it *api.InboxItem) string {
 func (a *App) ibxBar(c *ui.Context, p *theme.Palette, rows []*api.InboxItem) {
 	s := &a.ibx
 	it := s.cur
+	title, _ := ibxTitle(&it)
 	padStart, padEnd := float32(16), float32(18)
 	head := ui.Row(c.Key("ibx-bar")).Height(39).Shrink(0).AlignItems(ui.Center).Gap(6.5)
 	if a.cv.barStart > 0 && sbNavInCluster() {
@@ -96,7 +100,7 @@ func (a *App) ibxBar(c *ui.Context, p *theme.Palette, rows []*api.InboxItem) {
 		ui.Row(c.Key("mark")).Size(17, 17).Shrink(0).AlignItems(ui.Center).Justify(ui.Center).Children(func() {
 			a.ibxMark(c, p, &it, "ibx-bar", 15)
 		})
-		ui.Text(c.Key("title"), it.Title).FontSize(13).LineHeight(16.25 / 13).FontWeight(500).TextColor(p.Foreground).SingleLine().Ellipsis("…").MinWidth(0).Shrink(1)
+		ui.Text(c.Key("title"), title).FontSize(13).LineHeight(16.25 / 13).FontWeight(500).TextColor(p.Foreground).SingleLine().Ellipsis("…").MinWidth(0).Shrink(1)
 		ui.Text(c.Key("from"), a.ibxFrom(&it)).FontSize(textSm).LineHeight(lhSm).TextColor(p.MutedForeground).SingleLine().Ellipsis("…").MinWidth(0).Shrink(3).MarginStart(2)
 		ui.Spacer(c).Grow(1)
 		icon := func(key string, ic *ui.SVG, label string, off bool) ui.Element {
@@ -173,23 +177,56 @@ func (a *App) ibxBody(c *ui.Context, p *theme.Palette, k *api.InboxAsk) {
 					})
 				} else if s.cur.Preview != "" { // the list has a line of it already
 					ui.Text(c.Key("pre"), s.cur.Preview).FontSize(textSm).LineHeight(1.5).TextColor(p.MutedForeground)
+				} else {
+					ibxWaiting(c, p)
 				}
 				return
 			}
-			if you := strings.TrimSpace(d.d.You); you != "" {
+			you, says := strings.TrimSpace(d.d.You), strings.TrimSpace(d.d.Says)
+			if you != "" {
 				ui.Text(c.Key("you"), you).FillWidth().FontSize(textSm).LineHeight(1.5).TextColor(p.MutedForeground).TextAlign(ui.Start).
 					MaxLines(3).Ellipsis("…").Selectable()
 			}
-			if says := strings.TrimSpace(d.d.Says); says != "" {
+			if says != "" {
 				md := a.hdcMarkdown(p)
 				ui.Column(c.Key("says")).FillWidth().Selectable().Children(func() {
 					markdown.View(c.Key("md"), says, &md.reply)
 				})
+			} else if k == nil {
+				// Said outright: with nothing here the page looked broken
+				// (the user: 「这个还是白屏，为啥？」).
+				ui.Text(c.Key("silent"), ibxSilent(&s.cur)).FontSize(textSm).LineHeight(1.5).TextColor(p.MutedForeground)
 			}
 			if pr := d.d.PR; pr != nil && pr.Number > 0 {
 				a.leadPRRow(c.Key("pr"), p, pr, false)
 			}
 		})
+	})
+}
+
+// ibxSilent stands for the answer of a turn that ended without a word.
+func ibxSilent(it *api.InboxItem) string {
+	if it.Kind == "failed" {
+		return i18n.T("inbox.about.failed", "Stopped with an error")
+	}
+	return i18n.T("inbox.silent", "It finished without saying anything.")
+}
+
+type ibxWaitKey struct{}
+
+// ibxWaiting turns while the chat is read; one read at once shows none.
+func ibxWaiting(c *ui.Context, p *theme.Palette) {
+	ui.Row(c.Key("wait")).FillWidth().Justify(ui.Center).Padding(48, 0).Children(func() {
+		ic := hdsSpin(ui.Icon(c, hdsILoader2).Size(16.25, 16.25).TextColor(p.MutedForeground))
+		seen := ui.Local(ic, ibxWaitKey{}, func() bool { return false })
+		v := float32(0)
+		if *seen {
+			v = 1
+		} else {
+			*seen = true
+			c.Invalidate()
+		}
+		ic.Opacity(ic.AnimateTo(ibxWaitKey{}, v, ui.Animation{Duration: 150 * time.Millisecond, Delay: 200 * time.Millisecond, Ease: twDefault}))
 	})
 }
 

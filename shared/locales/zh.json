@@ -8308,8 +8308,7 @@
         "about": {
             "approval": "请求你的许可",
             "question": "有问题要问你",
-            "failed": "出错停下了",
-            "reply": "回复了你"
+            "failed": "出错停下了"
         },
         "openChat": "打开对话",
         "done": "完成",
@@ -8319,6 +8318,7 @@
             "readCount_one": "{{count}} 条已读",
             "readCount_other": "{{count}} 条已读"
         },
+        "silent": "这一轮没有留下文字。",
         "elsewhere": "已经不在收件箱里了",
         "blind": "这一条只能到原对话里回答。",
         "tooLate": "那一轮已经结束，不能再回答了。",
