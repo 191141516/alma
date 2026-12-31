@@ -126,6 +126,7 @@ func (a *App) sbFooterPad(c *ui.Context, p *theme.Palette, border ui.Color, pad 
 			f.icons += host.width(c)
 			taken += host.width(c)
 		}
+		f.need += a.quotaLeast(c, q) // one figure comes before the labels
 		ui.Spacer(c)
 		if a.sbFooterUndoCue(c, p, false) {
 			return
