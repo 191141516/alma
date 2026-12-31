@@ -1475,6 +1475,7 @@
             "chat": "对话",
             "panel": "侧面板",
             "bots": "机器人和房间",
+            "computers": "电脑",
             "goals": "目标和循环",
             "openInEditor": "在编辑器中打开",
             "simulator": "模拟器",
@@ -4290,6 +4291,8 @@
             "renameCategoryTitle": "重命名分类",
             "namePlaceholder": "分类名称",
             "emptyName": "请输入分类名称",
+            "newChat": "在分类中新建对话",
+            "archiveChats": "归档其中的对话",
             "deleteCategory": "删除分类",
             "moveToCategory": "智能分类",
             "moveToUncategorized": "移至未分类"

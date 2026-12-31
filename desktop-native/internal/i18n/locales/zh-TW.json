@@ -1469,6 +1469,7 @@
             "chat": "對話",
             "panel": "側面板",
             "bots": "機器人和房間",
+            "computers": "電腦",
             "goals": "目標和迴圈",
             "openInEditor": "在編輯器中開啟",
             "simulator": "模擬器",
@@ -4278,6 +4279,8 @@
             "renameCategoryTitle": "重新命名分類",
             "namePlaceholder": "分類名稱",
             "emptyName": "請輸入分類名稱",
+            "newChat": "在分類中新增對話",
+            "archiveChats": "封存其中的對話",
             "deleteCategory": "刪除分類",
             "moveToCategory": "智慧分類",
             "moveToUncategorized": "移至未分類"
