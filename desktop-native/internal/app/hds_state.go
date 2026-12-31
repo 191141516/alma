@@ -393,6 +393,7 @@ func (a *App) hdsConnect(base string) {
 		a.hds.notifier = herdr.StartNotifier(reg,
 			func(al herdr.Alert) { a.update(func() { a.hdsAlert(al) }) },
 			func(n int) { a.update(func() { a.hdsBadge(n) }) })
+		a.hds.notifier.OnMove(func(m herdr.Move) { a.onUI(func() { a.qq2006AgentMoved(m) }) }) // qq2006_events.go
 		a.ux22WatchAgents(reg.Store(herdr.LocalHostID))
 		a.updRestoreArm()
 		a.updRestoreStep()

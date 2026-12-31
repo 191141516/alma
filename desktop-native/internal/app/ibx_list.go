@@ -327,6 +327,9 @@ func (a *App) ibxRow(c *ui.Context, p *theme.Palette, it *api.InboxItem, last bo
 		ink, weight = p.Foreground.Alpha(.6), 400
 	}
 	fg := w3SideRow(c, row, active, ink)
+	if active && w3On() {
+		p = w3SelPalette(p, fg)
+	}
 	row.Transition(colorFade(rowDuration))
 	fg = fadeColor(row, ibxRowFgKey{}, fg, rowDuration)
 	when := ibxWhen(it)
