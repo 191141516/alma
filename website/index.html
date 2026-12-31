@@ -1771,6 +1771,7 @@
                     <a href="https://github.com/yetone/alma-releases/issues/new" target="_blank" rel="noopener" data-i18n="footer.feedback">Feedback</a>
                     <a href="/docs/contributors" data-contributors data-i18n="footer.contributors">Contributors</a>
                     <a href="https://status.alma.now/" data-i18n="footer.status">Status</a>
+                    <a href="/docs/app-privacy" data-app-privacy data-i18n="footer.appPrivacy">App privacy</a>
                     <a href="/docs/privacy" data-privacy data-i18n="footer.privacy">Extension privacy</a>
                     <a href="/zh/" hreflang="zh-CN" lang="zh-CN" data-lang-link>中文</a>
                 </div>
@@ -1897,6 +1898,7 @@
                 'footer.feedback': '反馈',
                 'footer.contributors': '贡献者',
                 'footer.status': '服务状态',
+                'footer.appPrivacy': '应用隐私',
                 'footer.privacy': '扩展隐私',
                 'footer.made': '用心制作 by',
             };
@@ -1941,6 +1943,9 @@
                 });
                 document.querySelectorAll('[data-contributors]').forEach(a => {
                     a.href = lang === 'zh' ? '/docs/zh/contributors' : '/docs/contributors';
+                });
+                document.querySelectorAll('[data-app-privacy]').forEach(a => {
+                    a.href = lang === 'zh' ? '/docs/zh/app-privacy' : '/docs/app-privacy';
                 });
                 document.querySelectorAll('[data-privacy]').forEach(a => {
                     a.href = lang === 'zh' ? '/docs/zh/privacy' : '/docs/privacy';
