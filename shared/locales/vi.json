@@ -3846,6 +3846,7 @@
             "connect": "Kết nối",
             "moreProviders": "Thêm nhà cung cấp",
             "failed": "Không thể kết nối: {{error}}",
+            "keyRefused": "{{provider}} không chấp nhận khóa này. Hãy kiểm tra xem khóa đã được sao chép đầy đủ và còn hiệu lực không.",
             "noModels": "Không tìm thấy mô hình nào cho nhà cung cấp này."
         },
         "heroTitle": "Bắt đầu từ đâu nhỉ?",

@@ -3853,6 +3853,7 @@
             "connect": "連線",
             "moreProviders": "更多供應商",
             "failed": "連線失敗：{{error}}",
+            "keyRefused": "{{provider}} 沒有接受這個 API Key。請檢查是否複製完整、是否仍然有效。",
             "noModels": "這個供應商沒有可用的模型。"
         },
         "heroTitle": "今天聊點什麼？",

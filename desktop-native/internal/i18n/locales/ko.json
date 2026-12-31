@@ -3859,6 +3859,7 @@
             "connect": "연결",
             "moreProviders": "Provider 더 보기",
             "failed": "연결하지 못했어요: {{error}}",
+            "keyRefused": "{{provider}}에서 이 키를 받아들이지 않았어요. 끝까지 복사했는지, 아직 유효한지 확인해 주세요.",
             "noModels": "이 provider에서 모델을 찾지 못했어요.",
             "noEnabledTitle": "활성화된 모델이 없어요",
             "noEnabledBody": "채팅을 시작하려면 설정에서 모델을 하나 이상 활성화하세요.",
