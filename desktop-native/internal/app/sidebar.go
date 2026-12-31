@@ -85,16 +85,14 @@ func (a *App) sbSimpleCard(c *ui.Context, p *theme.Palette, op float32) {
 
 // sbFooter is the Simple footer: the More menu and the plan gem.
 func (a *App) sbFooter(c *ui.Context, p *theme.Palette) {
-	a.sbFooterPad(c, p, ui.Color{}, 6.5, 9.7, 6.5, 6.5) // p-2 under the list's own p-2
+	a.sbFooterPad(c, p, 6.5, 9.7, 6.5, 6.5) // p-2 under the list's own p-2
 }
 
-// sbFooterPad is the footer with its mode's padding and top border (a
-// zero color draws none).
-func (a *App) sbFooterPad(c *ui.Context, p *theme.Palette, border ui.Color, pad ...float32) {
+// sbFooterPad is the footer with its mode's padding. No mode draws a rule
+// over it: Project and Smart once did, and the line came and went with the
+// mode and the tab.
+func (a *App) sbFooterPad(c *ui.Context, p *theme.Palette, pad ...float32) {
 	row := ui.Row(c.Key(sbFootKey{pad[0], pad[1]})).Shrink(0).Padding(pad...).AlignItems(ui.Center)
-	if border != (ui.Color{}) {
-		row.BorderWidth(1, 0, 0, 0).BorderColor(border)
-	}
 	qq2006FooterSkin(row)
 	f := a.sbFootBegin(c, row, sbFootKey{pad[0], pad[1]})
 	if qq2006On() {
