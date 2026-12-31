@@ -3831,6 +3831,7 @@
       "unanswered": "Alma’nın sunucusu şu anda botlar ve odalar için yanıt vermiyor. Alma’yı yeniden başlatın; işe yaramazsa en yeni sürümü yeniden kurun.",
       "newBot": "Yeni bot",
       "fromTemplate": "Şablondan",
+      "roleFile": "Rol dosyası",
       "change": "Değiştir",
       "personality": "Kişilik",
       "chooseAnother": "Başka seç…",

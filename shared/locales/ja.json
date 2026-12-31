@@ -3827,6 +3827,7 @@
             },
             "newBot": "新しいボット",
             "fromTemplate": "テンプレートから",
+            "roleFile": "ロールファイル",
             "change": "変更",
             "personality": "性格",
             "chooseAnother": "別の画像を選ぶ…",

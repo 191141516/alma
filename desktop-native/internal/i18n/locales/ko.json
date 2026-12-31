@@ -3843,6 +3843,7 @@
             },
             "newBot": "새 봇",
             "fromTemplate": "템플릿으로",
+            "roleFile": "역할 파일",
             "change": "변경",
             "personality": "성격",
             "chooseAnother": "다른 사진 선택…",

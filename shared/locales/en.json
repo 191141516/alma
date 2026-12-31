@@ -3845,6 +3845,7 @@
             },
             "newBot": "New bot",
             "fromTemplate": "From a template",
+            "roleFile": "Role file",
             "change": "Change",
             "personality": "Personality",
             "chooseAnother": "Choose another…",

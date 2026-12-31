@@ -3843,6 +3843,7 @@
             },
             "newBot": "新建机器人",
             "fromTemplate": "从模板创建",
+            "roleFile": "角色文件",
             "change": "更换",
             "personality": "性格",
             "chooseAnother": "换一张…",

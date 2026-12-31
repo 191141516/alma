@@ -3837,6 +3837,7 @@
             },
             "newBot": "新增機器人",
             "fromTemplate": "從範本建立",
+            "roleFile": "角色檔案",
             "change": "更換",
             "personality": "性格",
             "chooseAnother": "換一張…",
