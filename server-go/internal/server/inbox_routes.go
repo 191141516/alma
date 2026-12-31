@@ -515,7 +515,10 @@ func (b *inboxHub) adopt(ctx context.Context, o *jsonx.Object) error {
 		}
 		var id, ts string
 		err = db.QueryRowContext(ctx, `SELECT "id", "timestamp" FROM "chat_messages" WHERE "thread_id" = ? AND "parent_tool_call_id" IS NULL
-			AND json_valid("message") AND json_extract("message", '$.role') = 'assistant' ORDER BY "timestamp" DESC LIMIT 1`, p.ThreadID).Scan(&id, &ts)
+			AND json_valid("message") AND json_extract("message", '$.role') = 'assistant'
+			AND NOT COALESCE(json_extract(CASE WHEN json_valid("metadata") THEN "metadata" END, '$.isCompactionIndicator'), 0)
+			AND NOT COALESCE(json_extract(CASE WHEN json_valid("metadata") THEN "metadata" END, '$.isCompactionSummary'), 0)
+			ORDER BY "timestamp" DESC LIMIT 1`, p.ThreadID).Scan(&id, &ts)
 		if errors.Is(err, sql.ErrNoRows) {
 			continue
 		}

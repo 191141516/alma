@@ -48,7 +48,7 @@ import {
     ThreadFileDeliveryError,
 } from './threadFileDelivery';
 import { noticesForModel, parseThreadNotice, threadNoticeMessage, threadNoticeNoContext, ThreadNoticeError } from './threadNotice';
-import { lastReplyOnPath, parseThreadSend, stoppedReplyMetadata, threadRunStatus, threadSendContext, ThreadSendError, TurnOutcomeLog, type ThreadActivity, type ThreadSendEffort } from './threadFanout';
+import { lastReplyOnPath, lastSaidOnPath, parseThreadSend, stoppedReplyMetadata, threadRunStatus, threadSendContext, ThreadSendError, TurnOutcomeLog, type ThreadActivity, type ThreadSendEffort } from './threadFanout';
 import { isUserParticipation, messageOriginMetadata } from '../shared/lib/conversationTime';
 import { isRecoveryInjected } from '../shared/lib/recoveryMessage';
 import { isSilentReply, isWholeNoOutputSentinel } from '../shared/lib/noOutputReply';
@@ -9818,12 +9818,6 @@ Write it in the same language as the user's message (or the agent's reply if the
             swarms.start();
         }
         // Leads: a conversation directing threads in Alma and in herdr, here and on other computers (docs/lead.md).
-        const textOf = (parts: unknown): string =>
-            (Array.isArray(parts) ? parts : [])
-                .filter((p): p is { type: string; text: string } => !!p && (p as { type?: unknown }).type === 'text' && typeof (p as { text?: unknown }).text === 'string')
-                .map(p => p.text)
-                .join('\n')
-                .trim();
         const leadsFile = path.join(app?.getPath ? app.getPath('userData') : process.cwd(), 'leads', 'leads.json');
         // A lead's report turn; Go asks for it (/__alma_go/lead-host) when it cannot start one itself.
         const leadTurn = async (threadId: string, text: string): Promise<'started' | 'busy' | 'failed'> => {
@@ -9920,18 +9914,7 @@ Write it in the same language as the user's message (or the agent's reply if the
                     const t = databaseService.getThreadById(threadId);
                     if (!t) return null;
                     const activePath = Array.isArray(t.metadata?.activePath) ? (t.metadata.activePath as string[]) : [];
-                    const out: { role: string; text: string }[] = [];
-                    for (let i = activePath.length - 1; i >= 0 && out.length < limit; i--) {
-                        const row = databaseService.getMessageById(activePath[i]) as
-                            | { parentToolCallId?: string | null; message?: { role?: string; parts?: unknown } | null }
-                            | undefined;
-                        if (!row || row.parentToolCallId) continue;
-                        const role = row.message?.role;
-                        if (role !== 'user' && role !== 'assistant') continue;
-                        const text = textOf(row.message?.parts);
-                        if (text) out.push({ role, text });
-                    }
-                    return out.reverse();
+                    return lastSaidOnPath(activePath, id => databaseService.getMessageById(id) as any, limit);
                 },
                 leadTurn,
                 notice: (threadId, text) => {
