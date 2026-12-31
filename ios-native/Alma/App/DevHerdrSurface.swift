@@ -33,7 +33,8 @@ import SwiftUI
 /// ALMA_DEV_HERDR_MANY=1: dozens of chats over two months, with times.
 /// ALMA_DEV_HERDR_ANSWERED=1: no chat waits on you; one old one finished.
 /// ALMA_DEV_HERDR_FILE_ROOT=<dir>: /api/herdr/file answers from that folder,
-/// by file name (the pictures of an ALMA_DEV_HERDR_CHAT_FILE chat).
+/// by file name (the pictures of an ALMA_DEV_HERDR_CHAT_FILE chat). The files
+/// its replies name come from there too, a.pdf's first page as a.pdf.face.jpg.
 /// ALMA_DEV_HERDR_BLOCK=<seconds>: p1 works, then asks, that many seconds on.
 /// ALMA_DEV_HERDR_READ_MS=<ms>: each screen read takes that long.
 /// ALMA_DEV_HERDR_HISTORY=<n>: p1 has n lines above its screen ("hist 0000"
@@ -1891,6 +1892,25 @@ final class FakeHerdrBackend: Backend, @unchecked Sendable {
                 return HTTPResponse(status: 404, headers: [:], body: Data())
             }
             return HTTPResponse(status: 200, headers: ["content-type": "image/png"], body: data)
+        } else if path.hasPrefix("/api/files-abs"), let root = ProcessInfo.processInfo.environment["ALMA_DEV_HERDR_FILE_ROOT"] {
+            let asked = URLComponents(string: path)
+            let file = asked?.queryItems?.first { $0.name == "path" }?.value ?? ""
+            let at = (root as NSString).appendingPathComponent((file as NSString).lastPathComponent)
+            guard let data = FileManager.default.contents(atPath: at) else {
+                return HTTPResponse(status: 404, headers: [:], body: JSONValue.object(["error": "File not found"]).encoded())
+            }
+            switch asked?.path {
+            case "/api/files-abs-face":
+                guard let face = FileManager.default.contents(atPath: at + ".face.jpg") else {
+                    return HTTPResponse(status: 404, headers: [:], body: JSONValue.object(["error": "No preview of this file"]).encoded())
+                }
+                return HTTPResponse(status: 200, headers: ["content-type": "image/jpeg", "x-alma-file-size": "\(data.count)"], body: face)
+            case "/api/files-abs-binary":
+                return HTTPResponse(status: 200, headers: ["content-type": "application/octet-stream"], body: data)
+            default:
+                let most = asked?.queryItems?.first { $0.name == "maxBytes" }?.value.flatMap(Int.init) ?? data.count
+                json = ["path": .string(file), "size": .number(Double(data.count)), "content": .string(String(decoding: data.prefix(most), as: UTF8.self))]
+            }
         } else if path.hasPrefix("/api/herdr/sent") {
             // Only what sentChat sent and is still there; the build is gone.
             let file = URLComponents(string: path)?.queryItems?.first { $0.name == "path" }?.value ?? ""
@@ -2137,7 +2157,7 @@ final class FakeHerdrBackend: Backend, @unchecked Sendable {
     /// What a card or a player fetches a sent file with: the whole answer in
     /// one piece.
     func stream(_ method: String, _ path: String, headers: [String: String], body: Data?) async throws -> (RelayResponseHead, AsyncThrowingStream<Data, Error>) {
-        guard path.hasPrefix("/api/herdr/sent") else { throw URLError(.unsupportedURL) }
+        guard path.hasPrefix("/api/herdr/sent") || path.hasPrefix("/api/files-abs-binary") else { throw URLError(.unsupportedURL) }
         let r = try await request(method, path, headers: headers, body: body)
         let head = RelayResponseHead(status: r.status, headers: r.headers.merging(["content-length": "\(r.body.count)"]) { $1 })
         return (head, AsyncThrowingStream { c in
