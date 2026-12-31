@@ -11,6 +11,9 @@ struct InboxList: Equatable, Sendable {
     /// What was read or dealt with in the last days, the newest first: none
     /// from an Alma that doesn't keep it.
     let read: [InboxItem]
+    /// Which computer's agents these are: `open.mesh` begins with it. Empty
+    /// from an Alma that doesn't say.
+    let core: String
     /// As it came, for the copy on disk (InboxFeed).
     let json: JSONValue
 
@@ -21,10 +24,11 @@ struct InboxList: Equatable, Sendable {
         self.rev = rev
         self.items = items.compactMap(InboxItem.init)
         read = (j["read"]?.array ?? []).compactMap(InboxItem.init)
+        core = j["core"]?.string ?? ""
         json = j
     }
 
-    static func == (a: InboxList, b: InboxList) -> Bool { a.rev == b.rev && a.items == b.items && a.read == b.read }
+    static func == (a: InboxList, b: InboxList) -> Bool { a.rev == b.rev && a.items == b.items && a.read == b.read && a.core == b.core }
 }
 
 /// One chat's row.
@@ -74,6 +78,8 @@ struct InboxItem: Equatable, Sendable, Identifiable {
         var workspace = ""
         var boardId = ""
         var cardId = ""
+        /// An agent's chat, the same on every computer that shows it.
+        var mesh = ""
     }
 
     /// Done with it: a board card is only put away, still to be accepted.
@@ -127,7 +133,8 @@ struct InboxItem: Equatable, Sendable, Identifiable {
         let o = j["open"]
         open = Open(threadId: o?["threadId"]?.string ?? "", pane: o?["pane"]?.string ?? "",
                     tab: o?["tab"]?.string ?? "", workspace: o?["workspace"]?.string ?? "",
-                    boardId: o?["boardId"]?.string ?? "", cardId: o?["cardId"]?.string ?? "")
+                    boardId: o?["boardId"]?.string ?? "", cardId: o?["cardId"]?.string ?? "",
+                    mesh: o?["mesh"]?.string ?? "")
     }
 
     var date: Date { Date(timeIntervalSince1970: at / 1000) }
