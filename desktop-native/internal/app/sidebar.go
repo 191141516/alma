@@ -92,6 +92,9 @@ func (a *App) sbFooter(c *ui.Context, p *theme.Palette) {
 // over it: Project and Smart once did, and the line came and went with the
 // mode and the tab.
 func (a *App) sbFooterPad(c *ui.Context, p *theme.Palette, pad ...float32) {
+	if a.hdsMergeShows() && !a.ibxShown() {
+		a.hdsPickBar(c, p) // hds_select.go: the agents ticked in the merged list
+	}
 	row := ui.Row(c.Key(sbFootKey{pad[0], pad[1]})).Shrink(0).Padding(pad...).AlignItems(ui.Center)
 	qq2006FooterSkin(row)
 	f := a.sbFootBegin(c, row, sbFootKey{pad[0], pad[1]})

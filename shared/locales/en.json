@@ -7179,11 +7179,14 @@
             "loadFailed": "Couldn't load the image."
         },
         "stop": {
-            "failed": "Couldn’t stop it: {{error}}"
+            "failed": "Couldn’t stop it: {{error}}",
+            "doneCount": "Stopped {{count}} agents"
         },
         "delete": {
             "title": "Delete {{name}}?",
             "description": "The agent quits and the chat leaves Alma, its archive and past sessions included.",
+            "titleMany": "Delete {{count}} chats?",
+            "descriptionMany": "The agents quit and the chats leave Alma, its archive and past sessions included.",
             "sessionRecord": "Also delete {{agent}}'s session",
             "action": "Delete",
             "failed": "Couldn't delete it: {{error}}"

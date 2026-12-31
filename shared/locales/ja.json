@@ -7140,11 +7140,14 @@
             "loadFailed": "画像を読み込めませんでした。"
         },
         "stop": {
-            "failed": "停止できませんでした: {{error}}"
+            "failed": "停止できませんでした: {{error}}",
+            "doneCount": "{{count}} 件のエージェントを停止しました"
         },
         "delete": {
             "title": "「{{name}}」を削除しますか？",
             "description": "エージェントが終了し、このチャットはアーカイブや過去のセッションを含めて Alma から消えます。",
+            "titleMany": "{{count}} 件のチャットを削除しますか？",
+            "descriptionMany": "エージェントが終了し、これらのチャットはアーカイブや過去のセッションを含めて Alma から消えます。",
             "sessionRecord": "{{agent}} のセッション記録も削除",
             "action": "削除",
             "failed": "削除できませんでした：{{error}}"

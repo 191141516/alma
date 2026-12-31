@@ -7093,11 +7093,14 @@
             "loadFailed": "圖片載入失敗。"
         },
         "stop": {
-            "failed": "無法停止：{{error}}"
+            "failed": "無法停止：{{error}}",
+            "doneCount": "已停止 {{count}} 個代理程式"
         },
         "delete": {
             "title": "刪除「{{name}}」？",
             "description": "代理程式會退出，這個對話會從 Alma 裡移除，封存和歷史工作階段裡也不再保留。",
+            "titleMany": "刪除 {{count}} 個對話？",
+            "descriptionMany": "這些代理程式會退出，對話會從 Alma 裡移除，封存和歷史工作階段裡也不再保留。",
             "sessionRecord": "同時刪除 {{agent}} 的工作階段記錄",
             "action": "刪除",
             "failed": "刪除失敗：{{error}}"

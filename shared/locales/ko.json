@@ -7177,11 +7177,14 @@
             "loadFailed": "이미지를 불러오지 못했어요."
         },
         "stop": {
-            "failed": "중지하지 못했어요: {{error}}"
+            "failed": "중지하지 못했어요: {{error}}",
+            "doneCount": "에이전트 {{count}}개를 중지했어요"
         },
         "delete": {
             "title": "{{name}} 항목을 삭제할까요?",
             "description": "에이전트가 종료되고, 아카이브와 지난 세션을 포함해 Alma에서 이 채팅이 사라져요.",
+            "titleMany": "채팅 {{count}}개를 삭제할까요?",
+            "descriptionMany": "에이전트가 종료되고, 아카이브와 지난 세션을 포함해 Alma에서 이 채팅들이 사라져요.",
             "sessionRecord": "{{agent}} 세션도 삭제",
             "action": "삭제",
             "failed": "삭제하지 못했어요: {{error}}"

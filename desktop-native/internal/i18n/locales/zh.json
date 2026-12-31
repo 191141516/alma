@@ -7163,11 +7163,14 @@
             "loadFailed": "图片加载失败。"
         },
         "stop": {
-            "failed": "无法停止：{{error}}"
+            "failed": "无法停止：{{error}}",
+            "doneCount": "已停止 {{count}} 个智能体"
         },
         "delete": {
             "title": "删除「{{name}}」？",
             "description": "智能体会退出，这个对话会从 Alma 里移除，归档和历史会话里也不再保留。",
+            "titleMany": "删除 {{count}} 个对话？",
+            "descriptionMany": "这些智能体会退出，对话会从 Alma 里移除，归档和历史会话里也不再保留。",
             "sessionRecord": "同时删除 {{agent}} 的会话记录",
             "action": "删除",
             "failed": "删除失败：{{error}}"

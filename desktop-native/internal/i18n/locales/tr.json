@@ -7132,11 +7132,14 @@
       "loadFailed": "Görüntü yüklenemedi."
     },
     "stop": {
-      "failed": "Durdurulamadı: {{error}}"
+      "failed": "Durdurulamadı: {{error}}",
+      "doneCount": "{{count}} agent durduruldu"
     },
     "delete": {
       "title": "{{name}} silinsin mi?",
       "description": "Agent durdurulur ve sohbet Alma'dan ayrılır, arşivi ve geçmiş oturumlar dahil.",
+      "titleMany": "{{count}} sohbet silinsin mi?",
+      "descriptionMany": "Agent'lar durdurulur ve sohbetler Alma'dan ayrılır, arşivi ve geçmiş oturumlar dahil.",
       "sessionRecord": "{{agent}}'ın oturumunu da sil",
       "action": "Sil",
       "failed": "Silinemedi: {{error}}"

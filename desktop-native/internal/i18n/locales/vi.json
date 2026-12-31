@@ -7100,11 +7100,14 @@
             "loadFailed": "Không tải được ảnh."
         },
         "stop": {
-            "failed": "Không thể dừng: {{error}}"
+            "failed": "Không thể dừng: {{error}}",
+            "doneCount": "Đã dừng {{count}} tác nhân"
         },
         "delete": {
             "title": "Xoá {{name}}?",
             "description": "Tác nhân sẽ thoát và cuộc trò chuyện rời khỏi Alma, kể cả kho lưu trữ và các phiên trước.",
+            "titleMany": "Xoá {{count}} cuộc trò chuyện?",
+            "descriptionMany": "Các tác nhân sẽ thoát và các cuộc trò chuyện rời khỏi Alma, kể cả kho lưu trữ và các phiên trước.",
             "sessionRecord": "Xoá cả phiên của {{agent}}",
             "action": "Xoá",
             "failed": "Không thể xoá: {{error}}"
