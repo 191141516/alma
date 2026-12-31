@@ -136,13 +136,17 @@ func (a *App) settingsNavRows(c *ui.Context, p *theme.Palette) {
 	if anyFolded {
 		ui.Box(c.Key("fold-gap")).Height(sgStep10)
 		a.settingsNavFold(c, p)
-		if s.foldOpen {
-			for gi, g := range settingsNavGroups {
-				if g.folded {
-					group(gi, g)
+		foldBody(c, "nav-more", s.foldOpen, foldOpts{still: s.navReveal}, func(in ui.Element, moving bool) {
+			s.navFolding = moving
+			in.Children(func() {
+				for gi, g := range settingsNavGroups {
+					if g.folded {
+						group(gi, g)
+					}
 				}
-			}
-		}
+			})
+			s.navFolding = false
+		})
 	}
 	for _, t := range settingsTabs { // a section added later still shows
 		if !listed[t.id] && a.swTabShown(t.id) && !settingsTabFolded(t.id) {
@@ -152,11 +156,8 @@ func (a *App) settingsNavRows(c *ui.Context, p *theme.Palette) {
 	a.swMineRows(c, p) // rc_settings_pick.go
 }
 
-type navFoldChevKey struct{}
-
 // settingsNavFold is More's row: a nav row in --muted whose chevron turns
-// down as it opens (120ms, strong ease-out), as a page's Advanced fold
-// does (sAdvanced); the sections under it appear at once.
+// down as it opens, as a page's Advanced fold does (sAdvanced).
 func (a *App) settingsNavFold(c *ui.Context, p *theme.Palette) {
 	s := &a.sw
 	open := s.foldOpen
@@ -170,14 +171,9 @@ func (a *App) settingsNavFold(c *ui.Context, p *theme.Palette) {
 	}
 	b.Transition(colorFade(hoverDuration))
 	fg = fadeColor(b, fgKey{}, fg, hoverDuration)
-	deg := float32(-90)
-	if open {
-		deg = 0
-	}
-	deg = b.AnimateWith(navFoldChevKey{}, deg, hoverDuration, a2PulseEase)
 	b.Children(func() {
 		ui.Box(c).Size(swNavIcon, swNavIcon).Justify(ui.Center).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, siChevronDown).Size(13, 13).TextColor(fg).Rotate(deg)
+			foldTurn(c, ui.Icon(c, siChevronDown).Size(13, 13).TextColor(fg), open, -90, 0)
 		})
 		ui.Text(c, label).Grow(1).TextAlign(ui.Start).FontSize(mgText).FontWeight(sbRowWeight(false)).LineHeight(1.25).
 			TextColor(fg).MaxLines(1).Ellipsis("…")

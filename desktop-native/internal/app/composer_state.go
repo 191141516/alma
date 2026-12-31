@@ -119,6 +119,7 @@ type cmpState struct {
 	modelKbd  bool           // the highlight moved by key: scroll it into view
 	modelList ui.ListState   // the picker's rows: only those in view are built
 	modelRows []cmpModelItem // what modelList shows, for its Key
+	folds     foldRows       // the providers opening and shutting, here and in settings' picker
 	effortP   cmpHover
 	effortIn  bool
 	capsIn    bool
@@ -161,7 +162,6 @@ type cmpState struct {
 	// the Tools & Skills popover: the MCP section, its measured height,
 	// and a refresh in flight
 	capsMCPOpen bool
-	capsMCPH    float32
 	capsRefresh bool
 	mcpTools    []api.CmpMCPTool
 

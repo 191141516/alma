@@ -68,6 +68,7 @@ func (a *App) ibxReveal(key string) {
 	}
 	if sec := ibxSecOf(it, nowMs()); a.ibx.folded(sec) {
 		a.ibx.open[sec] = 1
+		a.ibx.folds.stop() // at once: the row is to be found
 	}
 	a.ibxPick(key)
 	a.ibx.list.ScrollIntoView(a.ibxListRow(key))

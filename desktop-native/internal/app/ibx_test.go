@@ -515,6 +515,43 @@ func TestInboxOwnWords(t *testing.T) {
 	g.said("answer herdr:w1:p2 [{[] 2 stores}]")
 }
 
+// The list's parts fold as the sidebar's groups do (sidebar_fold.go), and an
+// opened row in a shut one is in sight at once.
+func TestInboxPartsFold(t *testing.T) {
+	g := newIbxRig(t)
+	g.open()
+	f := foldFrames{t, g.tt}
+	click := func(name string) {
+		t.Helper()
+		r, ok := g.tt.Find(name)
+		if !ok {
+			t.Fatalf("no %q: %v", name, g.tt.Texts())
+		}
+		g.tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	}
+	name := func(sec int) string { return ibxSecName(sec) }
+	const rows = 3 * (ibxRowH + 1)
+	click(name(ibxSecReview))
+	ys := f.watch(name(ibxSecOlder), time.Second)
+	f.smooth("shut", ys, -rows)
+	f.alike("shut", ys, false)
+	if g.tt.HasText("Weekly digest") || g.a.ibx.folds.moving() {
+		t.Errorf("the part is not shut: %v", g.tt.Texts())
+	}
+	click(name(ibxSecReview))
+	ys = f.watch(name(ibxSecOlder), time.Second)
+	f.smooth("open", ys, rows)
+	f.alike("open", ys, true)
+
+	click(name(ibxSecReview))
+	g.tt.Advance(50 * time.Millisecond)
+	g.a.ibxReveal("alma:fail")
+	g.tt.Advance(20 * time.Millisecond)
+	if r, ok := g.tt.Find("Weekly digest"); !ok || r.H < 10 || g.a.ibx.folds.moving() {
+		t.Errorf("the row looked for is at %v, %v", r, ok)
+	}
+}
+
 // Mark all read takes the part it is on, and one undo brings it all back.
 func TestInboxReadAll(t *testing.T) {
 	g := newIbxRig(t)

@@ -14,6 +14,31 @@ import (
 type ibxLine struct {
 	sec, n int
 	it     *api.InboxItem
+	fold   sbFoldRef // sidebar_fold.go
+}
+
+func (l *ibxLine) key() any {
+	if l.it == nil {
+		return l.sec
+	}
+	return l.it.Key
+}
+
+// ibxFolds is the list for its folds, one a part.
+func (a *App) ibxFolds() sbFoldList[ibxLine] {
+	s := &a.ibx
+	return sbFoldList[ibxLine]{
+		set: &s.folds, state: &s.list, items: s.lines,
+		key: (*ibxLine).key,
+		name: func(l *ibxLine) string {
+			if l.it == nil {
+				return itoa(l.sec)
+			}
+			return ""
+		},
+		gap: func(*ibxLine) float32 { return 0 },
+		ref: func(l *ibxLine) *sbFoldRef { return &l.fold },
+	}
 }
 
 // ibxLines lays the list out, headers and all; empty parts have none.
@@ -24,7 +49,7 @@ func (a *App) ibxLines() (out []ibxLine) {
 			continue
 		}
 		out = append(out, ibxLine{sec: sec, n: len(items)})
-		if s.folded(sec) {
+		if s.folded(sec) && !s.folds.held(itoa(sec)) {
 			continue
 		}
 		for _, it := range items {
@@ -36,7 +61,11 @@ func (a *App) ibxLines() (out []ibxLine) {
 
 // ibxListRow is where key's row is in the list.
 func (a *App) ibxListRow(key string) int {
-	for i, l := range a.ibxLines() {
+	lines := a.ibx.lines
+	if !a.ibx.folds.moving() {
+		lines = a.ibxLines()
+	}
+	for i, l := range lines {
 		if l.it != nil && l.it.Key == key {
 			return i
 		}
@@ -89,27 +118,37 @@ func (a *App) ibxCard(c *ui.Context, p *theme.Palette, op float32) {
 func (a *App) ibxList(c *ui.Context, p *theme.Palette) {
 	s := &a.ibx
 	a.ibxSettle(a.ibxRows())
-	lines := a.ibxLines()
+	s.folds.tick(c)
+	s.lines = a.ibxLines()
+	if s.folds.moving() {
+		s.lines = a.ibxFolds().built(func() []ibxLine {
+			s.lines = a.ibxLines()
+			return s.lines
+		})
+	}
+	lines := s.lines
 	s.list.Key = func(i int) any {
 		if i >= len(lines) {
 			return nil
 		}
-		if lines[i].it == nil {
-			return lines[i].sec
-		}
-		return lines[i].it.Key
+		return lines[i].key()
 	}
 	s.list.Estimate = ibxRowH + 1
 	ui.Column(c.Key("ibx-list")).Grow(1).MinHeight(0).Padding(6.5).Children(func() {
-		list := ui.List(c, &s.list, len(lines), func(i int) {
+		more := a.ibxFolds().slide()
+		list := ui.List(c, &s.list, len(lines)+more, func(i int) {
 			if i >= len(lines) {
+				s.folds.end(c)
 				return
 			}
-			if l := lines[i]; l.it != nil {
-				a.ibxRow(c, p, l.it)
-			} else {
-				a.ibxHead(c, p, l, i == 0)
-			}
+			l := lines[i]
+			l.fold.row(a, c, l.key(), func() {
+				if l.it != nil {
+					a.ibxRow(c, p, l.it)
+				} else {
+					a.ibxHead(c, p, l, i == 0)
+				}
+			})
 		}).Grow(1).TrackScroll(&s.scroll).ScrollbarStart()
 		sbBarGutter(list, 6.5)
 		sbScrollFades(c, p, &s.scroll, sbSimpleFadeH, 1, sbSimpleFadeDur)
@@ -145,6 +184,7 @@ func (a *App) ibxHead(c *ui.Context, p *theme.Palette, l ibxLine, first bool) {
 		sbHeadCount(c, p, l.n)
 	})
 	if row.Clicked() && !acted {
+		a.ibxFolds().ask(itoa(l.sec), !open, "", 0)
 		s.open[l.sec] = 1
 		if open {
 			s.open[l.sec] = -1

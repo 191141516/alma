@@ -64,7 +64,9 @@ type ibxState struct {
 	want      string          // opened once it is back (undo)
 	keep      map[string]bool // stays unread when left
 
-	open [ibxSecs]int8 // 1 unfolded, -1 folded, 0 as it starts
+	open  [ibxSecs]int8 // 1 unfolded, -1 folded, 0 as it starts
+	folds sbFoldSet
+	lines []ibxLine // the list as it was last built
 
 	det    map[string]*ibxDet
 	detSeq int
@@ -308,6 +310,7 @@ func (a *App) ibxSettle(rows []*api.InboxItem) {
 	if it := a.ibxItem(s.want); it != nil && s.gone[s.want] == 0 {
 		if sec := ibxSecOf(it, nowMs()); s.folded(sec) {
 			s.open[sec] = 1
+			s.folds.stop()
 			rows = a.ibxRows()
 		}
 		a.ibxShow(rows, ibxIndex(rows, s.want), true)

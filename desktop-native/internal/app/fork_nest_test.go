@@ -237,7 +237,7 @@ func TestForkNestGtdSidebar(t *testing.T) {
 	}
 	tt.ClickAt(fold.X+fold.W/2, fold.Y+fold.H/2)
 	tt.Move(600, 600)
-	frames(16)
+	frames(45) // the fold is over
 	if a.current != "" {
 		t.Fatalf("the fold opened %q", a.current)
 	}

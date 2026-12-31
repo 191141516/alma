@@ -981,10 +981,10 @@ func hdcReplyMD(c *ui.Context, src string, o *markdown.Options, live bool) {
 	markdown.View(c, src, o)
 }
 
-// hdcChevron is ChevronRight turning 90° when open, over 200ms ease-out.
+// hdcChevron is ChevronRight turning 90° when open (fold.go).
 func hdcChevron(c *ui.Context, key string, open bool, size float32, col ui.Color) {
 	ic := ui.Icon(c.Key(key), hdcs2ChevronRight).Size(size, size).TextColor(col).Shrink(0)
-	ic.Rotate(ic.AnimateWith(hdcRevealKey{}, 90*boolf(open), 200*time.Millisecond, twEaseOut))
+	foldTurn(c, ic, open, 0, 90)
 }
 
 // hdcToggle flips ps.open[id].
@@ -1420,8 +1420,13 @@ func hdcCommandOutput(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, it *herdr.
 	open := ps.open[id]
 	ui.Column(c.Key("output")).MinWidth(0).AlignItems(ui.Start).Gap(3.25).Children(func() {
 		pre := ui.ScrollHorizontal(c.Key("pre")).MaxWidthPercent(100).Radius(radiusMd+2).Border(1, p.Border.Alpha(.6)).Background(p.Muted.Alpha(.4)).Padding(6.5, 9.75)
-		if long && !open {
-			pre.MaxHeight(220).Clip()
+		if long {
+			// Its own height moves, not a cut over it: the frame is whole all the way.
+			if k, moving := foldMove(c, pre, open, false); !open || moving {
+				_, wh := c.Size()
+				tall := min(float32(strings.Count(text, "\n")+1)*11.5*1.5+2*6.5+2, max(wh, 220))
+				pre.MaxHeight(220 + max(0, tall-220)*k).Clip()
+			}
 		}
 		pre.Children(func() {
 			ui.Text(c, text).Font(theme.FontMono).FontSize(11.5).LineHeight(1.5).TextColor(p.MutedForeground).NoWrap().Selectable()

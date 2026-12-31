@@ -44,8 +44,6 @@ type sbStatusRow struct {
 	host bool
 }
 
-type sbStatusHKey struct{}
-
 // sbHasActiveSubagent reports whether an Alma chat thread has an actively
 // running background Task subagent or working/starting Lead child threads.
 func (a *App) sbHasActiveSubagent(id string) bool {
@@ -266,7 +264,7 @@ func (a *App) sbStatusSection(c *ui.Context, p *theme.Palette) {
 		target = 0
 	}
 	wrap := ui.Box(c.Key("sbStatus")).Clip().Shrink(0)
-	h := wrap.AnimateWith(sbStatusHKey{}, target, sbPinChevDur, twEaseOut)
+	h := foldHeight(c, wrap, target) // as the parts in it fold: fold.go
 	if s.statusH > 0 {
 		wrap.Height(h)
 	}
@@ -289,14 +287,13 @@ func (a *App) sbStatusSection(c *ui.Context, p *theme.Palette) {
 				if a.sbStatusHead(c, p, kind, title, n, rows[0].kind != kind, folds[kind]) {
 					a.sbStatusFoldToggle(kind)
 				}
-				if folds[kind] {
-					return
-				}
-				for _, r := range rows {
-					if r.kind == kind {
-						a.sbStatusRow(c, p, r)
+				a.sbFoldRows(c, "sbStRows"+strconv.Itoa(kind), !folds[kind], func(ui.Element) {
+					for _, r := range rows {
+						if r.kind == kind {
+							a.sbStatusRow(c, p, r)
+						}
 					}
-				}
+				})
 			}
 			section(sbStNeeds, i18n.T("sidebar.status.needsYou", "Needs you"))
 			section(sbStRunning, i18n.T("sidebar.status.running", "Running"))
@@ -380,17 +377,12 @@ func (a *App) sbStatusHead(c *ui.Context, p *theme.Palette, kind int, title stri
 			ui.Text(c, strconv.Itoa(n)).FontSize(mgTextLabel).LineHeight(1.43).FontFeatures("tnum").TextColor(p.MutedForeground).NoWrap()
 		}
 		ui.Box(c).Grow(1)
-		rot, o := float32(0), float32(0)
-		if folded {
-			rot = -90
-		}
+		o := float32(0)
 		if hov || folded || hdr.FocusVisible() {
 			o = 1
 		}
 		ic := ui.Icon(c.Key("chev"), hdsIChevronDown).Size(11, 11).Shrink(0).TextColor(p.MutedForeground)
-		if rot = ic.AnimateWith(hdsChevronKey{}, rot, sbPinChevDur, twEaseOut); rot != 0 {
-			ic.Rotate(rot)
-		}
+		foldTurn(c, ic, !folded, -90, 0)
 		if o = ic.AnimateWith(hdsDimKey{}, o, 150*time.Millisecond, twEaseOut); o < 1 {
 			ic.Opacity(o)
 		}

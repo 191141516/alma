@@ -6,7 +6,6 @@ package app
 
 import (
 	"strings"
-	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -197,6 +196,9 @@ const leadFoldPath = "ui.foldLeadThreads"
 // start tucked inside their commander), else the setting. A conversation
 // that only has forks under it starts open.
 func (a *App) leadFolded(id string) bool {
+	if a.sbFoldHeld("kids:", id) {
+		return false // its rows are still on their way out
+	}
 	h := a.leadHub()
 	n := &h.nest
 	if f, ok := n.folded[id]; ok {
@@ -264,8 +266,7 @@ func sbFoldArrow(c *ui.Context, key, tip string, open bool, fg ui.Color) (clicke
 }
 
 func sbFoldGlyph(c *ui.Context, open bool, col ui.Color) {
-	ic := ui.Icon(c.Key("chev"), leadIcChevronR).Size(sbFoldW, sbFoldW).TextColor(col).Shrink(0)
-	ic.Rotate(ic.AnimateWith(leadChevKey{}, 90*boolf(open), 180*time.Millisecond, ui.CubicBezier(.77, 0, .175, 1)))
+	foldTurn(c, ui.Icon(c.Key("chev"), leadIcChevronR).Size(sbFoldW, sbFoldW).TextColor(col).Shrink(0), open, 0, 90)
 }
 
 // sbFoldStill says whether a row with a fold draws its hover buttons now,
@@ -306,6 +307,7 @@ func (a *App) sbNestFold(c *ui.Context, id string, fg ui.Color) (clicked, over b
 	if n.folded == nil {
 		n.folded = map[string]bool{}
 	}
+	a.sbFoldAsk("kids:"+id, !open, 0)
 	n.folded[id] = open
 	a.sbTouch() // the layouts that cache their rows build them again
 	return true, over
