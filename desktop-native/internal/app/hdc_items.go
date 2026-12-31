@@ -80,13 +80,15 @@ func (a *App) hdcMarkdown(p *theme.Palette) *hdcMd {
 	}
 	m.ready, m.dark, m.retro, m.gen, m.base = true, p.Dark, w3Cur.name, gen, s.prose.Theme
 	// A link opens in the system browser, as WebLink does, in a
-	// conversation on another computer too: its right-click menu opens
-	// it in that computer's browser (brLinkMenu, hdtRemoteLinkItem).
+	// conversation on another computer too, where its localhost is
+	// reached through that computer (link_loopback.go): its right-click
+	// menu opens it in that computer's browser (brLinkMenu,
+	// hdtRemoteLinkItem).
 	click := func(url string, mods ui.Modifiers) bool {
 		if a.hdcOpenFileLink(url, mods) { // hdc_filelinks.go: a picture or a note previews in the dock, code opens in the editor
 			return true
 		}
-		openCodeURL(url)
+		linkOpener(a.hdcLinkHost())(url)
 		return true
 	}
 	// codeurl.go: code that is wholly an address (`http://10.0.0.111:8788/`,
@@ -1675,10 +1677,10 @@ func (a *App) hdcToolDetail(c *ui.Context, p *theme.Palette, t *herdr.ToolCall) 
 				}
 				a.hdcCode(c, p, s, lang)
 			} else {
-				hdcToolFields(c, p, in, hdcToolGist(t))
+				a.hdcToolFields(c, p, in, hdcToolGist(t))
 			}
 		default:
-			hdcToolFields(c, p, in, hdcToolGist(t))
+			a.hdcToolFields(c, p, in, hdcToolGist(t))
 		}
 		if filePath != "" && t.Name != "Edit" && t.Name != "MultiEdit" {
 			ui.Text(c, filePath).Font(theme.FontMono).FontSize(11.5).TextColor(p.MutedForeground).Selectable()
@@ -1690,7 +1692,7 @@ func (a *App) hdcToolDetail(c *ui.Context, p *theme.Palette, t *herdr.ToolCall) 
 				fg = p.Destructive
 			}
 			ui.Scroll(c.Key("result")).MaxHeight(260).Children(func() {
-				monoLinked(c, p, t.Result, 12, 1.625, fg) // codeurl.go
+				monoLinked(c, p, t.Result, 12, 1.625, fg, a.hdcLinkHost()) // codeurl.go
 			})
 		}
 	})
@@ -1764,7 +1766,7 @@ func hdcToolGist(t *herdr.ToolCall) string {
 // hdcToolFields is a call's input as name and value lines, not raw JSON
 // ("把这个裸JSON显示出来感觉很low"): what the row already shows is left
 // out, links open, and a nested value is one compact line.
-func hdcToolFields(c *ui.Context, p *theme.Palette, in map[string]any, shown string) {
+func (a *App) hdcToolFields(c *ui.Context, p *theme.Palette, in map[string]any, shown string) {
 	// The agent's own order, which the decoder keeps under a hidden key.
 	order, _ := in[herdr.ChatKeyOrder].([]string)
 	if order == nil {
@@ -1797,7 +1799,7 @@ func hdcToolFields(c *ui.Context, p *theme.Palette, in map[string]any, shown str
 			ui.Row(c.Key(k)).FillWidth().MinWidth(0).Gap(9.75).AlignItems(ui.Start).Children(func() {
 				ui.Text(c, k).FontSize(12).LineHeight(1.625).TextColor(p.MutedForeground.Alpha(.8)).Shrink(0).MinWidth(65)
 				ui.Column(c).MinWidth(0).Grow(1).Shrink(1).Children(func() {
-					monoLinked(c, p, hdcClip(s, 2000), 12, 1.625, p.Foreground.Alpha(.85))
+					monoLinked(c, p, hdcClip(s, 2000), 12, 1.625, p.Foreground.Alpha(.85), a.hdcLinkHost())
 				})
 			})
 		}
