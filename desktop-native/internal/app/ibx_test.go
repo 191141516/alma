@@ -545,7 +545,7 @@ func TestInboxPartsFold(t *testing.T) {
 		g.tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
 	}
 	name := func(sec int) string { return ibxSecName(sec) }
-	const rows = 3 * (ibxRowH + ibxRowGap)
+	const rows = 3*(ibxRowH+ibxRowGap) + ibxSecGap
 	click(name(ibxSecReview))
 	ys := f.watch(name(ibxSecOlder), time.Second)
 	f.smooth("shut", ys, -rows)
@@ -701,7 +701,7 @@ func TestInboxPageIsNeverBlank(t *testing.T) {
 	if !g.tt.HasText("It finished without saying anything.") {
 		t.Errorf("nothing on the page of a turn without words; texts %q", g.tt.Texts())
 	}
-	if !g.tt.HasText("Herdr · Antigravity · ichor") || g.tt.HasText("Replied") {
+	if !g.tt.HasText("Herdr · Antigravity · ichor · 1m") || g.tt.HasText("Replied") {
 		t.Errorf("the row does not say where it is from; texts %q", g.tt.Texts())
 	}
 	d := g.a.ibx.det["herdr:w1:p9|"]
@@ -732,6 +732,8 @@ func TestInboxShots(t *testing.T) {
 			i18n.SetLanguage(lang)
 			t.Cleanup(func() { i18n.SetLanguage("en") })
 			g := newIbxRig(t)
+			g.says["alma:old|"] = api.InboxDetail{Key: "alma:old", You: "Plan four days in Kyoto in April. Trains from Tokyo, one day in Nara, nothing that needs a car.",
+				Says: strings.Repeat("Two weeks fit your calendar. The first has the late cherry trees and full trains; the second is quieter and a fifth cheaper.\n\n- the ryokan has a room in both\n- Nara is a day trip in either\n\n", 5)}
 			g.tt.SetScale(2)
 			g.tt.SetDark(dark)
 			name := func(s string) string {
@@ -753,6 +755,12 @@ func TestInboxShots(t *testing.T) {
 			g.tt.Type("SQLite, and leave the JSON file for a year")
 			g.settle()
 			botIMShot(t, g.tt, name("own"))
+			g.a.ibxPick("alma:old")
+			g.read()
+			botIMShot(t, g.tt, name("long"))
+			g.tt.Wheel(700, 300, 0, 160)
+			g.settle()
+			botIMShot(t, g.tt, name("scrolled"))
 			g.a.ibx.open[ibxSecLater], g.a.ibx.open[ibxSecOlder] = 1, 1
 			g.a.ibxPick("herdr:w1:p3")
 			g.read()
