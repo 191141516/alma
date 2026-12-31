@@ -115,6 +115,11 @@ func (b *inboxHub) payload(ctx context.Context) *jsonx.Object {
 		list[i] = b.items[i].JSON()
 	}
 	o.Set("items", list)
+	past := make([]any, len(b.past))
+	for i := range b.past {
+		past[i] = b.past[i].JSON()
+	}
+	o.Set("read", past)
 	if core != "" {
 		o.Set("core", core)
 	}
@@ -431,7 +436,16 @@ func (b *inboxHub) read(ctx context.Context, o *jsonx.Object) error {
 		}
 	}
 	for _, k := range keys {
+		back := unread && !b.has(k)
+		if back {
+			if err := b.again(ctx, k); err != nil {
+				return err
+			}
+		}
 		err := b.store.SetMark(ctx, k, func(m *inbox.Mark) {
+			if back {
+				m.Dismissed = ""
+			}
 			if unread {
 				m.Kept = now + 1
 			} else {
@@ -525,11 +539,13 @@ func (b *inboxHub) detail(ctx context.Context, key, ref string) (*jsonx.Object, 
 	var you, says string
 	if p.Kind == "card" {
 		cards := b.cards()
-		i := slices.IndexFunc(cards, func(w board.Waiting) bool { return w.ID == p.ThreadID })
-		if i < 0 {
+		var w *board.Waiting
+		if i := slices.IndexFunc(cards, func(w board.Waiting) bool { return w.ID == p.ThreadID }); i >= 0 {
+			w = &cards[i]
+		} else if w = b.pastCard(p.ThreadID); w == nil {
 			return nil, inboxErr(http.StatusNotFound, "no such card")
 		}
-		you, says = cards[i].Body, cards[i].Reply
+		you, says = w.Body, w.Reply
 	} else {
 		if you, says, err = b.exchange(ctx, p); err != nil {
 			return nil, inboxErr(http.StatusBadGateway, "could not read the chat: "+err.Error())
