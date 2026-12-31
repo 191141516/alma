@@ -14,6 +14,8 @@ import SwiftUI
 /// ALMA_DEV_HERDR_FOLDERS=<workspace>: that workspace's Folders sheet opens.
 /// ALMA_DEV_HERDR_WORKTREE=<workspace>: that workspace's Worktree sheet opens.
 /// ALMA_DEV_HERDR_SENT=1: p3's agent has sent files with `alma send`.
+/// ALMA_DEV_HERDR_PAPER=white|black: p3's agent has sent a run of pages all
+/// that colour, which the bar's glass stands over however far it scrolls.
 /// ALMA_DEV_HERDR_MERMAID=1: p3's reply holds a mermaid flowchart.
 /// ALMA_DEV_HERDR_REPLY=1: a reply comes in live 2.5s after a chat opens.
 /// ALMA_DEV_HERDR_CODEX=1: p4's calls have all finished and a note follows.
@@ -960,6 +962,21 @@ enum DevHerdrFixture {
         ]
     }
 
+    /// A finished chat (p3, ALMA_DEV_HERDR_PAPER) of eight pictures sent one
+    /// after another, each a blank page.
+    static func paperChat(_ shade: String) -> JSONValue {
+        let paths = (1...8).map { "/Users/me/alma/out/\($0)-\(shade)-paper.png" }
+        let printed = paths.map { "✅ Sent \($0) to the user: it shows in their Alma chat as a file they can open." }.joined(separator: "\n")
+        return [
+            "start": 0, "end": 4000,
+            "items": [
+                ["id": "g1", "kind": "user", "time": iso(300), "text": "Send me the pages."],
+                ["id": "g2", "kind": "tool", "time": iso(260), "tool": ["id": "n1", "name": "Bash", "done": true, "input": ["command": .string("alma send photo " + paths.joined(separator: " ")), "description": "Send the pages"], "result": .string(printed)]],
+                ["id": "g3", "kind": "assistant", "time": iso(240), "text": "Sent you all eight."],
+            ],
+        ]
+    }
+
     /// The page sentChat sends with `alma send widget`: bars and a button
     /// that asks the agent for more (sendPrompt).
     static let sentWidget = """
@@ -1006,6 +1023,15 @@ enum DevHerdrFixture {
                 ("Alma 0.4.670" as NSString).draw(at: CGPoint(x: 72, y: 72), withAttributes: [.font: UIFont.boldSystemFont(ofSize: 28)])
                 ("Release notes\n\n• Agents' sent files open from the phone.\n• Faster thread search.\n• Fixes for the menu test flake." as NSString)
                     .draw(in: CGRect(x: 72, y: 124, width: 468, height: 400), withAttributes: [.font: UIFont.systemFont(ofSize: 16)])
+            }
+        }
+        if path.hasSuffix("-paper.png") {
+            let size = CGSize(width: 1200, height: 900)
+            let fmt = UIGraphicsImageRendererFormat()
+            fmt.scale = 1
+            return UIGraphicsImageRenderer(size: size, format: fmt).pngData { c in
+                UIColor(white: path.hasSuffix("-white-paper.png") ? 1 : 0, alpha: 1).setFill()
+                c.fill(CGRect(origin: .zero, size: size))
             }
         }
         if path.hasSuffix("-shot.jpg") {
@@ -1513,6 +1539,7 @@ final class FakeHerdrBackend: Backend, @unchecked Sendable {
         let codeURL = pane == "p3" && env["ALMA_DEV_HERDR_CODEURL"] == "1"
         if pane == "p3" && env["ALMA_DEV_HERDR_THOUGHTS"] == "1" { return DevHerdrFixture.stepThoughtsChat }
         if pane == "p3" && env["ALMA_DEV_HERDR_RAIL"] == "1" { return DevHerdrFixture.railChat }
+        if pane == "p3", let shade = env["ALMA_DEV_HERDR_PAPER"] { return DevHerdrFixture.paperChat(shade) }
         if pane == "p4", let n = Int(env["ALMA_DEV_HERDR_LONG"] ?? "") { return DevHerdrFixture.longChat(n) }
         return codeURL ? DevHerdrFixture.codeURLChat : mermaid ? DevHerdrFixture.mermaidChat : pane == "p9" ? DevHerdrFixture.agyChat : pane == "p4" ? DevHerdrFixture.workingChat : cite ? DevHerdrFixture.citeChat : sent ? DevHerdrFixture.sentChat : edit ? DevHerdrFixture.editChat : DevHerdrFixture.chat
     }
