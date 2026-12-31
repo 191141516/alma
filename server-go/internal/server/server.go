@@ -1605,6 +1605,11 @@ func New(cfg Config) *Server {
 			Questions: s.Questions,
 			Approvals: s.Approvals,
 			Pushed:    pushed,
+			Sent: func(f *jsonx.Object) {
+				if s.inbox != nil {
+					s.inbox.phones.pushed(f)
+				}
+			},
 		})
 		if relaySyncOn(r) {
 			s.RelaySync = s.newRelaySyncer(cfg.PublicPort) // G37: relay.go
