@@ -829,6 +829,7 @@ import { writeConversationFile } from './conversationFile';
 import { PersonalAgent, getPersonalAgent, personalStateDir, setPersonalAgent, type PersonalHost } from './personal/personalAgent';
 import { GoPersonalAgent, personalHostOp, type PersonalAgentApi } from './personal/goBridge';
 import { postPersonalNotice } from './personal/notice';
+import { isBackgroundSource } from './personal/policy';
 import {
     parseNewChatReasoningEffort,
     resolveNewThreadReasoningEffort,
@@ -31789,6 +31790,7 @@ ${memoryList}`;
                       // so it needs the hidden overview and the channel-thread skip.
                       notificationOverview: almaNotificationOverview || undefined,
                       channelMapped: isChannelSource(opts?.source) || channelMappingService.getAnyMappingByThreadId(threadId) ? true : undefined,
+                      reportedInMain: ((isBackgroundSource(opts?.source) || opts?.source === 'background-resume') && getPersonalAgent()?.ownsNotification(threadId)) || undefined,
                       quiet: quietCompletion || undefined,
                       cronRunId: opts?.userMessageMetadata?.cronRunId,
                       cronAttemptId: opts?.userMessageMetadata?.cronAttemptId,
