@@ -23,8 +23,8 @@ final class BotRoomCreateUITests: XCTestCase {
         XCTAssertTrue(members.waitForExistence(timeout: 30), "no members button")
         members.tap()
 
-        XCTAssertTrue(app.staticTexts["@ann · GPT-5.6"].waitForExistence(timeout: 10), "Ann's own model")
-        XCTAssertTrue(app.staticTexts["@ben · Claude Opus 5.6"].exists, "Ben's is the default one")
+        XCTAssertTrue(app.staticTexts["@ann · Alma · GPT-5.6"].waitForExistence(timeout: 10), "Ann's own model")
+        XCTAssertTrue(app.staticTexts["@ben · Claude Code · Opus 5.6"].exists, "Ben runs in Claude Code")
         shot("room-members")
 
         let create = app.buttons["room-create-bot"]
@@ -40,7 +40,7 @@ final class BotRoomCreateUITests: XCTestCase {
         XCTAssertTrue(make.waitForExistence(timeout: 5), "no Create Bot")
         make.tap()
 
-        XCTAssertTrue(app.staticTexts["@zoe · Claude Opus 5.6"].waitForExistence(timeout: 10), "Zoe did not join")
+        XCTAssertTrue(app.staticTexts["@zoe · Alma · Claude Opus 5.6"].waitForExistence(timeout: 10), "Zoe did not join")
         shot("room-joined")
     }
 
@@ -59,7 +59,9 @@ final class BotRoomCreateUITests: XCTestCase {
         XCTAssertTrue(create.waitForExistence(timeout: 10))
         if !create.isHittable { app.swipeUp() }
         create.tap()
-        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Role file'")).firstMatch
+        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 10), "no name field")
+        shot("role-form")
+        let row = app.staticTexts["Role file"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10), "no Role file row with no role files yet")
         row.tap()
         XCTAssertTrue(app.staticTexts["Paste a GitHub link to import role files"].waitForExistence(timeout: 5))
