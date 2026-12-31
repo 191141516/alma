@@ -1536,7 +1536,10 @@
       "removeAccount": "Hesabı kaldır",
       "removeAccountDescription": "Klasörü, oturumu ve sohbetleriyle birlikte bilgisayarda kalır.",
       "removeAccountTitle": "{{name}} kaldırılsın mı?",
-      "renameAccount": "Hesabı yeniden adlandır"
+      "renameAccount": "Hesabı yeniden adlandır",
+      "unreadOpens": "Okunmamış bir mesaja tıklayınca",
+      "unreadOpensChat": "Sohbeti açar",
+      "unreadOpensInbox": "Gelen kutusunda gösterir"
     },
     "toolModel": {
       "title": "Araç Modeli",
@@ -4180,7 +4183,7 @@
       "favorites": "Favoriler",
       "status": "Durum",
       "labels": "Etiketler",
-      "inbox": "Gelen Kutusu",
+      "inbox": "Düzenlenmemiş",
       "todo": "Yapılacaklar",
       "inProgress": "Devam Ediyor",
       "done": "Tamamlandı",
@@ -8222,5 +8225,34 @@
     "errorAuth": "Web sayfaları yayımlamak için oturum açın veya Ayarlar → Veri bölümünde paylaşım sunucusu belirteci yapılandırın.",
     "errorUnreachable": "Paylaşım sunucusuna ulaşılamadı. Ağınızı veya Ayarlar → Veri içindeki Paylaşım Sunucusu URL'sini kontrol edin.",
     "openShareSettings": "Paylaşım ayarları"
+  },
+  "inbox": {
+    "title": "Gelen kutusu",
+    "decide": "Kararını bekliyor",
+    "review": "Okunacaklar",
+    "older": "Daha eski",
+    "later": "Sonra",
+    "allRead": "Tümünü okundu yap",
+    "empty": "Seni bekleyen bir şey yok",
+    "about": {
+      "approval": "İzin istiyor",
+      "question": "Sana bir şey soruyor",
+      "failed": "Hata vererek durdu",
+      "reply": "Yanıtladı"
+    },
+    "openChat": "Sohbeti aç",
+    "done": "Bitti",
+    "keepUnread": "Okunmamış bırak",
+    "undo": {
+      "read": "“{{title}}” okundu",
+      "readCount_one": "{{count}} okundu",
+      "readCount_other": "{{count}} okundu"
+    },
+    "elsewhere": "Artık gelen kutusunda değil",
+    "blind": "Bu yalnızca kendi sohbetinde yanıtlanabilir.",
+    "tooLate": "O tur bitti, artık yanıtlanamaz.",
+    "expired": "O tur bitti. Yanıtın yeni bir mesaj olarak gider.",
+    "noAnswer": "Yanıtlama",
+    "send": "Gönder"
   }
 }

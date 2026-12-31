@@ -1546,7 +1546,10 @@
             "analytics": {
                 "enable": "익명 분석 활성화"
             },
-            "autoResumeUsageLimit": "사용량 제한이 풀리면 재개"
+            "autoResumeUsageLimit": "사용량 제한이 풀리면 재개",
+            "unreadOpens": "읽지 않은 메시지를 클릭할 때",
+            "unreadOpensChat": "채팅 열기",
+            "unreadOpensInbox": "Inbox에서 보기"
         },
         "toolModel": {
             "title": "툴 모델",
@@ -4208,7 +4211,7 @@
             "favorites": "즐겨찾기",
             "status": "상태",
             "labels": "라벨",
-            "inbox": "Inbox",
+            "inbox": "미분류",
             "todo": "할 일",
             "inProgress": "진행 중",
             "done": "완료",
@@ -8273,5 +8276,34 @@
     "lightbox": {
         "hintSingle": "스크롤로 확대/축소 · Esc로 닫기",
         "hintMulti": "← →로 탐색 · 스크롤로 확대/축소 · Esc로 닫기"
+    },
+    "inbox": {
+        "title": "Inbox",
+        "decide": "결정 필요",
+        "review": "읽을 항목",
+        "older": "이전",
+        "later": "나중에",
+        "allRead": "모두 읽음으로 표시",
+        "empty": "기다리는 항목이 없어요",
+        "about": {
+            "approval": "권한을 요청했어요",
+            "question": "질문이 있어요",
+            "failed": "오류로 멈췄어요",
+            "reply": "답장했어요"
+        },
+        "openChat": "채팅 열기",
+        "done": "완료",
+        "keepUnread": "읽지 않음으로 유지",
+        "undo": {
+            "read": "“{{title}}” 읽음",
+            "readCount_one": "{{count}}개 읽음",
+            "readCount_other": "{{count}}개 읽음"
+        },
+        "elsewhere": "더 이상 Inbox에 없어요",
+        "blind": "이 항목은 원래 채팅에서만 답할 수 있어요.",
+        "tooLate": "해당 턴이 끝나서 더 이상 답할 수 없어요.",
+        "expired": "해당 턴이 끝났어요. 답변은 새 메시지로 전송돼요.",
+        "noAnswer": "답하지 않기",
+        "send": "보내기"
     }
 }

@@ -1538,7 +1538,10 @@
             "analytics": {
                 "enable": "啟用匿名分析"
             },
-            "autoResumeUsageLimit": "觸發限流後自動延後並恢復"
+            "autoResumeUsageLimit": "觸發限流後自動延後並恢復",
+            "unreadOpens": "點選未讀訊息時",
+            "unreadOpensChat": "開啟對話",
+            "unreadOpensInbox": "在收件匣裡看"
         },
         "toolModel": {
             "title": "工具模型",
@@ -4196,7 +4199,7 @@
             "favorites": "收藏",
             "status": "狀態",
             "labels": "標籤",
-            "inbox": "收件匣",
+            "inbox": "未整理",
             "todo": "待辦",
             "inProgress": "進行中",
             "done": "已完成",
@@ -8213,5 +8216,34 @@
     "lightbox": {
         "hintSingle": "滾輪縮放 · Esc 關閉",
         "hintMulti": "← → 切換 · 滾輪縮放 · Esc 關閉"
+    },
+    "inbox": {
+        "title": "收件匣",
+        "decide": "等你決定",
+        "review": "等你看",
+        "older": "更早",
+        "later": "稍後",
+        "allRead": "全部已讀",
+        "empty": "沒有等你處理的事",
+        "about": {
+            "approval": "請求你的許可",
+            "question": "有問題要問你",
+            "failed": "出錯停下了",
+            "reply": "回覆了你"
+        },
+        "openChat": "開啟對話",
+        "done": "完成",
+        "keepUnread": "留作未讀",
+        "undo": {
+            "read": "「{{title}}」已讀",
+            "readCount_one": "{{count}} 則已讀",
+            "readCount_other": "{{count}} 則已讀"
+        },
+        "elsewhere": "已經不在收件匣裡了",
+        "blind": "這一則只能到原對話裡回答。",
+        "tooLate": "那一輪已經結束，不能再回答了。",
+        "expired": "那一輪已經結束，你的回答會作為新訊息送出。",
+        "noAnswer": "不回答",
+        "send": "傳送"
     }
 }

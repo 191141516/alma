@@ -1535,7 +1535,10 @@
             "analytics": {
                 "enable": "Bật phân tích ẩn danh"
             },
-            "autoResumeUsageLimit": "Tự động tiếp tục sau khi hết giới hạn sử dụng"
+            "autoResumeUsageLimit": "Tự động tiếp tục sau khi hết giới hạn sử dụng",
+            "unreadOpens": "Khi bấm vào tin nhắn chưa đọc",
+            "unreadOpensChat": "Mở cuộc trò chuyện",
+            "unreadOpensInbox": "Hiện trong hộp thư đến"
         },
         "toolModel": {
             "title": "Mô hình công cụ",
@@ -4187,7 +4190,7 @@
             "favorites": "Yêu thích",
             "status": "Trạng thái",
             "labels": "Nhãn",
-            "inbox": "Hộp thư",
+            "inbox": "Chưa sắp xếp",
             "todo": "Cần làm",
             "inProgress": "Đang làm",
             "done": "Xong",
@@ -8169,5 +8172,34 @@
         "errorAuth": "Hãy đăng nhập hoặc cấu hình mã thông báo máy chủ chia sẻ trong Cài đặt → Dữ liệu để xuất bản trang web.",
         "errorUnreachable": "Không thể kết nối tới máy chủ chia sẻ. Kiểm tra mạng hoặc URL máy chủ chia sẻ trong Cài đặt → Dữ liệu.",
         "openShareSettings": "Cài đặt chia sẻ"
+    },
+    "inbox": {
+        "title": "Hộp thư đến",
+        "decide": "Cần bạn quyết định",
+        "review": "Cần đọc",
+        "older": "Trước đó",
+        "later": "Để sau",
+        "allRead": "Đánh dấu đã đọc hết",
+        "empty": "Không có gì đang chờ bạn",
+        "about": {
+            "approval": "Xin cấp quyền",
+            "question": "Hỏi bạn",
+            "failed": "Đã dừng vì lỗi",
+            "reply": "Đã trả lời"
+        },
+        "openChat": "Mở cuộc trò chuyện",
+        "done": "Xong",
+        "keepUnread": "Giữ là chưa đọc",
+        "undo": {
+            "read": "Đã đọc “{{title}}”",
+            "readCount_one": "Đã đọc {{count}}",
+            "readCount_other": "Đã đọc {{count}}"
+        },
+        "elsewhere": "Không còn trong hộp thư đến",
+        "blind": "Mục này chỉ trả lời được trong cuộc trò chuyện của nó.",
+        "tooLate": "Lượt đó đã kết thúc nên không thể trả lời nữa.",
+        "expired": "Lượt đó đã kết thúc. Câu trả lời của bạn sẽ được gửi thành tin nhắn mới.",
+        "noAnswer": "Không trả lời",
+        "send": "Gửi"
     }
 }

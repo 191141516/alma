@@ -79,7 +79,7 @@ func (a *App) hdsSideHold() int {
 		return hdsHoldNone
 	}
 	route := r.cvRoute()
-	if hdsOnScreen(route) {
+	if hdsOnScreen(route) || route == ibxRoute {
 		return hdsHoldNone
 	}
 	switch r.hds.sideHold {

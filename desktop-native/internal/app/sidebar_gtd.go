@@ -23,8 +23,11 @@ type sbGtdStatus struct {
 	key, en string
 }
 
+// lucide circle-dashed: nobody has said yet what the chat is.
+var sbICircleDashed = lucide(`<path d="M10.1 2.182a10 10 0 0 1 3.8 0"></path><path d="M13.9 21.818a10 10 0 0 1-3.8 0"></path><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"></path><path d="M2.182 13.9a10 10 0 0 1 0-3.8"></path><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"></path><path d="M21.818 10.1a10 10 0 0 1 0 3.8"></path><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"></path><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"></path>`)
+
 var sbGtdStatuses = []sbGtdStatus{
-	{"inbox", sbIInbox, "sidebar.gtd.inbox", "Inbox"},
+	{"inbox", sbICircleDashed, "sidebar.gtd.inbox", "Unsorted"}, // the Inbox is the tab (ibx_page.go)
 	{"todo", sbIListTodo, "sidebar.gtd.todo", "To Do"},
 	{"in_progress", sbIClock, "sidebar.gtd.inProgress", "In Progress"},
 	{"done", sbICircleCheck, "sidebar.gtd.done", "Done"},

@@ -69,6 +69,7 @@ func (a *App) uiLanguageValue() string {
 var generalAdvancedAnchors = map[string]bool{
 	"settings-general-translate-to":       true,
 	"settings-general-app-icon":           true,
+	ibxUnreadAnchor:                       true,
 	"settings-general-windows-shell":      true,
 	"settings-general-start-minimized":    true,
 	"settings-general-hide-dock-icon":     true,
@@ -180,6 +181,7 @@ func (a *App) settingsGeneral(c *ui.Context, p *theme.Palette) {
 						s.set("general.translateTo", v)
 					}
 				}}))
+			a.ibxUnreadRow(c, p) // ibx_open.go (X: @Hikamous_desu)
 			a.generalAppIconRow(c, p)
 			if runtime.GOOS == "windows" { // the Bash tool's shell
 				shells := []selOpt{

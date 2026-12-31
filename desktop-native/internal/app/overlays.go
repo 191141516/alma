@@ -18,7 +18,7 @@ import (
 // navigate enters id ("" = new chat), recording where we came from.
 func (a *App) navigate(id string) {
 	a.rcRoot().updRestoreUserNav()
-	if a.rc.parent != nil && herdr.IsAgentsPath(id) { // herdr is this computer's side (rc_host.go)
+	if a.rc.parent != nil && (herdr.IsAgentsPath(id) || id == ibxRoute) { // herdr and the inbox are this computer's side (rc_host.go)
 		a.rc.parent.navigate(id)
 		return
 	}

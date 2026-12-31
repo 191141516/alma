@@ -1546,7 +1546,10 @@
             "analytics": {
                 "enable": "Enable anonymous analytics"
             },
-            "autoResumeUsageLimit": "Resume after usage limits"
+            "autoResumeUsageLimit": "Resume after usage limits",
+            "unreadOpens": "Clicking an unread message",
+            "unreadOpensChat": "Opens the chat",
+            "unreadOpensInbox": "Shows it in the inbox"
         },
         "toolModel": {
             "title": "Tool model",
@@ -4210,7 +4213,7 @@
             "favorites": "Favorites",
             "status": "Status",
             "labels": "Labels",
-            "inbox": "Inbox",
+            "inbox": "Unsorted",
             "todo": "To Do",
             "inProgress": "In Progress",
             "done": "Done",
@@ -8321,5 +8324,34 @@
     "lightbox": {
         "hintSingle": "Scroll to zoom · Esc to close",
         "hintMulti": "← → to browse · Scroll to zoom · Esc to close"
+    },
+    "inbox": {
+        "title": "Inbox",
+        "decide": "Needs you",
+        "review": "To read",
+        "older": "Earlier",
+        "later": "Later",
+        "allRead": "Mark all read",
+        "empty": "Nothing waits for you",
+        "about": {
+            "approval": "Asks for permission",
+            "question": "Asks you something",
+            "failed": "Stopped with an error",
+            "reply": "Replied"
+        },
+        "openChat": "Open chat",
+        "done": "Done",
+        "keepUnread": "Keep unread",
+        "undo": {
+            "read": "“{{title}}” read",
+            "readCount_one": "{{count}} read",
+            "readCount_other": "{{count}} read"
+        },
+        "elsewhere": "No longer in the inbox",
+        "blind": "This one can only be answered in its chat.",
+        "tooLate": "That turn is over, so this can no longer be answered.",
+        "expired": "That turn is over. Your answer goes out as a new message.",
+        "noAnswer": "Don't answer",
+        "send": "Send"
     }
 }

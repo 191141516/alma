@@ -28,6 +28,7 @@ const (
 
 // The ids in general.hiddenFeatures.
 const (
+	featInbox      = "inbox"
 	featBots       = "bots"
 	featBoards     = "boards"
 	featLegion     = "legion"
@@ -64,6 +65,7 @@ type featGroup struct {
 // featGroups are the checks, in groups by where the feature is seen.
 var featGroups = []featGroup{
 	{"settings.features.sidebar", "Sidebar", []featItem{
+		{featInbox, "inbox.title", "Inbox"},
 		{featBots, "settings.features.bots", "Bots & rooms"},
 		{featBoards, "board.title", "Boards"},
 		{featLegion, "legion.title", "Legion"},
