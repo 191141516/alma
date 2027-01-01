@@ -26,12 +26,11 @@ jobs:
           set -e
           brew install xcodegen || brew list xcodegen
           python3 - <<'PY'
-          import re, urllib.request, base64
+          import re, urllib.request
 
           y = open('ios-native/project.yml').read()
           for t in ['AlmaWidgets', 'AlmaShare']:
               y = re.sub(r'^\s*- target: ' + t + r'\s*\n', '', y, flags=re.M)
-          # strip Release-only preBuildScripts iOS 27 SDK gate
           y = re.sub(r'    preBuildScripts:\n(?:      .*\n|        .*\n|          .*\n|            .*\n)*?(?=    info:\n)', '', y)
           open('ios-native/project.yml', 'w').write(y)
 
@@ -39,13 +38,10 @@ jobs:
               url = 'https://raw.githubusercontent.com/191141516/alma/main/ios-native/' + p
               return urllib.request.urlopen(url, timeout=60).read().decode('utf-8')
 
-          # 1. ModelPickerView IRGen crash workaround
           mp = 'Alma/Chat/ModelPickerView.swift'
-          s = fetch(mp)
-          s = s.replace('set: setSpeed', 'set: { to in setSpeed(to) }')
+          s = fetch(mp).replace('set: setSpeed', 'set: { to in setSpeed(to) }')
           open('ios-native/' + mp, 'w').write(s)
 
-          # 2. BubbleHandover deterministic type-check hints
           bp = 'Alma/Agents/BubbleHandover.swift'
           b = fetch(bp)
           b = b.replace(
@@ -55,13 +51,10 @@ jobs:
           b = b.replace('.font(.message)', '.font(Font.message)')
           open('ios-native/' + bp, 'w').write(b)
 
-          # 3. ScreenFullView body split
           def bounds(lines, start):
               depth = 0
               for i in range(start, len(lines)):
                   depth += lines[i].count('{') - lines[i].count('}')
-                  if '{' in lines[i] and depth >= 0 and i > start:
-                      pass
                   if depth == 0:
                       return start, i
               raise RuntimeError('bounds not found')
@@ -80,7 +73,6 @@ jobs:
           )
           open('ios-native/' + sf_rel, 'w').write('\n'.join(sfl[:s0]) + '\n' + sf_new + '\n' + '\n'.join(sfl[s1+1:]) + '\n')
 
-          # 4. ScreenLiveView interactiveStage split
           sl_rel = 'Alma/Artifacts/ScreenLiveView.swift'
           sll = fetch(sl_rel).splitlines()
           t0 = next(i for i, l in enumerate(sll) if l.strip() == 'var body: some View {' and i > 1040)
@@ -94,6 +86,27 @@ jobs:
               '    var body: some View {\n        if interactive {\n            interactiveStage\n' + '\n'.join(body_tail) + '\n    }\n'
           )
           open('ios-native/' + sl_rel, 'w').write('\n'.join(sll[:t0]) + '\n' + sl_new + '\n' + '\n'.join(sll[t1+1:]) + '\n')
+
+          # 5. BoardsView body split before sheets
+          bv_rel = 'Alma/Boards/BoardsView.swift'
+          bvl = fetch(bv_rel).splitlines()
+          v0 = next(i for i, l in enumerate(bvl) if l.strip() == 'var body: some View {')
+          v0, v1 = bounds(bvl, v0)
+          sp = next(i for i in range(v0, v1) if '.apartSheet(isPresented: $adding' in bvl[i])
+          head, tail = bvl[v0+1:sp], bvl[sp:v1]
+          bv_new = (
+              '    private var bodyCore: some View {\n' + '\n'.join(head) + '\n    }\n\n'
+              '    var body: some View {\n        bodyCore\n' + '\n'.join(tail) + '\n    }'
+          )
+          open('ios-native/' + bv_rel, 'w').write('\n'.join(bvl[:v0]) + '\n' + bv_new + '\n' + '\n'.join(bvl[v1+1:]) + '\n')
+
+          # 6. BotAvatarLive explicit CGFloat types
+          ba_rel = 'Alma/Personal/BotAvatarLive.swift'
+          ba = fetch(ba_rel)
+          ba = ba.replace('let t = CGFloat(i) / 24, u = 1 - t', 'let t: CGFloat = CGFloat(i) / 24, u: CGFloat = 1 - t')
+          ba = ba.replace('let a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t',
+                          'let a: CGFloat = u * u * u, b: CGFloat = 3 * u * u * t, c: CGFloat = 3 * u * t * t, d: CGFloat = t * t * t')
+          open('ios-native/' + ba_rel, 'w').write(ba)
           print('patched all sources OK')
           PY
           cd ios-native
@@ -102,7 +115,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project ios-native/Alma.xcodeproj -scheme Alma -skipPackagePluginValidation -skipMacroValidation \
-            -configuration Debug -destination "generic/platform=iOS" -derivedDataPath /tmp/alma-dd -jobs 2 \
+            -configuration Debug -destination "generic/platform=iOS" -derivedDataPath /tmp/alma-dd -jobs 1 \
+            OTHER_SWIFT_FLAGS="-Xfrontend -solver-expression-time-threshold=120 -Xfrontend -j1" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             PROVISIONING_PROFILE_SPECIFIER="" DEVELOPMENT_TEAM="" CODE_SIGN_STYLE=Automatic build \
             2>&1 | tee /tmp/alma-build.log
