@@ -12,11 +12,13 @@ jobs:
       - name: Select Xcode 26
         run: |
           ls -d /Applications/Xcode_26*.app
-          X=$(ls -d /Applications/Xcode_26.3.app /Applications/Xcode_26*.app 2>/dev/null | head -n 1)
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
           echo "Using $X"
           sudo xcode-select -s "$X/Contents/Developer"
           sudo xcodebuild -license accept
           xcodebuild -version
+          xcodebuild -version -sdk iphoneos Path
+          swift --version
           df -h /
           sysctl -n hw.memsize
 
