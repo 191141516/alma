@@ -1,4 +1,4 @@
-# 867: The same chat could do less in this computer's own list
+# 868: The same chat could do less in this computer's own list
 
 2027-01-01 · from yetone · desktop, phones, Herdr, chats on a connected computer
 
