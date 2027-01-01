@@ -1910,6 +1910,7 @@
             "codeFontFamily": "代码字体",
             "codeFontDefault": "默认（Ioskeley Mono）",
             "fontSize": "字体大小",
+            "chatFontSize": "对话字体大小",
             "small": "小",
             "medium": "中",
             "large": "大",

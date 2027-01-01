@@ -1904,6 +1904,7 @@
             "codeFontFamily": "程式碼字型",
             "codeFontDefault": "預設（Ioskeley Mono）",
             "fontSize": "字型大小",
+            "chatFontSize": "對話字型大小",
             "small": "小",
             "medium": "中",
             "large": "大",

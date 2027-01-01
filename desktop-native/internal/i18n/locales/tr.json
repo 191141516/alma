@@ -1902,6 +1902,7 @@
       "codeFontFamily": "Kod Yazı Tipi",
       "codeFontDefault": "Varsayılan (Ioskeley Mono)",
       "fontSize": "Yazı Tipi Boyutu",
+      "chatFontSize": "Sohbet Yazı Tipi Boyutu",
       "small": "Küçük",
       "medium": "Orta",
       "large": "Büyük",

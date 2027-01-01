@@ -1890,6 +1890,7 @@
             "codeFontFamily": "コードフォント",
             "codeFontDefault": "デフォルト（Ioskeley Mono）",
             "fontSize": "フォントサイズ",
+            "chatFontSize": "チャットのフォントサイズ",
             "small": "小",
             "medium": "中",
             "large": "大",

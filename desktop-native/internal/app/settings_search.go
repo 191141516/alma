@@ -271,6 +271,7 @@ var settingsExtra = []struct {
 	{"ui", "settings-ui-haptics-strength", "settings.ui.hapticsStrength", "Strength", "haptics trackpad strength", "darwin"},
 	{"ui", "settings-ui-code-font", "settings.ui.codeFontFamily", "Code font", "code font monospace mono inline block 代码字体 代码 等宽 コードフォント моноширинный", ""},
 	{"ui", "settings-ui-font-size", "settings.ui.fontSize", "Font size", "font size text", ""},
+	{"ui", "settings-ui-chat-font-size", "settings.ui.chatFontSize", "Chat font size", "chat font size text message reply conversation herdr agent bigger larger smaller 对话 聊天 字号 字体 大小 消息 回复", ""},
 	{"ui", "settings-ui-chat-width", "settings.ui.chatWidth", "Chat width", "chat width column max narrow wide centre center layout 聊天宽度 居中 收窄 布局", ""},
 	{"ui", "settings-ui-reply-style", "settings.ui.replyStyle", "Reply style", "reply style classic reading typography font size line height compact 回复排版 经典 阅读 字号 行距 紧凑", ""},
 	{"ui", "settings-ui-strong-color", "settings.ui.strongColor", "Bold text color", "bold strong text color colour highlight emphasis 加粗 粗体 文字 颜色 强调", ""},

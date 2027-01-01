@@ -136,6 +136,8 @@ export interface AppSettings {
         fontFamily?: string; // Global font family for the application
         codeFontFamily?: string; // Monospace font family for inline code and code blocks
         fontSize: number;
+        /** The text of conversations alone, px; 0 or none follows fontSize. */
+        chatFontSize?: number;
         density: 'compact' | 'comfortable' | 'spacious';
         sidebarWidth: number;
         artifactPanelWidth?: number;

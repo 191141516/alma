@@ -1910,6 +1910,7 @@
             "codeFontFamily": "Шрифт кода",
             "codeFontDefault": "По умолчанию (Ioskeley Mono)",
             "fontSize": "Размер шрифта",
+            "chatFontSize": "Размер шрифта в чате",
             "small": "Мелкий",
             "medium": "Средний",
             "large": "Крупный",

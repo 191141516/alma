@@ -288,6 +288,7 @@ type App struct {
 	msgUI            msgUIState
 	msgPend          *msgPendState
 	copiedAt         map[string]time.Time
+	codeScale        float32 // of the code block being drawn in a chat: msg_textsize.go
 
 	toolModel              string
 	toolModelKnown         bool

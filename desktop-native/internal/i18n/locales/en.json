@@ -1912,6 +1912,7 @@
             "codeFontFamily": "Code font",
             "codeFontDefault": "Default (Ioskeley Mono)",
             "fontSize": "Font size",
+            "chatFontSize": "Chat font size",
             "small": "Small",
             "medium": "Medium",
             "large": "Large",
