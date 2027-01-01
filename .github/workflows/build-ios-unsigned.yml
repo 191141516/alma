@@ -49,6 +49,8 @@ jobs:
               'let look: BubbleHandover.Look = end.seen.map { self.look(to: $0, time.p) } ?? move.from'
           )
           b = b.replace('.font(.message)', '.font(Font.message)')
+          b = b.replace('            if bare > 0 {\n                Text(text)\n                    .font(Font.message)', '            if bare > 0 {\n                Text(text)\n                    .bubbleMessageFont()')
+          b += '\nprivate extension View {\n    func bubbleMessageFont() -> some View { font(Font.message) }\n}\n'
           open('ios-native/' + bp, 'w').write(b)
 
           def bounds(lines, start):
