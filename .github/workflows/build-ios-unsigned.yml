@@ -1,0 +1,80 @@
+name: Build iOS Unsigned IPA
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then X=$(ls -d /Applications/Xcode*.app | sort -V | tail -1); fi
+          echo "Using $X"
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: |
+          brew install xcodegen || true
+          xcodegen --version
+
+      - name: Patch project.yml (main target only, no forced iOS 27 / manual signing)
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+          p = Path('ios-native/project.yml')
+          s = p.read_text()
+          s = s.replace('      - target: AlmaWidgets\n', '')
+          s = s.replace('      - target: AlmaShare\n', '')
+          # drop the preBuildScripts iOS 27 gate block
+          import re
+          s = re.sub(r'    preBuildScripts:\n(?:      .*\n|        .*\n|          .*\n|            .*\n)*?(?=    info:\n)', '', s)
+          p.write_text(s)
+          print('AlmaWidgets refs left:', s.count('- target: AlmaWidgets'))
+          print('preBuildScripts left:', 'preBuildScripts' in s.split('  # The agents')[0])
+          EOF
+
+      - name: Generate Xcode project
+        run: cd ios-native && xcodegen generate
+
+      - name: Build unsigned Release for iOS device
+        run: |
+          cd ios-native
+          xcodebuild -project Alma.xcodeproj -scheme Alma \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath /tmp/alma-dd \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            DEVELOPMENT_TEAM="" \
+            CODE_SIGN_STYLE=Automatic \
+            build
+
+      - name: Package IPA
+        run: |
+          APP=$(ls -d /tmp/alma-dd/Build/Products/Release-iphoneos/Alma.app)
+          echo "Packaging $APP"
+          ls -la "$APP"
+          ls -la "$APP/PlugIns" 2>/dev/null || echo "no PlugIns"
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out
+          zip -qr Alma-unsigned.ipa Payload
+          ls -lh Alma-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Alma-unsigned-ipa
+          path: out/Alma-unsigned.ipa
+          retention-days: 7
