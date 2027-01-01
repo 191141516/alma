@@ -113,6 +113,18 @@ jobs:
           wv_rel = 'Alma/Chat/WidgetView.swift'
           wv = fetch(wv_rel).replace('class WidgetCardSchemeHandler: NSObject, WKURLSchemeHandler', 'class WidgetCardSchemeHandler: NSObject, WKURLSchemeHandler, @unchecked Sendable')
           open('ios-native/' + wv_rel, 'w').write(wv)
+          th_rel = 'Alma/Threads/ThreadsView.swift'
+          thl = fetch(th_rel).splitlines()
+          k0 = next(i for i, l in enumerate(thl) if l.strip() == 'private var threadList: some View {')
+          k0, k1 = bounds(thl, k0)
+          ksp = next(i for i in range(k0, k1) if thl[i].strip() == '.cut()' and '.modifier(GlassEdges' in thl[i+1])
+          th_new = (
+              '    private var threadListCore: some View {\n' + '\n'.join(thl[k0+1:ksp]) + '\n    }\n\n'
+              '    private var threadList: some View {\n        threadListCore\n' + '\n'.join(thl[ksp:k1]) + '\n    }'
+          )
+          ths = '\n'.join(thl[:k0]) + '\n' + th_new + '\n' + '\n'.join(thl[k1+1:]) + '\n'
+          ths = ths.replace('let p = drag.progress ?? (side == .herdr ? 1 : 0)', 'let p: CGFloat = drag.progress ?? (side == .herdr ? 1 : 0)')
+          open('ios-native/' + th_rel, 'w').write(ths)
           print('patched all sources OK')
           PY
           cd ios-native
@@ -122,7 +134,6 @@ jobs:
           set -o pipefail
           xcodebuild -project ios-native/Alma.xcodeproj -scheme Alma -skipPackagePluginValidation -skipMacroValidation \
             -configuration Debug -destination "generic/platform=iOS" -derivedDataPath /tmp/alma-dd -jobs 1 \
-            OTHER_SWIFT_FLAGS="-Xfrontend -solver-expression-time-threshold=120" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             PROVISIONING_PROFILE_SPECIFIER="" DEVELOPMENT_TEAM="" CODE_SIGN_STYLE=Automatic build \
             2>&1 | tee /tmp/alma-build.log
