@@ -1908,6 +1908,7 @@ Usage:
   alma personal inbound --source S [--from F] [--subject S] <text>   Route an outside message through the main conversation
   alma personal rules                  What background runs may do, the daily budget, routing
   alma personal main <threadId>        Make a thread the main conversation
+  alma personal new-topic              In the main conversation, while answering: this message opens a new topic; once answered, it goes on in a fresh conversation (Settings → Personal agent)
   alma webhook list                     Webhooks: outside events (GitHub, Stripe, Slack, mail…) that start work at once
   alma webhook add <name> [--verify hmac|github|stripe|slack|standard|token] [--prompt ".. {{payload}} .."] [--target run|inbox|thread] [--thread-id ID] [--events push,issues] [--allow-ip CIDR,..] [--rate N]
   alma webhook update <name> [same flags] [--enable|--disable]   Change a webhook
@@ -11500,6 +11501,16 @@ Without --squad: the squad of the project this folder is in.`;
             if (s.routing.mutedChats?.length) console.log(`Muted chats: ${s.routing.mutedChats.join(', ')}`);
             console.log(`Hand off to threads by itself: ${s.routing.autoHandle ? 'on' : 'off'}`);
             console.log('Change these in Alma (Settings → Personal agent, or Routines → Rules on the phone).');
+            return;
+        }
+        if (sub === 'new-topic') {
+            const threadId = process.env.ALMA_THREAD_ID;
+            if (!threadId) {
+                console.error('Error: missing ALMA_THREAD_ID — alma personal new-topic runs inside the main conversation, whose commands carry it (missing_thread)');
+                process.exit(1);
+            }
+            await api('POST', '/api/personal/new-topic', { threadId });
+            console.log('Noted. Answer as usual; when the answer ends, this goes on in a new conversation.');
             return;
         }
         if (sub === 'main') {

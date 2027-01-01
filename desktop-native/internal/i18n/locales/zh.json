@@ -14,6 +14,8 @@
         "quit": "退出 Alma"
     },
     "personal": {
+        "topicMoved": "换了话题，已接着在新对话里聊",
+        "topicBack": "之前的对话",
         "notice": {
             "approved": "已同意，运行继续中。",
             "denied": "已拒绝。",
@@ -1076,6 +1078,8 @@
             "overBudget": "后台运行已暂停，明天恢复。",
             "noLimit": "不限",
             "report": "把结果汇报到主对话",
+            "newTopics": "换了话题就自动开始新对话",
+            "newTopicsHint": "之前的对话会放进「历史对话」。",
             "routeEmail": "新邮件",
             "autoHandle": "允许这些消息直接开工",
             "autoHandleHint": "关闭时只记录",
@@ -1550,6 +1554,9 @@
             "unreadOpens": "点未读消息时",
             "unreadOpensChat": "打开对话",
             "unreadOpensInbox": "在收件箱里看",
+            "openAtLaunch": "启动时打开",
+            "openAtLaunchNew": "新对话",
+            "openAtLaunchBot": "和 {{name}} 的对话",
             "inboxReminder": "每日收件箱提醒"
         },
         "toolModel": {

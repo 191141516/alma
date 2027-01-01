@@ -688,6 +688,7 @@ func (a *App) loadSettingsRun(c *api.Client, seq uint64, reqCtx context.Context,
 		a.a2OnSettings(tree) // a2_update.go: auto-download turned on
 		a.c3LoginSync(false) // c3_login.go: the login item, read back from the OS
 		a.sbApplySettings(tree)
+		a.persLaunchStep()   // pers_topic.go
 		a.cmpPublishEffort() // rc_effort.go: a remote chat starts at this computer's level
 		a.sidebarMode = uiS.SidebarMode
 		if a.sidebarMode == "smart" {

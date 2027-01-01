@@ -14,6 +14,8 @@
         "quit": "Alma を終了"
     },
     "personal": {
+        "topicMoved": "話題が変わったので、新しいチャットで続けます",
+        "topicBack": "前のチャット",
         "notice": {
             "approved": "許可しました。実行を続けています。",
             "denied": "断りました。",
@@ -1177,6 +1179,8 @@
             "overBudget": "明日までバックグラウンド実行を停止しています。",
             "noLimit": "上限なし",
             "report": "結果をメインのチャットに報告",
+            "newTopics": "話題が変わったら新しいチャットを始める",
+            "newTopicsHint": "前のチャットは「過去のチャット」に移ります。",
             "routeEmail": "新着メール",
             "autoHandle": "これらのメッセージで作業を始める",
             "autoHandleHint": "オフの場合は記録のみ",
@@ -1647,6 +1651,9 @@
             "unreadOpens": "未読メッセージをクリックしたとき",
             "unreadOpensChat": "チャットを開く",
             "unreadOpensInbox": "受信箱で表示する",
+            "openAtLaunch": "起動時に開く",
+            "openAtLaunchNew": "新しいチャット",
+            "openAtLaunchBot": "{{name}} とのチャット",
             "inboxReminder": "受信箱の毎日のリマインダー"
         },
         "toolModel": {

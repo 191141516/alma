@@ -14,6 +14,8 @@
         "quit": "Thoát Alma"
     },
     "personal": {
+        "topicMoved": "Chủ đề mới, cuộc trò chuyện mới",
+        "topicBack": "Cuộc trò chuyện trước",
         "notice": {
             "approved": "Đã phê duyệt. Lần chạy đang tiếp tục.",
             "denied": "Đã từ chối.",
@@ -1067,6 +1069,8 @@
             "overBudget": "Tiến trình nền tạm dừng cho đến ngày mai.",
             "noLimit": "Không giới hạn",
             "report": "Báo kết quả về cuộc trò chuyện chính",
+            "newTopics": "Bắt đầu cuộc trò chuyện mới khi đổi chủ đề",
+            "newTopicsHint": "Cuộc trò chuyện cũ sẽ nằm trong Cuộc trò chuyện trước đây.",
             "routeEmail": "Email mới",
             "autoHandle": "Cho phép các tin nhắn này bắt đầu công việc",
             "autoHandleHint": "Khi tắt, chúng chỉ được ghi nhận",
@@ -1541,6 +1545,9 @@
             "unreadOpens": "Khi bấm vào tin nhắn chưa đọc",
             "unreadOpensChat": "Mở cuộc trò chuyện",
             "unreadOpensInbox": "Hiện trong hộp thư đến",
+            "openAtLaunch": "Mở khi khởi động",
+            "openAtLaunchNew": "Cuộc trò chuyện mới",
+            "openAtLaunchBot": "Trò chuyện với {{name}}",
             "inboxReminder": "Nhắc hộp thư đến hằng ngày"
         },
         "toolModel": {
