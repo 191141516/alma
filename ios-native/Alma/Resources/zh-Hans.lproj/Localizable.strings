@@ -823,6 +823,7 @@
 "Download the %@ model in Settings → Voice Input." = "请在 设置 → 语音输入 中下载 %@ 模型。";
 "Add your Doubao keys in Settings → Voice Input." = "请在 设置 → 语音输入 中添加豆包密钥。";
 "Dictation didn't start. Try again." = "听写没有启动，请重试。";
+"Dictation stopped when you left Alma." = "你离开 Alma 后，听写已停止。";
 "Speech recognition can't take this audio." = "语音识别无法处理这段音频。";
 "The microphone is busy with a call or another app." = "麦克风正被通话或其他应用占用。";
 "No microphone input." = "没有麦克风输入。";
@@ -830,6 +831,12 @@
 "Finishing…" = "正在完成…";
 "No display" = "没有显示器";
 "Copied from the computer" = "已从电脑复制";
+"Picture in Picture" = "画中画";
+"Showing in Picture in Picture" = "正在画中画中显示";
+"Picture in Picture could not start" = "画中画没能启动";
+"Showing in its own window" = "正在独立窗口中显示";
+"The window could not open" = "窗口没能打开";
+"Alma is open in another window" = "Alma 已在另一个窗口中打开";
 "Unlocking…" = "正在解锁…";
 "Enter its login password to unlock it." = "输入它的登录密码以解锁。";
 "Forward Delete" = "向前删除";

@@ -554,6 +554,8 @@ final class AppModel {
         pairing = p
         loadMacPrefs()
         connect()
+        SystemPiP.shared.computerSwitched()
+        ScreenWindow.shared.computerSwitched()
     }
 
     /// Forget the Mac on screen.
@@ -566,6 +568,8 @@ final class AppModel {
     func forget(_ id: String) {
         if DemoMode.isDemo(id) { return leaveDemo() }
         let isActive = pairing?.id == id
+        SystemPiP.shared.close(computer: id)
+        ScreenWindow.shared.close(computer: id)
         // Say goodbye first: that Mac must stop pushing to a phone that no
         // longer shows its conversations. Only the connected Mac can be
         // told; another one learns when a push to this phone bounces.

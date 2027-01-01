@@ -6021,9 +6021,7 @@ struct RailProbe: UIViewRepresentable {
 
     @MainActor
     static var activeWindow: UIWindow? {
-        let windows = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap(\.windows)
+        let windows = AppScenes.mains.flatMap(\.windows)
         return windows.first(where: \.isKeyWindow) ?? windows.first
     }
 
