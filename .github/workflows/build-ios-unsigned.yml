@@ -2,9 +2,6 @@ name: Build iOS Unsigned IPA
 on:
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
   build:
     runs-on: macos-15
@@ -12,38 +9,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode and free disk
+      - name: Select Xcode 26
         run: |
-          ls -d /Applications/Xcode*.app
-          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
-          if [ -z "$X" ]; then X=$(ls -d /Applications/Xcode*.app | sort -V | tail -1); fi
+          ls -d /Applications/Xcode_26*.app
+          X=$(ls -d /Applications/Xcode_26.3.app /Applications/Xcode_26*.app 2>/dev/null | head -n 1)
           echo "Using $X"
           sudo xcode-select -s "$X/Contents/Developer"
-          # remove unused Xcodes on ephemeral runner to free ~20GB+ disk
-          for d in /Applications/Xcode*.app; do
-            if [ "$d" != "$X" ]; then echo "Removing $d"; sudo rm -rf "$d" || true; fi
-          done
-          df -h /
+          sudo xcodebuild -license accept
           xcodebuild -version
+          df -h /
+          sysctl -n hw.memsize
 
       - name: Install XcodeGen
-        run: |
-          brew install xcodegen || true
-          xcodegen --version
+        run: brew install xcodegen || brew upgrade xcodegen
 
       - name: Patch project.yml (main target only, no forced iOS 27 / manual signing)
         run: |
-          python3 - <<'EOF'
-          from pathlib import Path
+          python3 - <<'PY'
           import re
-          p = Path('ios-native/project.yml')
-          s = p.read_text()
-          s = s.replace('      - target: AlmaWidgets\n', '')
-          s = s.replace('      - target: AlmaShare\n', '')
-          s = re.sub(r'    preBuildScripts:\n(?:      .*\n|        .*\n|          .*\n|            .*\n)*?(?=    info:\n)', '', s)
-          p.write_text(s)
-          print('AlmaWidgets refs left:', s.count('- target: AlmaWidgets'))
-          EOF
+          p = 'ios-native/project.yml'
+          s = open(p).read()
+          for t in ['AlmaWidgets', 'AlmaShare']:
+              s = re.sub(r'\n\s*- target: ' + t + r'\b[^\n]*', '', s)
+          s = re.sub(r'    preBuildScripts:.*?(?=    info:\n)', '', s, flags=re.S)
+          open(p, 'w').write(s)
+          PY
+          grep -n "AlmaWidgets\|AlmaShare\|preBuildScripts\|IPHONEOS_DEPLOYMENT_TARGET" ios-native/project.yml || true
 
       - name: Generate Xcode project
         run: cd ios-native && xcodegen generate
@@ -53,44 +44,31 @@ jobs:
           set -o pipefail
           cd ios-native
           xcodebuild -project Alma.xcodeproj -scheme Alma \
-            -skipPackagePluginValidation \
-            -skipMacroValidation \
-            -configuration Debug \
-            -destination "generic/platform=iOS" \
+            -skipPackagePluginValidation -skipMacroValidation \
+            -configuration Debug -destination "generic/platform=iOS" \
             -derivedDataPath /tmp/alma-dd \
             -jobs 2 \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            PROVISIONING_PROFILE_SPECIFIER="" \
-            DEVELOPMENT_TEAM="" \
-            CODE_SIGN_STYLE=Automatic \
-            build 2>&1 | tee /tmp/alma-build.log
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" \
+            DEVELOPMENT_TEAM="" CODE_SIGN_STYLE=Automatic build 2>&1 | tee /tmp/alma-build.log
 
       - name: Show tail of build log on failure
         if: failure()
         run: |
-          echo "=== grep errors ==="
-          grep -aE "error:|fatal error|Undefined symbols|ld:|killed|Terminated" /tmp/alma-build.log | tail -n 60 || true
-          echo "=== tail ==="
-          tail -n 80 /tmp/alma-build.log || true
+          grep -aE "error:|fatal error|Undefined symbols|ld:|killed|Terminated|exited with" /tmp/alma-build.log 2>/dev/null | tail -n 80 || true
+          tail -n 80 /tmp/alma-build.log 2>/dev/null || true
           df -h / || true
 
       - name: Package IPA
         run: |
-          APP=$(ls -d /tmp/alma-dd/Build/Products/Debug-iphoneos/Alma.app)
-          echo "Packaging $APP"
+          APP=/tmp/alma-dd/Build/Products/Debug-iphoneos/Alma.app
           ls -la "$APP"
-          ls -la "$APP/PlugIns" 2>/dev/null || echo "no PlugIns"
           mkdir -p out/Payload
           cp -R "$APP" out/Payload/
           cd out
           zip -qr Alma-unsigned.ipa Payload
           ls -lh Alma-unsigned.ipa
 
-      - name: Upload IPA artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: Alma-unsigned-ipa
           path: out/Alma-unsigned.ipa
-          retention-days: 7
