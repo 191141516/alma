@@ -119,24 +119,25 @@ jobs:
           thl = fetch(th_rel).splitlines()
           k0 = next(i for i, l in enumerate(thl) if l.strip() == 'private var threadList: some View {')
           k0, k1 = bounds(thl, k0)
-          a1 = next(i for i in range(k0, k1) if thl[i].strip() == '.toolbar {' and thl[i-1].strip() == '.cut()')
-          b1 = next(i for i in range(a1, k1) if thl[i].strip().startswith('.background { if headerInPage'))
-          c1 = next(i for i in range(b1, k1) if thl[i].strip().startswith('.sheet(item:'))
-          parts = thl[k0+1:a1], thl[a1:b1], thl[b1:c1], thl[c1:k1]
-          print('threadList part lens', [len(p) for p in parts])
+          tb_start = next(i for i in range(k0, k1) if thl[i].strip() == '.toolbar {' and thl[i-1].strip() == '.cut()')
+          _, tb_end = bounds(thl, tb_start)
+          c1 = next(i for i in range(tb_end+1, k1) if thl[i].strip().startswith('.sheet(item:'))
+          inner_toolbar = thl[tb_start+1:tb_end]
+          part0 = thl[k0+1:tb_start]
+          part1 = thl[tb_end+1:c1]
+          part2 = thl[c1:k1]
           th_new = (
-              '    private var threadListP1: some View {\n' + '\n'.join(parts[0]) + '\n    }\n\n'
-              '    private var threadListP2: some View {\n        threadListP1\n' + '\n'.join(parts[1]) + '\n    }\n\n'
-              '    private var threadListP3: some View {\n        threadListP2\n' + '\n'.join(parts[2]) + '\n    }\n\n'
-              '    private var threadList: some View {\n        threadListP3\n' + '\n'.join(parts[3]) + '\n    }'
+              '    @ToolbarContentBuilder private var threadListToolbar: some ToolbarContent {\n'
+              + '\n'.join(inner_toolbar) + '\n    }\n\n'
+              '    private var threadListP1: some View {\n' + '\n'.join(part0) + '\n    }\n\n'
+              '    private var threadListP2: some View {\n        threadListP1.toolbar { threadListToolbar }\n    }\n\n'
+              '    private var threadListP3: some View {\n        threadListP2\n' + '\n'.join(part1) + '\n    }\n\n'
+              '    private var threadList: some View {\n        threadListP3\n' + '\n'.join(part2) + '\n    }'
           )
           ths = '\n'.join(thl[:k0]) + '\n' + th_new + '\n' + '\n'.join(thl[k1+1:]) + '\n'
           ths = ths.replace('let p = drag.progress ?? (side == .herdr ? 1 : 0)', 'let p: CGFloat = drag.progress ?? (side == .herdr ? 1 : 0)')
+          ths = ths.replace('.opacity(1 - p * 0.12)', '.opacity(1.0 - Double(p * 0.12))')
           open('ios-native/' + th_rel, 'w').write(ths)
-          for rel in ['Alma/Chat/SideChatPage.swift', 'Alma/Chat/ToolModes.swift']:
-              t = fetch(rel)
-              t = re.sub(r'\bset:\s*([A-Za-z_][A-Za-z0-9_]*)\s*([,)])', r'set: { v in \1(v) }\2', t)
-              open('ios-native/' + rel, 'w').write(t)
           bc_rel = 'Alma/Design/BandCollapse.swift'
           bc = fetch(bc_rel).replace('.opacity(1 - c / collapse.room)', '.opacity(1.0 - Double(c / collapse.room))')
           open('ios-native/' + bc_rel, 'w').write(bc)
