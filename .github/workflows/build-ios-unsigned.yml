@@ -117,10 +117,16 @@ jobs:
           thl = fetch(th_rel).splitlines()
           k0 = next(i for i, l in enumerate(thl) if l.strip() == 'private var threadList: some View {')
           k0, k1 = bounds(thl, k0)
-          ksp = next(i for i in range(k0, k1) if thl[i].strip() == '.cut()' and '.modifier(GlassEdges' in thl[i+1])
+          a1 = next(i for i in range(k0, k1) if thl[i].strip() == '.toolbar {' and thl[i-1].strip() == '.cut()')
+          b1 = next(i for i in range(a1, k1) if thl[i].strip().startswith('.background { if headerInPage'))
+          c1 = next(i for i in range(b1, k1) if thl[i].strip().startswith('.sheet(item:'))
+          parts = thl[k0+1:a1], thl[a1:b1], thl[b1:c1], thl[c1:k1]
+          print('threadList part lens', [len(p) for p in parts])
           th_new = (
-              '    private var threadListCore: some View {\n' + '\n'.join(thl[k0+1:ksp]) + '\n    }\n\n'
-              '    private var threadList: some View {\n        threadListCore\n' + '\n'.join(thl[ksp:k1]) + '\n    }'
+              '    private var threadListP1: some View {\n' + '\n'.join(parts[0]) + '\n    }\n\n'
+              '    private var threadListP2: some View {\n        threadListP1\n' + '\n'.join(parts[1]) + '\n    }\n\n'
+              '    private var threadListP3: some View {\n        threadListP2\n' + '\n'.join(parts[2]) + '\n    }\n\n'
+              '    private var threadList: some View {\n        threadListP3\n' + '\n'.join(parts[3]) + '\n    }'
           )
           ths = '\n'.join(thl[:k0]) + '\n' + th_new + '\n' + '\n'.join(thl[k1+1:]) + '\n'
           ths = ths.replace('let p = drag.progress ?? (side == .herdr ? 1 : 0)', 'let p: CGFloat = drag.progress ?? (side == .herdr ? 1 : 0)')
