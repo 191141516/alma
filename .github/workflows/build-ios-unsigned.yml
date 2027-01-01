@@ -35,6 +35,10 @@ jobs:
               s = re.sub(r'\n\s*- target: ' + t + r'\b[^\n]*', '', s)
           s = re.sub(r'    preBuildScripts:.*?(?=    info:\n)', '', s, flags=re.S)
           open(p, 'w').write(s)
+          mp = 'ios-native/Alma/Chat/ModelPickerView.swift'
+          ms = open(mp).read()
+          ms = ms.replace('set: setSpeed', 'set: { to in setSpeed(to) }')
+          open(mp, 'w').write(ms)
           PY
           grep -n "AlmaWidgets\|AlmaShare\|preBuildScripts\|IPHONEOS_DEPLOYMENT_TARGET" ios-native/project.yml || true
 
