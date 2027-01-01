@@ -116,7 +116,7 @@ jobs:
           set -o pipefail
           xcodebuild -project ios-native/Alma.xcodeproj -scheme Alma -skipPackagePluginValidation -skipMacroValidation \
             -configuration Debug -destination "generic/platform=iOS" -derivedDataPath /tmp/alma-dd -jobs 1 \
-            OTHER_SWIFT_FLAGS="-Xfrontend -solver-expression-time-threshold=120 -Xfrontend -j1" \
+            OTHER_SWIFT_FLAGS="-Xfrontend -solver-expression-time-threshold=120" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             PROVISIONING_PROFILE_SPECIFIER="" DEVELOPMENT_TEAM="" CODE_SIGN_STYLE=Automatic build \
             2>&1 | tee /tmp/alma-build.log
