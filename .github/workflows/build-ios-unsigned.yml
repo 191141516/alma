@@ -112,6 +112,8 @@ jobs:
           open('ios-native/' + ba_rel, 'w').write(ba)
           wv_rel = 'Alma/Chat/WidgetView.swift'
           wv = fetch(wv_rel).replace('class WidgetCardSchemeHandler: NSObject, WKURLSchemeHandler', 'class WidgetCardSchemeHandler: NSObject, WKURLSchemeHandler, @unchecked Sendable')
+          wv = wv.replace('tasks[id] = Task { [weak self] in', 'tasks[id] = Task { @MainActor [weak self] in')
+          wv = wv.replace('await MainActor.run {', 'MainActor.assumeIsolated {')
           open('ios-native/' + wv_rel, 'w').write(wv)
           th_rel = 'Alma/Threads/ThreadsView.swift'
           thl = fetch(th_rel).splitlines()
