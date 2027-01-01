@@ -1,17 +1,17 @@
 name: Build iOS Unsigned IPA
 on:
   workflow_dispatch:
-
+concurrency:
+  group: ios-unsigned-${{ github.run_id }}
 jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-
-      - name: Select Xcode 26
+      - name: Select Xcode
         run: |
-          ls -d /Applications/Xcode_26*.app
+          set -e
           X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
           echo "Using $X"
           sudo xcode-select -s "$X/Contents/Developer"
@@ -21,60 +21,107 @@ jobs:
           swift --version
           df -h /
           sysctl -n hw.memsize
-
-      - name: Install XcodeGen
-        run: brew install xcodegen || brew upgrade xcodegen
-
-      - name: Patch project.yml (main target only, no forced iOS 27 / manual signing)
+      - name: Install xcodegen and patch project
         run: |
+          set -e
+          brew install xcodegen || brew list xcodegen
           python3 - <<'PY'
-          import re
-          p = 'ios-native/project.yml'
-          s = open(p).read()
+          import re, urllib.request, base64
+
+          y = open('ios-native/project.yml').read()
           for t in ['AlmaWidgets', 'AlmaShare']:
-              s = re.sub(r'\n\s*- target: ' + t + r'\b[^\n]*', '', s)
-          s = re.sub(r'    preBuildScripts:.*?(?=    info:\n)', '', s, flags=re.S)
-          open(p, 'w').write(s)
-          mp = 'ios-native/Alma/Chat/ModelPickerView.swift'
-          ms = open(mp).read()
-          ms = ms.replace('set: setSpeed', 'set: { to in setSpeed(to) }')
-          open(mp, 'w').write(ms)
+              y = re.sub(r'^\s*- target: ' + t + r'\s*\n', '', y, flags=re.M)
+          # strip Release-only preBuildScripts iOS 27 SDK gate
+          y = re.sub(r'    preBuildScripts:\n(?:      .*\n|        .*\n|          .*\n|            .*\n)*?(?=    info:\n)', '', y)
+          open('ios-native/project.yml', 'w').write(y)
+
+          def fetch(p):
+              url = 'https://raw.githubusercontent.com/191141516/alma/main/ios-native/' + p
+              return urllib.request.urlopen(url, timeout=60).read().decode('utf-8')
+
+          # 1. ModelPickerView IRGen crash workaround
+          mp = 'Alma/Chat/ModelPickerView.swift'
+          s = fetch(mp)
+          s = s.replace('set: setSpeed', 'set: { to in setSpeed(to) }')
+          open('ios-native/' + mp, 'w').write(s)
+
+          # 2. BubbleHandover deterministic type-check hints
+          bp = 'Alma/Agents/BubbleHandover.swift'
+          b = fetch(bp)
+          b = b.replace(
+              'let look = end.seen.map { look(to: $0, time.p) } ?? move.from',
+              'let look: BubbleHandover.Look = end.seen.map { self.look(to: $0, time.p) } ?? move.from'
+          )
+          b = b.replace('.font(.message)', '.font(Font.message)')
+          open('ios-native/' + bp, 'w').write(b)
+
+          # 3. ScreenFullView body split
+          def bounds(lines, start):
+              depth = 0
+              for i in range(start, len(lines)):
+                  depth += lines[i].count('{') - lines[i].count('}')
+                  if '{' in lines[i] and depth >= 0 and i > start:
+                      pass
+                  if depth == 0:
+                      return start, i
+              raise RuntimeError('bounds not found')
+
+          sf_rel = 'Alma/Artifacts/ScreenFullView.swift'
+          sfl = fetch(sf_rel).splitlines()
+          s0 = next(i for i, l in enumerate(sfl) if l.strip() == 'var body: some View {' and i > 240)
+          s0, s1 = bounds(sfl, s0)
+          m1 = next(i for i in range(s0, s1) if '// Games: held keys over the picture' in sfl[i])
+          m2 = next(i for i in range(s0, s1) if '// The keys bar floats over the page' in sfl[i])
+          seg1, seg2, seg3 = sfl[s0+1:m1], sfl[m1:m2], sfl[m2:s1]
+          sf_new = (
+              '    private var bodyPart1: some View {\n' + '\n'.join(seg1) + '\n    }\n\n'
+              '    private var bodyPart2: some View {\n        bodyPart1\n' + '\n'.join(seg2) + '\n    }\n\n'
+              '    var body: some View {\n        bodyPart2\n' + '\n'.join(seg3) + '\n    }'
+          )
+          open('ios-native/' + sf_rel, 'w').write('\n'.join(sfl[:s0]) + '\n' + sf_new + '\n' + '\n'.join(sfl[s1+1:]) + '\n')
+
+          # 4. ScreenLiveView interactiveStage split
+          sl_rel = 'Alma/Artifacts/ScreenLiveView.swift'
+          sll = fetch(sl_rel).splitlines()
+          t0 = next(i for i, l in enumerate(sll) if l.strip() == 'var body: some View {' and i > 1040)
+          t0, t1 = bounds(sll, t0)
+          tidx = next(i for i in range(t0, t1) if '.transaction { if $0.animation != Self.morph' in sll[i])
+          gstart = next(i for i in range(t0, tidx) if sll[i].strip().startswith('GeometryReader { room in'))
+          geom = sll[gstart:tidx]
+          body_tail = sll[tidx:t1]
+          sl_new = (
+              '    private var interactiveStage: some View {\n' + '\n'.join(geom) + '\n    }\n\n'
+              '    var body: some View {\n        if interactive {\n            interactiveStage\n' + '\n'.join(body_tail) + '\n    }\n'
+          )
+          open('ios-native/' + sl_rel, 'w').write('\n'.join(sll[:t0]) + '\n' + sl_new + '\n' + '\n'.join(sll[t1+1:]) + '\n')
+          print('patched all sources OK')
           PY
-          grep -n "AlmaWidgets\|AlmaShare\|preBuildScripts\|IPHONEOS_DEPLOYMENT_TARGET" ios-native/project.yml || true
-
-      - name: Generate Xcode project
-        run: cd ios-native && xcodegen generate
-
-      - name: Build unsigned Debug for iOS device
+          cd ios-native
+          xcodegen generate
+      - name: Build unsigned iOS app (Debug)
         run: |
           set -o pipefail
-          cd ios-native
-          xcodebuild -project Alma.xcodeproj -scheme Alma \
-            -skipPackagePluginValidation -skipMacroValidation \
-            -configuration Debug -destination "generic/platform=iOS" \
-            -derivedDataPath /tmp/alma-dd \
-            -jobs 2 \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" \
-            DEVELOPMENT_TEAM="" CODE_SIGN_STYLE=Automatic OTHER_SWIFT_FLAGS="-Xfrontend -solver-expression-time-threshold=600" build 2>&1 | tee /tmp/alma-build.log
-
-      - name: Show tail of build log on failure
+          xcodebuild -project ios-native/Alma.xcodeproj -scheme Alma -skipPackagePluginValidation -skipMacroValidation \
+            -configuration Debug -destination "generic/platform=iOS" -derivedDataPath /tmp/alma-dd -jobs 2 \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            PROVISIONING_PROFILE_SPECIFIER="" DEVELOPMENT_TEAM="" CODE_SIGN_STYLE=Automatic build \
+            2>&1 | tee /tmp/alma-build.log
+      - name: Show errors on failure
         if: failure()
         run: |
-          grep -aE "error:|fatal error|Undefined symbols|ld:|killed|Terminated|exited with" /tmp/alma-build.log 2>/dev/null | tail -n 80 || true
-          tail -n 80 /tmp/alma-build.log 2>/dev/null || true
+          grep -aE "error:|fatal error|Undefined symbols|ld:|killed|Terminated|IRGen" /tmp/alma-build.log | tail -n 60 || true
+          tail -n 80 /tmp/alma-build.log || true
           df -h / || true
-
       - name: Package IPA
         run: |
-          APP=/tmp/alma-dd/Build/Products/Debug-iphoneos/Alma.app
-          ls -la "$APP"
+          set -e
           mkdir -p out/Payload
-          cp -R "$APP" out/Payload/
+          cp -R /tmp/alma-dd/Build/Products/Debug-iphoneos/Alma.app out/Payload/
           cd out
           zip -qr Alma-unsigned.ipa Payload
-          ls -lh Alma-unsigned.ipa
-
-      - uses: actions/upload-artifact@v4
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
         with:
           name: Alma-unsigned-ipa
           path: out/Alma-unsigned.ipa
+          retention-days: 7
