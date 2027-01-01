@@ -55,7 +55,7 @@ jobs:
             -derivedDataPath /tmp/alma-dd \
             -jobs 2 \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" \
-            DEVELOPMENT_TEAM="" CODE_SIGN_STYLE=Automatic build 2>&1 | tee /tmp/alma-build.log
+            DEVELOPMENT_TEAM="" CODE_SIGN_STYLE=Automatic OTHER_SWIFT_FLAGS="-Xfrontend -solver-expression-time-threshold=600" build 2>&1 | tee /tmp/alma-build.log
 
       - name: Show tail of build log on failure
         if: failure()
