@@ -3888,6 +3888,7 @@
     "recordingElsewhere": "“{{title}}”’ye kaydediliyor. Durdurmak için tıklayın",
     "processing": "Ses işleniyor...",
     "modelNotDownloaded": "Konuşma modeli indirilmedi. İndirmek için Ayarlar > Konuşma'ya gidin.",
+    "needsCloudHere": "Bu bilgisayarın kendi konuşma modeli yok. Bağlı bilgisayarda Ayarlar > Konuşma bölümünden bir bulut sağlayıcı seçin.",
     "noAudioData": "Ses verisi yakalanamadı",
     "noSound": "Mikrofon yalnızca sessizlik gönderdi. Ses ayarlarınızda giriş cihazını kontrol edin.",
     "noSpeech": "Konuşma algılanamadı",

@@ -3903,6 +3903,7 @@
         "recordingElsewhere": "正在录入「{{title}}」，点击停止",
         "processing": "正在处理语音...",
         "modelNotDownloaded": "语音模型未下载，请前往 设置 > 语音 下载。",
+        "needsCloudHere": "这台电脑没有自己的语音模型。请在已连接的电脑上，到 设置 > 语音 选择云端提供商。",
         "noAudioData": "未捕获到音频数据",
         "noSound": "麦克风只录到了静音，请在声音设置中检查输入设备。",
         "noSpeech": "没有识别到语音",

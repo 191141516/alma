@@ -3894,6 +3894,7 @@
         "recordingElsewhere": "正在錄入「{{title}}」，點選停止",
         "processing": "正在處理語音…",
         "modelNotDownloaded": "語音模型未下載，請前往 設定 > 語音 下載。",
+        "needsCloudHere": "這台電腦沒有自己的語音模型。請在已連線的電腦上，到 設定 > 語音 選擇雲端供應商。",
         "noAudioData": "未捕獲到音訊資料",
         "noSound": "麥克風只錄到了靜音，請在聲音設定中檢查輸入裝置。",
         "noSpeech": "沒有辨識到語音",

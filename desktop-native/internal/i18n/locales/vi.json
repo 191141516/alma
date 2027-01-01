@@ -3887,6 +3887,7 @@
         "recordingElsewhere": "Đang ghi vào “{{title}}”. Nhấp để dừng",
         "processing": "Đang xử lý giọng nói...",
         "modelNotDownloaded": "Chưa tải mô hình giọng nói. Vào Cài đặt > Giọng nói để tải xuống.",
+        "needsCloudHere": "Máy tính này không có mô hình giọng nói riêng. Trên máy tính đã kết nối, hãy chọn nhà cung cấp đám mây trong Cài đặt > Giọng nói.",
         "noAudioData": "Không ghi được dữ liệu âm thanh",
         "noSound": "Micrô chỉ gửi tiếng im lặng. Hãy kiểm tra thiết bị đầu vào trong cài đặt âm thanh.",
         "noSpeech": "Không nhận dạng được giọng nói",

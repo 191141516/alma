@@ -3905,6 +3905,7 @@
         "recordingElsewhere": "Recording into “{{title}}”. Click to stop",
         "processing": "Processing speech...",
         "modelNotDownloaded": "Speech model not downloaded. Go to Settings > Speech to download.",
+        "needsCloudHere": "This computer has no speech model of its own. On the connected computer, pick a cloud provider in Settings > Speech.",
         "noAudioData": "No audio data captured",
         "noSound": "The microphone sent only silence. Check the input device in your sound settings.",
         "noSpeech": "No speech recognized",
