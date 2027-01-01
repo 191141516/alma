@@ -26,6 +26,7 @@ jobs:
           set -e
           brew install xcodegen || brew list xcodegen
           python3 - <<'PY'
+          import os
           import re, urllib.request
 
           y = open('ios-native/project.yml').read()
