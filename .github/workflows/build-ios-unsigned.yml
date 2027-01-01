@@ -122,22 +122,64 @@ jobs:
           tb_start = next(i for i in range(k0, k1) if thl[i].strip() == '.toolbar {' and thl[i-1].strip() == '.cut()')
           _, tb_end = bounds(thl, tb_start)
           c1 = next(i for i in range(tb_end+1, k1) if thl[i].strip().startswith('.sheet(item:'))
-          inner_toolbar = thl[tb_start+1:tb_end]
-          part0 = thl[k0+1:tb_start]
-          part1 = thl[tb_end+1:c1]
-          part2 = thl[c1:k1]
-          th_new = (
-              '    @ToolbarContentBuilder private var threadListToolbar: some ToolbarContent {\n'
-              + '\n'.join(inner_toolbar) + '\n    }\n\n'
-              '    private var threadListP1: some View {\n' + '\n'.join(part0) + '\n    }\n\n'
-              '    private var threadListP2: some View {\n        threadListP1.toolbar { threadListToolbar }\n    }\n\n'
-              '    private var threadListP3: some View {\n        threadListP2\n' + '\n'.join(part1) + '\n    }\n\n'
-              '    private var threadList: some View {\n        threadListP3\n' + '\n'.join(part2) + '\n    }'
+          inner = thl[tb_start+1:tb_end]
+          end_s0 = next(i for i, l in enumerate(inner) if l.strip() == 'if sidebarLike, !headerInPage {')
+          s0 = inner[:end_s0]
+          rest_ifs = inner[end_s0:]
+          b1 = next(i for i,l in enumerate(s0) if l.strip().startswith('if narrowBar'))
+          b2 = next(i for i,l in enumerate(s0) if l.strip().startswith('} else if rail,'))
+          b3 = next(i for i,l in enumerate(s0) if l.strip().startswith('} else if split,'))
+          b4 = next(i for i,l in enumerate(s0) if l.strip().startswith('} else if !split,'))
+          body0, body1, body2, body3 = s0[b1+1:b2], s0[b2+1:b3], s0[b3+1:b4], s0[b4+1:-1]
+          cond0, cond1, cond2, cond3 = s0[b1].strip(), s0[b2].strip()[2:], s0[b3].strip()[2:], s0[b4].strip()[2:]
+          r1 = next(i for i,l in enumerate(rest_ifs) if l.strip().startswith('if inboxShown,'))
+          r2 = next(i for i,l in enumerate(rest_ifs) if l.strip().startswith('if herdrShown,'))
+          r3 = next(i for i,l in enumerate(rest_ifs) if l.strip().startswith('if !bottomBar,'))
+          ifb = [rest_ifs[:r1], rest_ifs[r1:r2], rest_ifs[r2:r3], rest_ifs[r3:]]
+          def wp(name, body):
+              return '    @ToolbarContentBuilder private var ' + name + ': some ToolbarContent {\\n' + '\\n'.join(body) + '\\n    }'
+          props = '\\n\\n'.join([wp('tBarB0', body0), wp('tBarB1', body1), wp('tBarB2', body2), wp('tBarB3', body3),
+                                  wp('tBarC0', ifb[0]), wp('tBarC1', ifb[1]), wp('tBarC2', ifb[2]), wp('tBarC3', ifb[3])]) + '\\n\\n'
+          tb_ref = (
+              '    @ToolbarContentBuilder private var threadListToolbar: some ToolbarContent {\\n'
+              '        ' + cond0 + '\\n            tBarB0\\n'
+              '        } ' + cond1 + '\\n            tBarB1\\n'
+              '        } ' + cond2 + '\\n            tBarB2\\n'
+              '        } ' + cond3 + '\\n            tBarB3\\n'
+              '        }\\n'
+              '        tBarC0\\n        tBarC1\\n        tBarC2\\n        tBarC3\\n'
+              '    }'
           )
-          ths = '\n'.join(thl[:k0]) + '\n' + th_new + '\n' + '\n'.join(thl[k1+1:]) + '\n'
+          part0, part1, part2 = thl[k0+1:tb_start], thl[tb_end+1:c1], thl[c1:k1]
+          th_new = (
+              props + tb_ref + '\\n\\n'
+              '    private var threadListP1: some View {\\n' + '\\n'.join(part0) + '\\n    }\\n\\n'
+              '    private var threadListP2: some View {\\n        threadListP1.toolbar { threadListToolbar }\\n    }\\n\\n'
+              '    private var threadListP3: some View {\\n        threadListP2\\n' + '\\n'.join(part1) + '\\n    }\\n\\n'
+              '    private var threadList: some View {\\n        threadListP3\\n' + '\\n'.join(part2) + '\\n    }'
+          )
+          ths = '\\n'.join(thl[:k0]) + '\\n' + th_new + '\\n' + '\\n'.join(thl[k1+1:]) + '\\n'
           ths = ths.replace('let p = drag.progress ?? (side == .herdr ? 1 : 0)', 'let p: CGFloat = drag.progress ?? (side == .herdr ? 1 : 0)')
           ths = ths.replace('.opacity(1 - p * 0.12)', '.opacity(1.0 - Double(p * 0.12))')
           open('ios-native/' + th_rel, 'w').write(ths)
+          # Pre-split VoiceInputSettings body and annotate submit closure in WorktreeCreatingView
+          for root, _, files in os.walk('ios-native/Alma'):
+              if 'VoiceInputSettings.swift' in files:
+                  vi_rel = os.path.join(root, 'VoiceInputSettings.swift')
+                  vil = open(vi_rel).read().splitlines()
+                  v0 = next(i for i,l in enumerate(vil) if l.strip() == 'var body: some View {')
+                  v0, v1 = bounds(vil, v0)
+                  top_dots = [i for i in range(v0+1, v1) if vil[i].startswith('        .')]
+                  if top_dots:
+                      m1 = top_dots[len(top_dots)//3]
+                      vi_new = '    private var viBodyBase: some View {\\n' + '\\n'.join(vil[v0+1:m1]) + '\\n    }\\n\\n    var body: some View {\\n        viBodyBase\\n' + '\\n'.join(vil[m1:v1]) + '\\n    }'
+                      open(vi_rel, 'w').write('\\n'.join(vil[:v0]) + '\\n' + vi_new + '\\n' + '\\n'.join(vil[v1+1:]) + '\\n')
+              if 'WorktreeCreatingView.swift' in files:
+                  wc_rel = os.path.join(root, 'WorktreeCreatingView.swift')
+                  wcs = open(wc_rel).read()
+                  if '        let submit = {\\n            guard c.canSend else { return }' in wcs:
+                      wcs = wcs.replace('        let submit = {\\n            guard c.canSend else { return }', '        let submit: () -> Void = {\\n            guard c.canSend else { return }')
+                      open(wc_rel, 'w').write(wcs)
           bc_rel = 'Alma/Design/BandCollapse.swift'
           bc = fetch(bc_rel).replace('.opacity(1 - c / collapse.room)', '.opacity(1.0 - Double(c / collapse.room))')
           open('ios-native/' + bc_rel, 'w').write(bc)
