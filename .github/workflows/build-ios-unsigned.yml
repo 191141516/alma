@@ -135,6 +135,9 @@ jobs:
               t = fetch(rel)
               t = re.sub(r'\bset:\s*([A-Za-z_][A-Za-z0-9_]*)\s*([,)])', r'set: { v in \1(v) }\2', t)
               open('ios-native/' + rel, 'w').write(t)
+          bc_rel = 'Alma/Design/BandCollapse.swift'
+          bc = fetch(bc_rel).replace('.opacity(1 - c / collapse.room)', '.opacity(1.0 - Double(c / collapse.room))')
+          open('ios-native/' + bc_rel, 'w').write(bc)
           print('patched all sources OK')
           PY
           cd ios-native
