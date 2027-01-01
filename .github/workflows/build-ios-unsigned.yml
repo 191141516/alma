@@ -110,6 +110,9 @@ jobs:
           ba = ba.replace('let a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t',
                           'let a: CGFloat = u * u * u, b: CGFloat = 3 * u * u * t, c: CGFloat = 3 * u * t * t, d: CGFloat = t * t * t')
           open('ios-native/' + ba_rel, 'w').write(ba)
+          wv_rel = 'Alma/Chat/WidgetView.swift'
+          wv = fetch(wv_rel).replace('class WidgetCardSchemeHandler: NSObject, WKURLSchemeHandler', 'class WidgetCardSchemeHandler: NSObject, WKURLSchemeHandler, @unchecked Sendable')
+          open('ios-native/' + wv_rel, 'w').write(wv)
           print('patched all sources OK')
           PY
           cd ios-native
