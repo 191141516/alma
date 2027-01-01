@@ -207,8 +207,11 @@ final class InboxUITests: XCTestCase {
         shot("inbox-long-ask-scrolled")
         XCTAssertEqual(last.frame.minY, stood, accuracy: 1, "the answers went along")
         last.tap()
-        wait(row("herdr:w1:p12"), "it is still there after its answer", gone: true)
-        XCTAssertFalse(keys().contains("herdr:w1:p12"))
+        let send = app.buttons["leadAskSubmit"]
+        XCTAssertTrue(send.isHittable, "Send is not in sight")
+        send.tap()
+        let gone = expectation(for: NSPredicate { _, _ in !self.keys().contains("herdr:w1:p12") }, evaluatedWith: nil)
+        wait(for: [gone], timeout: 10)
     }
 
     func testRepliesAreReadOneByOne() throws {
