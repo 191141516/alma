@@ -85,9 +85,35 @@ jobs:
           gstart = next(i for i in range(t0, tidx) if sll[i].strip().startswith('GeometryReader { room in'))
           geom = sll[gstart:tidx]
           body_tail = sll[tidx:t1]
+          st_idx = next(i for i in range(len(geom)) if 'stageCanvas(fit: fit, viewport: viewport)' in geom[i])
+          cl_idx = next(i for i in range(st_idx, len(geom)) if geom[i].strip() == '.clipped()')
+          hdr = []
+          for ln in geom[1:st_idx]:
+              st = ln.strip()
+              if st.startswith('let side ='): ln = ln.replace('let side =', 'let side: CGFloat =', 1)
+              elif st.startswith('let inner ='): ln = ln.replace('let inner =', 'let inner: CGSize =', 1)
+              elif st.startswith('let top ='): ln = ln.replace('let top =', 'let top: CGFloat =', 1)
+              elif st.startswith('let open ='): ln = ln.replace('let open =', 'let open: CGSize =', 1)
+              elif st.startswith('let keptSteady ='): ln = ln.replace('let keptSteady =', 'let keptSteady: CGSize =', 1)
+              elif st.startswith('let g ='): ln = ln.replace('let g =', 'let g: Layout =', 1)
+              elif st.startswith('let fit ='): ln = ln.replace('let fit =', 'let fit: CGSize =', 1)
+              elif st.startswith('let viewport ='): ln = ln.replace('let viewport =', 'let viewport: CGSize =', 1)
+              elif st.startswith('let modeSig ='): ln = ln.replace('let modeSig =', 'let modeSig: String =', 1)
+              hdr.append(ln)
+          part_a = geom[st_idx:cl_idx+1]
+          part_b = []
+          for ln in geom[cl_idx+1:-1]:
+              if 'Log.view.info("screen stage: room' in ln:
+                  ln = '                    Log.view.info("screen stage: room \\(VideoLog.text(size)) steady \\(VideoLog.text(steady))")'
+              part_b.append(ln)
           sl_new = (
-              '    private var interactiveStage: some View {\n' + '\n'.join(geom) + '\n    }\n\n'
-              '    var body: some View {\n        if interactive {\n            interactiveStage\n' + '\n'.join(body_tail) + '\n    }\n'
+              '    private func stageVisual(room: GeometryProxy, fit: CGSize, viewport: CGSize, g: Layout, inner: CGSize, open: CGSize, side: CGFloat) -> some View {\n'
+              + '\n'.join(part_a) + '\n    }\n\n'
+              + '    private var interactiveStage: some View {\n        GeometryReader { room in\n'
+              + '\n'.join(hdr) + '\n'
+              + '            stageVisual(room: room, fit: fit, viewport: viewport, g: g, inner: inner, open: open, side: side)\n'
+              + '\n'.join(part_b) + '\n        }\n    }\n\n'
+              + '    var body: some View {\n        if interactive {\n            interactiveStage\n' + '\n'.join(body_tail) + '\n    }\n'
           )
           open('ios-native/' + sl_rel, 'w').write('\n'.join(sll[:t0]) + '\n' + sl_new + '\n' + '\n'.join(sll[t1+1:]) + '\n')
 
