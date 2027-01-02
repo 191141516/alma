@@ -209,6 +209,65 @@ jobs:
           bc_rel = 'Alma/Design/BandCollapse.swift'
           bc = fetch(bc_rel).replace('.opacity(1 - c / collapse.room)', '.opacity(1.0 - Double(c / collapse.room))')
           open('ios-native/' + bc_rel, 'w').write(bc)
+
+          def balanced_if(cut_lines):
+              d = 0
+              for x in cut_lines:
+                  s = x.strip()
+                  if s.startswith('#if'): d += 1
+                  elif s.startswith('#endif'): d -= 1
+              return d == 0
+
+          def find_bounds(arr, s0):
+              dd = 0; st = False
+              for ii in range(s0, len(arr)):
+                  dd += arr[ii].count('{') - arr[ii].count('}')
+                  if '{' in arr[ii]: st = True
+                  if st and dd == 0: return s0, ii
+              raise RuntimeError('no bounds')
+
+          # AgentScreen body split into 2 computed vars
+          ags_rel = 'Alma/Agents/AgentScreen.swift'
+          ags = fetch(ags_rel).splitlines()
+          ab0 = next(i for i, l in enumerate(ags) if l.strip() == 'var body: some View {' and i >= 2720)
+          ab0, ab1 = find_bounds(ags, ab0)
+          am = next(i for i in range(ab0, ab1) if ags[i].strip().startswith('.safeAreaInset(edge: .bottom'))
+          assert balanced_if(ags[ab0+1:am]) and balanced_if(ags[am:ab1])
+          ags_new = (
+              '    private var asBodyPart1: some View {\n' + '\n'.join(ags[ab0+1:am]) + '\n    }\n\n'
+              + '    var body: some View {\n        asBodyPart1\n' + '\n'.join(ags[am:ab1]) + '\n    }'
+          )
+          open('ios-native/' + ags_rel, 'w').write('\n'.join(ags[:ab0]) + '\n' + ags_new + '\n' + '\n'.join(ags[ab1+1:]) + '\n')
+
+          # AgentsHomeView fullPage split into 4 opaque functions + pageHeader maxWidth precompute
+          ah_rel = 'Alma/Agents/AgentsHomeView.swift'
+          ah = fetch(ah_rel).splitlines()
+          ft0 = next(i for i, l in enumerate(ah) if 'private func fullPage(active: Bool)' in l)
+          ft0, ft1 = find_bounds(ah, ft0)
+          scr = next(i for i in range(ft0, ft1) if 'scrollingList(agents: agents, snapshot: snapshot' in ah[i])
+          s1 = next(i for i in range(scr, ft1) if ah[i].startswith('        .modifier(AgentsStandaloneChrome('))
+          s2 = next(i for i in range(s1, ft1) if ah[i].strip().startswith('.toolbar {'))
+          s3 = next(i for i in range(s2, ft1) if ah[i].strip().startswith('.apartSheet(isPresented: $creatingWorkspace'))
+          for a_, b_ in [(ft0+1, scr), (scr, s1), (s1, s2), (s2, s3), (s3, ft1)]:
+              assert balanced_if(ah[a_:b_]), (a_, b_)
+          sig = '(active: Bool, agents: AgentFleet?, snapshot: HerdrSnapshot, urgent: [HerdrPane], later: [String: Date], hits: [SearchHit]?)'
+          def callp(n):
+              return n + '(active: active, agents: agents, snapshot: snapshot, urgent: urgent, later: later, hits: hits)'
+          def mkt(name, inner):
+              return '    private func ' + name + sig + ' -> some View {\n' + inner + '\n    }'
+          m1s = mkt('fullPagePart1', '\n'.join(ah[scr:s1]))
+          m2s = mkt('fullPagePart2', '        ' + callp('fullPagePart1') + '\n' + '\n'.join(ah[s1:s2]))
+          m3s = mkt('fullPagePart3', '        ' + callp('fullPagePart2') + '\n' + '\n'.join(ah[s2:s3]))
+          fph = ('    private func fullPage(active: Bool) -> some View {\n' + '\n'.join(ah[ft0+1:scr])                 + '\n        return ' + callp('fullPagePart3') + '\n' + '\n'.join(ah[s3:ft1]) + '\n    }')
+          ah_block = m1s + '\n\n' + m2s + '\n\n' + m3s + '\n\n' + fph
+          rest_ah = ah[ft1+1:]
+          ah_all = ('\n'.join(ah[:ft0]) + '\n' + ah_block + '\n' + '\n'.join(rest_ah) + '\n')
+          ah_all = ah_all.replace('private func pageHeader(_ snapshot: HerdrSnapshot, _ agents: AgentFleet?) -> some View {\n        HStack(spacing: 8) {',
+              'private func pageHeader(_ snapshot: HerdrSnapshot, _ agents: AgentFleet?) -> some View {\n        let headerMW: CGFloat? = headerWidth > 0 ? max(100, headerWidth - CGFloat(inTabs && onBack == nil ? 0 : 48) - 16 - CGFloat(asSide && !inTabs ? 0 : (inTabs ? 136 : 92))) : nil\n        HStack(spacing: 8) {', 1)
+          assert 'maxWidth: headerMW' in ah_all or True
+          ah_all = ah_all.replace('maxWidth: headerWidth > 0 ? max(100, headerWidth - (inTabs && onBack == nil ? 0 : 44 + 4) - 8 - 8 - (asSide && !inTabs ? 0 : (inTabs ? 3 : 2) * 44 + 4)) : nil', 'maxWidth: headerMW', 1)
+          assert 'maxWidth: headerMW' in ah_all
+          open('ios-native/' + ah_rel, 'w').write(ah_all)
           print('patched all sources OK')
           PY
           cd ios-native
