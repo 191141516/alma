@@ -117,7 +117,7 @@ jobs:
           )
           open('ios-native/' + sl_rel, 'w').write('\n'.join(sll[:t0]) + '\n' + sl_new + '\n' + '\n'.join(sll[t1+1:]) + '\n')
 
-          # 5. BoardsView body split before sheets
+          # 5. BoardsView body split with @ViewBuilder on bodyCore and board binding in body
           bv_rel = 'Alma/Boards/BoardsView.swift'
           bvl = fetch(bv_rel).splitlines()
           v0 = next(i for i, l in enumerate(bvl) if l.strip() == 'var body: some View {')
@@ -125,17 +125,43 @@ jobs:
           sp = next(i for i in range(v0, v1) if '.apartSheet(isPresented: $adding' in bvl[i])
           head, tail = bvl[v0+1:sp], bvl[sp:v1]
           bv_new = (
-              '    private var bodyCore: some View {\n' + '\n'.join(head) + '\n    }\n\n'
-              '    var body: some View {\n        bodyCore\n' + '\n'.join(tail) + '\n    }'
+              '    @ViewBuilder private var bodyCore: some View {\n' + '\n'.join(head) + '\n    }\n\n'
+              '    var body: some View {\n        let board = store.board\n        bodyCore\n' + '\n'.join(tail) + '\n    }'
           )
           open('ios-native/' + bv_rel, 'w').write('\n'.join(bvl[:v0]) + '\n' + bv_new + '\n' + '\n'.join(bvl[v1+1:]) + '\n')
 
-          # 6. BotAvatarLive explicit CGFloat types
+          # 6. BotAvatarLive flatten: explicit closure param type + extracted polynomial helpers
           ba_rel = 'Alma/Personal/BotAvatarLive.swift'
           ba = fetch(ba_rel)
-          ba = ba.replace('let t = CGFloat(i) / 24, u = 1 - t', 'let t: CGFloat = CGFloat(i) / 24, u: CGFloat = 1 - t')
-          ba = ba.replace('let a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t',
-                          'let a: CGFloat = u * u * u, b: CGFloat = 3 * u * u * t, c: CGFloat = 3 * u * t * t, d: CGFloat = t * t * t')
+          ba = ba.replace('        path.forEach { el in\n', '        path.forEach { (el: Path.Element) in\n', 1)
+          q_src = "                    let t = CGFloat(i) / 24, u = 1 - t\n                    pts.append(CGPoint(x: u * u * cur.x + 2 * u * t * c.x + t * t * to.x,\n                                       y: u * u * cur.y + 2 * u * t * c.y + t * t * to.y))"
+          q_dst = '                    pts.append(quadSample(cur, c, to, CGFloat(i) / 24.0))'
+          c_src = "                    let t = CGFloat(i) / 24, u = 1 - t\n                    let a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t\n                    pts.append(CGPoint(x: a * cur.x + b * c1.x + c * c2.x + d * to.x,\n                                       y: a * cur.y + b * c1.y + c * c2.y + d * to.y))"
+          c_dst = '                    pts.append(cubicSample(cur, c1, c2, to, CGFloat(i) / 24.0))'
+          assert q_src in ba and c_src in ba
+          ba = ba.replace(q_src, q_dst).replace(c_src, c_dst)
+          # build helpers without multi-line triple quotes via chr(10)
+          NL = chr(10)
+          helper_lines = [
+              '    private static func quadSample(_ p0: CGPoint, _ p1: CGPoint, _ p2: CGPoint, _ t: CGFloat) -> CGPoint {',
+              '        let u: CGFloat = 1.0 - t',
+              '        let w0: CGFloat = u * u, w1: CGFloat = 2.0 * u * t, w2: CGFloat = t * t',
+              '        let x: CGFloat = w0 * p0.x + w1 * p1.x + w2 * p2.x',
+              '        let y: CGFloat = w0 * p0.y + w1 * p1.y + w2 * p2.y',
+              '        return CGPoint(x: x, y: y)',
+              '    }',
+              '',
+              '    private static func cubicSample(_ p0: CGPoint, _ p1: CGPoint, _ p2: CGPoint, _ p3: CGPoint, _ t: CGFloat) -> CGPoint {',
+              '        let u: CGFloat = 1.0 - t',
+              '        let a: CGFloat = u * u * u, b: CGFloat = 3.0 * u * u * t, c: CGFloat = 3.0 * u * t * t, d: CGFloat = t * t * t',
+              '        let x: CGFloat = a * p0.x + b * p1.x + c * p2.x + d * p3.x',
+              '        let y: CGFloat = a * p0.y + b * p1.y + c * p2.y + d * p3.y',
+              '        return CGPoint(x: x, y: y)',
+              '    }',
+              '',
+              '',
+          ]
+          ba = ba.replace('    static func flatten(_ path: Path) -> [CGPoint] {\n', NL.join(helper_lines) + '    static func flatten(_ path: Path) -> [CGPoint] {\n', 1)
           open('ios-native/' + ba_rel, 'w').write(ba)
           wv_rel = 'Alma/Chat/WidgetView.swift'
           wv = fetch(wv_rel).replace('class WidgetCardSchemeHandler: NSObject, WKURLSchemeHandler', 'class WidgetCardSchemeHandler: NSObject, WKURLSchemeHandler, @unchecked Sendable')
