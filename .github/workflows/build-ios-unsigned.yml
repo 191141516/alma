@@ -167,22 +167,27 @@ jobs:
               return '    @ToolbarContentBuilder private var ' + name + ': some ToolbarContent {\n' + '\n'.join(body) + '\n    }'
           props = '\n\n'.join([wp('tBarB0', body0), wp('tBarB1', body1), wp('tBarB2', body2), wp('tBarB3', body3),
                                   wp('tBarC0', ifb[0]), wp('tBarC1', ifb[1]), wp('tBarC2', ifb[2]), wp('tBarC3', ifb[3])]) + '\n\n'
-          tb_ref = (
-              '    @ToolbarContentBuilder private var threadListToolbar: some ToolbarContent {\n'
-              '        ' + cond0 + '\n            tBarB0\n'
-              '        } ' + cond1 + '\n            tBarB1\n'
-              '        } ' + cond2 + '\n            tBarB2\n'
-              '        } ' + cond3 + '\n            tBarB3\n'
-              '        }\n'
-              '    }'
+          def branch_body(toolbar_ref):
+              base = '        threadListP1' if toolbar_ref is None else '        threadListP1.toolbar { ' + toolbar_ref + ' }'
+              return base + '.toolbar { tBarC0 }.toolbar { tBarC1 }.toolbar { tBarC2 }.toolbar { tBarC3 }'
+          branches = '\n\n'.join([
+              '    private var tbBranch' + str(k) + ': some View {\n' + branch_body('tBarB' + str(k)) + '\n    }' for k in range(4)
+          ]) + '\n\n    private var tbBranchPlain: some View {\n' + branch_body(None) + '\n    }'
+          cs = [cond0, cond1, cond2, cond3]
+          p2_expr = (
+              '        ' + cs[0] + '\n            tbBranch0\n'
+              + '        } ' + cs[1] + '\n            tbBranch1\n'
+              + '        } ' + cs[2] + '\n            tbBranch2\n'
+              + '        } ' + cs[3] + '\n            tbBranch3\n'
+              + '        } else {\n            tbBranchPlain\n        }'
           )
           part0, part1, part2 = thl[k0+1:tb_start], thl[tb_end+1:c1], thl[c1:k1]
           th_new = (
-              props + tb_ref + '\n\n'
-              '    private var threadListP1: some View {\n' + '\n'.join(part0) + '\n    }\n\n'
-              '    private var threadListP2: some View {\n        threadListP1.toolbar { threadListToolbar }.toolbar { tBarC0 }.toolbar { tBarC1 }.toolbar { tBarC2 }.toolbar { tBarC3 }\n    }\n\n'
-              '    private var threadListP3: some View {\n        threadListP2\n' + '\n'.join(part1) + '\n    }\n\n'
-              '    private var threadList: some View {\n        threadListP3\n' + '\n'.join(part2) + '\n    }'
+              props + branches + '\n\n'
+              + '    private var threadListP1: some View {\n' + '\n'.join(part0) + '\n    }\n\n'
+              + '    private var threadListP2: some View {\n' + p2_expr + '\n    }\n\n'
+              + '    private var threadListP3: some View {\n        threadListP2\n' + '\n'.join(part1) + '\n    }\n\n'
+              + '    private var threadList: some View {\n        threadListP3\n' + '\n'.join(part2) + '\n    }'
           )
           ths = '\n'.join(thl[:k0]) + '\n' + th_new + '\n' + '\n'.join(thl[k1+1:]) + '\n'
           ths = ths.replace('let p = drag.progress ?? (side == .herdr ? 1 : 0)', 'let p: CGFloat = drag.progress ?? (side == .herdr ? 1 : 0)')
