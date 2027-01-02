@@ -174,14 +174,13 @@ jobs:
               '        } ' + cond2 + '\n            tBarB2\n'
               '        } ' + cond3 + '\n            tBarB3\n'
               '        }\n'
-              '        tBarC0\n        tBarC1\n        tBarC2\n        tBarC3\n'
               '    }'
           )
           part0, part1, part2 = thl[k0+1:tb_start], thl[tb_end+1:c1], thl[c1:k1]
           th_new = (
               props + tb_ref + '\n\n'
               '    private var threadListP1: some View {\n' + '\n'.join(part0) + '\n    }\n\n'
-              '    private var threadListP2: some View {\n        threadListP1.toolbar { threadListToolbar }\n    }\n\n'
+              '    private var threadListP2: some View {\n        threadListP1.toolbar { threadListToolbar }.toolbar { tBarC0 }.toolbar { tBarC1 }.toolbar { tBarC2 }.toolbar { tBarC3 }\n    }\n\n'
               '    private var threadListP3: some View {\n        threadListP2\n' + '\n'.join(part1) + '\n    }\n\n'
               '    private var threadList: some View {\n        threadListP3\n' + '\n'.join(part2) + '\n    }'
           )
